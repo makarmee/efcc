@@ -6,16 +6,19 @@ import type { CardType } from "../src/domain/cards/card-rules.mts";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { createInitialEditorDraft } from "../src/domain/cards/editor-state.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
+import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
+import { teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
 import { createDefaultImageTransform } from "../src/domain/cards/player-image.mts";
 import { createEditorStore, createEditorStoreFromProject, type EditorStore } from "../src/stores/editor-store.mts";
 import { EditorStoreProvider, useEditorStore } from "../src/stores/editor-store-provider.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
+const teamCatalog = teamCatalogSchema.parse(developmentTeams);
 const emptyCatalog = templateCatalogSchema.parse({ series: [], templates: [], frames: [] });
 const dimensions = { width: 480, height: 678 };
 
 function setup(cardType?: CardType) {
-  const store = createEditorStore(catalog);
+  const store = createEditorStore(catalog, teamCatalog);
   const { actions } = store.getState();
   if (cardType) assert.equal(actions.requestSelection({ kind: "card-type", cardType }).status, "applied");
   return { store, actions, state: store.getState, selectors: store.selectors };
@@ -85,7 +88,7 @@ test("initialization accepts an isolated validated copy of a supplied draft", ()
 test("compatible changes preserve data and choose a valid default if needed", () => {
   const { store, actions, state } = setup();
   actions.setPlayerName("Player Name");
-  actions.selectClub("test-club");
+  actions.selectClub("fixture-club");
   addLayers(store, "one");
   const { player, team, images } = state().project;
   assert.equal(actions.requestSelection({ kind: "frame", frameId: "fixture-frame-accent" }).status, "applied");
@@ -259,9 +262,9 @@ test("date updates use a valid calendar date for Big Time only", () => {
 
 test("team selection replaces club with nation and can be cleared", () => {
   const { actions, state } = setup();
-  assert.equal(actions.selectClub("test-club").status, "applied");
-  assert.equal(actions.selectNation("test-nation").status, "applied");
-  assert.deepEqual(state().project.team, { kind: "nation", nationId: "test-nation" });
+  assert.equal(actions.selectClub("fixture-club").status, "applied");
+  assert.equal(actions.selectNation("fixture-nation").status, "applied");
+  assert.deepEqual(state().project.team, { kind: "nation", nationId: "fixture-nation" });
   assert.equal(actions.selectClub("https://example.test/logo").status, "invalid-input");
   assert.equal(actions.clearTeamSelection().status, "applied");
   assert.equal(state().project.team, null);
@@ -495,7 +498,7 @@ test("selectors keep stable references and export eligibility follows completed 
   actions.setPlayerName("Player Name");
   actions.setPlayerPosition("CF");
   actions.setOverallRating(108);
-  actions.selectNation("test-nation");
+  actions.selectNation("fixture-nation");
   addLayers(store, "one");
   assert.equal(selectors.canExport(state()), false);
   actions.setCardDate("2026-06-23");

@@ -4,9 +4,10 @@ import { test } from "node:test";
 import type { CardType } from "../src/domain/cards/card-rules.mts";
 import { catalogStructureSchema, templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import {
-  createInitialEditorDraft, transitionSelection, validateCompletedCard, validateEditorDraft, type EditorState,
+  createInitialEditorDraft, transitionSelection, validateCompletedCard as validateComplete, validateEditorDraft as validateDraft, type EditorState,
 } from "../src/domain/cards/editor-state.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
+import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
 import { createDefaultImageTransform, imageCropSchema, imageTransformSchema } from "../src/domain/cards/player-image.mts";
 import { formatCardDate, playerInfoSchema, teamSelectionSchema } from "../src/domain/cards/player.mts";
 import {
@@ -14,8 +15,13 @@ import {
   resolveDefaultFrame, resolveDefaultSelection, resolveDefaultTypography, resolveImageLimits, resolveTemplate, resolveTemplateLayout,
 } from "../src/domain/cards/registry.mts";
 import { assetReferenceSchema, cardTemplateSchema } from "../src/domain/cards/template.mts";
+import { teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
+import { createTeamRegistry } from "../src/domain/cards/team-registry.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
+const teams = createTeamRegistry(teamCatalogSchema.parse(developmentTeams));
+const validateCompletedCard = (input: unknown, catalog: Parameters<typeof validateComplete>[1]) => validateComplete(input, catalog, teams);
+const validateEditorDraft = (input: unknown, catalog: Parameters<typeof validateDraft>[1]) => validateDraft(input, catalog, teams);
 const epic = developmentCatalog.templates[0];
 const dimensions = { width: 480, height: 678 };
 
@@ -41,7 +47,7 @@ function completeFields(draft: EditorState): EditorState {
   return {
     ...draft,
     player: { ...draft.player, name: "Player Name", rating: 108, position: "CF" },
-    team: { kind: "club", clubId: "test-club" },
+    team: { kind: "club", clubId: "fixture-club" },
   };
 }
 

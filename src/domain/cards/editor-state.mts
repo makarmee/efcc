@@ -7,6 +7,7 @@ import {
   cardSelectionSchema, getSelectionIssue, isSelectionCompatible, resolveCompatibleFrame,
   resolveDefaultSelection, resolveDefaultTypography, resolveTemplate, type CardSelection,
 } from "./registry.mts";
+import { emptyTeamRegistry, type TeamRegistry } from "./team-registry.mts";
 import { TEXT_FIELDS, typographySettingsSchema, type TypographySettings } from "./template.mts";
 
 export const EDITOR_SCHEMA_VERSION = 1;
@@ -28,11 +29,14 @@ export type EditorUiState = {
   openDialog: string | null;
 };
 
-function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, ctx: z.RefinementCtx) {
+function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, teams: TeamRegistry, ctx: z.RefinementCtx) {
   const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
-  const { selection, typography, player, images } = draft;
+  const { selection, typography, player, images, team } = draft;
   const selectionIssue = getSelectionIssue(catalog, selection);
   if (selectionIssue) issue(["selection", selectionIssue.field], selectionIssue.message);
+  if (team && !teams.hasSelection(team)) {
+    issue(["team", team.kind === "club" ? "clubId" : "nationId"], "Choose a team from the active catalog.");
+  }
 
   const layerIds = new Set<string>();
   images.forEach(({ id }, index) => {
@@ -65,13 +69,13 @@ function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, ctx: z
   }
 }
 
-export function validateEditorDraft(input: unknown, catalog: TemplateCatalog) {
-  return editorDraftSchema.superRefine((draft, ctx) => validateDraftRules(draft, catalog, ctx)).safeParse(input);
+export function validateEditorDraft(input: unknown, catalog: TemplateCatalog, teams = emptyTeamRegistry) {
+  return editorDraftSchema.superRefine((draft, ctx) => validateDraftRules(draft, catalog, teams, ctx)).safeParse(input);
 }
 
-export function validateCompletedCard(input: unknown, catalog: TemplateCatalog) {
+export function validateCompletedCard(input: unknown, catalog: TemplateCatalog, teams = emptyTeamRegistry) {
   return editorDraftSchema.superRefine((draft, ctx) => {
-    validateDraftRules(draft, catalog, ctx);
+    validateDraftRules(draft, catalog, teams, ctx);
     const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
     const { selection, player, team, images } = draft;
     const requiredSelections = [

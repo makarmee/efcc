@@ -144,7 +144,7 @@ export const developmentCatalog = {
       defaultFrameId: accentFrame,
       imageConstraints: { max: 3 },
       layout: {
-        teamMark: { x: 511, y: 59, width: 75, height: 75 },
+        teamMark: { x: 511, y: 59, width: 75, height: 75, align: "right", verticalAlign: "bottom", rotation: 8 },
         imageFit: { width: 373, height: 507 },
       },
       stars: { ...shared.stars, layout: { x: 245, y: 826, width: 150, height: 27 } },

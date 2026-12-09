@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Group, Image as KonvaImage, Layer, Stage, Text } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
-import { getPreviewLayers, getPreviewTextPlacement } from "./preview-model.mts";
+import { fitTeamMark, getPreviewLayers, getPreviewTextPlacement } from "./preview-model.mts";
 
 type LoadedAsset = { path: string; image: HTMLImageElement | null };
 
@@ -14,7 +14,7 @@ function useCardAsset(path?: string) {
   useEffect(() => {
     if (!path) return;
     const image = new window.Image();
-    image.onload = () => setLoaded({ path, image });
+    image.onload = () => setLoaded({ path, image: image.naturalWidth > 0 && image.naturalHeight > 0 ? image : null });
     image.onerror = () => setLoaded({ path, image: null });
     image.src = path;
     return () => {
@@ -36,14 +36,16 @@ function measureText(layer: Extract<ReturnType<typeof getPreviewLayers>[number],
   return { width: Math.max(...lines.map((line) => context.measureText(line).width)), height: layer.size * lines.length };
 }
 
-export default function CardCanvas({ template, frame, scale, textStatus }: {
+export default function CardCanvas({ template, frame, scale, previewStatus }: {
   template: CardTemplate;
   frame: CardFrame;
   scale: number;
-  textStatus: HTMLDivElement | null;
+  previewStatus: HTMLDivElement | null;
 }) {
   const player = useEditorStore((state, select) => select.player(state));
   const sizes = useEditorStore((state, select) => select.typography(state));
+  const team = useEditorStore((state, select) => select.teamEntry(state));
+  const teamArtwork = useCardAsset(team?.asset.path);
   const background = useCardAsset(template.background.path);
   const border = useCardAsset(frame.asset.path);
   const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;
@@ -73,10 +75,14 @@ export default function CardCanvas({ template, frame, scale, textStatus }: {
     return { ...layer, measured, placement: getPreviewTextPlacement(layer.style.layout, measured, template.dimensions) };
   });
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
+  const teamNotice = team && !teamArtwork?.image
+    ? teamArtwork ? `Artwork unavailable for ${team.name}.` : `Loading artwork for ${team.name}…`
+    : undefined;
+  const notices = [teamNotice, textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined].filter(Boolean);
 
   return (
     <>
-      <div role="img" aria-label={[template.name, frame.name, ...text].join(", ")} className="absolute left-0 top-0 origin-top-left"
+      <div role="img" aria-label={[template.name, frame.name, teamArtwork?.image ? team?.name : undefined, ...text].filter(Boolean).join(", ")} className="absolute left-0 top-0 origin-top-left"
         style={{ width, height, transform: `scale(${scale})` }}>
         <Stage width={width} height={height} listening={false}>
           <Layer listening={false}>
@@ -85,6 +91,15 @@ export default function CardCanvas({ template, frame, scale, textStatus }: {
                 case "asset":
                   return <KonvaImage key={layer.id} id={layer.id} image={images[layer.id]}
                     x={layer.x} y={layer.y} width={layer.width} height={layer.height} />;
+                case "team": {
+                  const { x, y, rotation } = layer.layout;
+                  const image = teamArtwork?.image;
+                  return (
+                    <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation}>
+                      {image && <KonvaImage id="team-mark" image={image} {...fitTeamMark(layer.layout, { width: image.naturalWidth, height: image.naturalHeight })} />}
+                    </Group>
+                  );
+                }
                 case "text": {
                   const { x, y, align, width, height, rotation } = layer.style.layout;
                   const { measured, placement } = layer;
@@ -110,12 +125,15 @@ export default function CardCanvas({ template, frame, scale, textStatus }: {
           </Layer>
         </Stage>
       </div>
-      {textStatus && textOverflows && createPortal(
-        <p className="flex items-start gap-2 rounded-control border border-border/70 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-sm">
-          <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-primary" />
-          Text exceeds its template area. Reduce the font size to show more.
-        </p>,
-        textStatus,
+      {previewStatus && notices.length > 0 && createPortal(
+        <div className="grid justify-items-center gap-1">
+          {notices.map((notice) => (
+            <p key={notice} className="flex items-start gap-2 rounded-control border border-border/70 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-sm">
+              <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-primary" /> {notice}
+            </p>
+          ))}
+        </div>,
+        previewStatus,
       )}
       {text.length === 0 && (
         <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-2.5 px-4 text-center text-white">

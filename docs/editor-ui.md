@@ -58,6 +58,14 @@ The single reset button restores the default for that field. Reset all font size
 
 For future history, a field focus and blur mark a typing session. Composition end marks a committed input method edit. A slider drag runs from pointer down to pointer up. Keyboard steps and reset actions also have discrete boundaries. The store applies valid edits as they occur.
 
+## Club and national team
+
+Open **Browse teams** in the desktop Club / National Team section or the mobile Team tab. Pick **Club** or **National team** and search by name, alias, or association. The selector displays the first six results with local artwork. **Show more** reveals the next six. Two teams with the same name show their association below the name.
+
+Use Up and Down in the search field to move through results. Press Enter to select the active result, or the first result if none is active. Escape closes the search and restores focus to the browse button. The summary shows the team on the card and announces selection changes. Search, browsing mode, and closing the search leave the selection intact. **Clear selection** removes it.
+
+The preview fits one crest or flag inside the template team box and preserves its proportions. The team artwork follows the template layer order. If its image is unavailable, the preview shows an artwork status. The rest of the card remains visible. See the [team assets guide](team-assets.md) for fixture details and asset approval requirements.
+
 ## Preview and zoom
 
 `PreviewWorkspace` measures its available space with `ResizeObserver`. The canvas loads through a browser-only dynamic import. The workspace shows a loading message or an asset error as applicable.
@@ -90,7 +98,8 @@ When the dialog opens, it focuses Cancel. After closing, focus returns to Reset 
 | Reset All | Available with confirmation |
 | Undo, Redo, Export | Disabled in the header with accessible descriptions |
 | Player information and font sizes | Available in Player Information and Typography |
-| Team and image editing | Section structure and read-only summaries are available |
+| Club or national team | Search and select from the development team catalog |
+| Image editing | Section structure and a read-only summary are available |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 
-The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments. The main canvas reserves the template layer positions for player images and team assets. Those layers need asset resolvers in future phases.
+The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments. The main canvas reserves the template layer for player images.

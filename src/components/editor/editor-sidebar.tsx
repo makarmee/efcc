@@ -6,13 +6,14 @@ import { CardConfiguration } from "./card-configuration";
 import { PlayerInformation } from "./player-information";
 import { ResetProject } from "./reset-project";
 import { SelectionConflictDialog } from "./selection-conflict-dialog";
+import { TeamSelector } from "./team-selector";
 import { TypographyControls } from "./typography-controls";
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
 const sections = [
   { id: "card", label: "Card", title: "Card Configuration", icon: Settings2, Content: CardConfiguration },
   { id: "player", label: "Player", title: "Player Information", icon: UserRound, Content: PlayerInformation },
-  { id: "team", label: "Team", title: "Club / National Team", icon: Flag, Content: TeamSection },
+  { id: "team", label: "Team", title: "Club / National Team", icon: Flag, Content: TeamSelector },
   { id: "images", label: "Images", title: "Player Images", icon: ImagePlus, Content: ImagesSection },
   { id: "text", label: "Text", title: "Typography", icon: Type, Content: TypographyControls },
 ] as const;
@@ -105,13 +106,6 @@ function EditorTabs() {
       ))}
     </>
   );
-}
-
-function TeamSection() {
-  const team = useEditorStore((state, select) => select.team(state));
-  return <SectionNote title={team ? (team.kind === "club" ? "Club selected" : "National team selected") : "No team selected"}>
-    Club and national team selection will be available here.
-  </SectionNote>;
 }
 
 function ImagesSection() {

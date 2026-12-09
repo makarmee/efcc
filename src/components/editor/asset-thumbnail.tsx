@@ -23,16 +23,32 @@ export function AssetThumbnail({ asset, thumbnail, dimensions, description, tran
   );
 }
 
-function ThumbnailImage({ sources, dimensions, description, eager }: {
+const compactDimensions = { width: 40, height: 40 };
+
+export function CompactAssetThumbnail({ asset }: { asset: AssetReference }) {
+  return (
+    <div className="relative size-10 shrink-0 overflow-hidden rounded-md border border-border/40 bg-background">
+      <ThumbnailImage key={asset.path} sources={[asset.path]} dimensions={compactDimensions} description="" eager={false} compact />
+    </div>
+  );
+}
+
+function ThumbnailImage({ sources, dimensions, description, eager, compact = false }: {
   sources: string[];
   dimensions: CardDimensions;
   description: string;
   eager: boolean;
+  compact?: boolean;
 }) {
   const [load, setLoad] = useState({ index: 0, ready: false });
   const source = sources[load.index];
 
   if (!source) {
+    if (compact) {
+      return <span role="img" title="Artwork unavailable" aria-label="Artwork unavailable" className="grid size-full place-items-center text-muted">
+        <ImageOff aria-hidden="true" size={18} />
+      </span>;
+    }
     return (
       <span role="img" aria-label={`${description} unavailable`} className="flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs text-muted">
         <ImageOff aria-hidden="true" size={18} /> Preview unavailable
@@ -42,7 +58,7 @@ function ThumbnailImage({ sources, dimensions, description, eager }: {
 
   return (
     <>
-      {!load.ready && <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-xs text-muted">Loading…</span>}
+      {!load.ready && !compact && <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-xs text-muted">Loading…</span>}
       <Image
         key={source} unoptimized src={source} alt={description} width={dimensions.width} height={dimensions.height}
         loading={eager ? "eager" : "lazy"} className={`absolute inset-0 size-full object-contain ${load.ready ? "" : "opacity-0"}`}

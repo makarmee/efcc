@@ -13,6 +13,8 @@ import {
 } from "../domain/cards/player-image.mts";
 import type { PlayerInfo, PlayerPosition, TeamSelection } from "../domain/cards/player.mts";
 import { resolveDefaultTypography, resolveTemplate } from "../domain/cards/registry.mts";
+import type { TeamCatalog } from "../domain/cards/team-catalog.mts";
+import { createTeamRegistry, emptyTeamRegistry, type TeamRegistry } from "../domain/cards/team-registry.mts";
 import { TEXT_FIELDS, type TypographySettings } from "../domain/cards/template.mts";
 import { createEditorSelectors, type EditorSelectors } from "./editor-selectors.mts";
 
@@ -85,6 +87,7 @@ export type EditorStoreState = Readonly<{
 
 export type EditorStore = Pick<StoreApi<EditorStoreState>, "getState" | "getInitialState" | "subscribe"> & {
   selectors: EditorSelectors;
+  teams: TeamRegistry;
 };
 
 const APPLIED = { status: "applied" } as const;
@@ -162,21 +165,24 @@ function incompatibleSelection(conflicts: PendingTransition["conflicts"]): Edito
     : undefined;
 }
 
-export function createEditorStore(catalog: TemplateCatalog): EditorStore {
-  return initializeEditorStore(catalog, createInitialEditorDraft(catalog));
+export function createEditorStore(catalog: TemplateCatalog, teamCatalog?: TeamCatalog): EditorStore {
+  const teams = teamCatalog ? createTeamRegistry(teamCatalog) : emptyTeamRegistry;
+  return initializeEditorStore(catalog, teams, createInitialEditorDraft(catalog));
 }
 
 export function createEditorStoreFromProject(
   catalog: TemplateCatalog,
   input: unknown,
+  teamCatalog?: TeamCatalog,
 ): { status: "created"; store: EditorStore } | InvalidInput {
-  const parsed = validateEditorDraft(input, catalog);
+  const teams = teamCatalog ? createTeamRegistry(teamCatalog) : emptyTeamRegistry;
+  const parsed = validateEditorDraft(input, catalog, teams);
   return parsed.success
-    ? { status: "created", store: initializeEditorStore(catalog, parsed.data) }
+    ? { status: "created", store: initializeEditorStore(catalog, teams, parsed.data) }
     : invalid(parsed.error);
 }
 
-function initializeEditorStore(catalog: TemplateCatalog, initialProject: EditorState): EditorStore {
+function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, initialProject: EditorState): EditorStore {
   let nextTransitionId = 1;
   const api = createStore<EditorStoreState>()((set, get) => {
     const currentTemplate = () => {
@@ -219,7 +225,7 @@ function initializeEditorStore(catalog: TemplateCatalog, initialProject: EditorS
     }
 
     function commitProject(candidate: EditorState): EditorActionResult {
-      const parsed = validateEditorDraft(candidate, catalog);
+      const parsed = validateEditorDraft(candidate, catalog, teams);
       return parsed.success ? publishProject(candidate) : invalid(parsed.error);
     }
 
@@ -228,7 +234,16 @@ function initializeEditorStore(catalog: TemplateCatalog, initialProject: EditorS
       return commitProject({ ...project, player: { ...project.player, [field]: value } });
     }
 
-    const updateTeam = (team: TeamSelection | null) => commitProject({ ...get().project, team });
+    function updateTeam(team: TeamSelection | null): EditorActionResult {
+      if (team) {
+        const field = team.kind === "club" ? "clubId" : "nationId";
+        const id = team.kind === "club" ? team.clubId : team.nationId;
+        if (idSchema.safeParse(id).success && !teams.hasSelection(team)) {
+          return missing(field, "This team does not exist in the active catalog.");
+        }
+      }
+      return commitProject({ ...get().project, team });
+    }
 
     function changeTransform(id: string, update: (transform: ImageTransform) => ImageTransform): EditorActionResult {
       const { project } = get();
@@ -404,7 +419,7 @@ function initializeEditorStore(catalog: TemplateCatalog, initialProject: EditorS
       },
       clearInteraction: () => updateUi({ selectedImageId: null, pendingTransition: null }),
       replaceProject(input) {
-        const parsed = validateEditorDraft(input, catalog);
+        const parsed = validateEditorDraft(input, catalog, teams);
         return parsed.success ? publishProject(parsed.data, true) : invalid(parsed.error);
       },
       resetProject: () => publishProject(createInitialEditorDraft(catalog), true),
@@ -416,6 +431,7 @@ function initializeEditorStore(catalog: TemplateCatalog, initialProject: EditorS
     getState: api.getState,
     getInitialState: api.getInitialState,
     subscribe: api.subscribe,
-    selectors: createEditorSelectors(catalog),
+    selectors: createEditorSelectors(catalog, teams),
+    teams,
   };
 }

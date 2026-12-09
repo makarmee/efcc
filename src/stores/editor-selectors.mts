@@ -4,6 +4,7 @@ import { validateCompletedCard, validateEditorDraft } from "../domain/cards/edit
 import {
   listCompatibleFrames, listSeries, listTemplates, resolveCompatibleFrame, resolveImageLimits, resolveTemplate,
 } from "../domain/cards/registry.mts";
+import { emptyTeamRegistry } from "../domain/cards/team-registry.mts";
 import type { EditorStoreState } from "./editor-store.mts";
 
 function memoize<Key, Value>(
@@ -22,15 +23,15 @@ function memoize<Key, Value>(
   };
 }
 
-export function createEditorSelectors(catalog: TemplateCatalog) {
+export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTeamRegistry) {
   const availableSeries = memoize((type: EditorStoreState["project"]["selection"]["cardType"]) =>
     type === null ? [] : listSeries(catalog, type));
   const availableTemplates = memoize((id: string | null) => id === null ? [] : listTemplates(catalog, id));
   const compatibleFrames = memoize((id: string | null) => id === null ? [] : listCompatibleFrames(catalog, id));
   const templateLimits = memoize((id: string) => resolveImageLimits(catalog, id));
   const typeLimits = memoize(getEffectiveImageLimits);
-  const draftValidation = memoize((project: EditorStoreState["project"]) => validateEditorDraft(project, catalog), new WeakMap());
-  const completedValidation = memoize((project: EditorStoreState["project"]) => validateCompletedCard(project, catalog), new WeakMap());
+  const draftValidation = memoize((project: EditorStoreState["project"]) => validateEditorDraft(project, catalog, teams), new WeakMap());
+  const completedValidation = memoize((project: EditorStoreState["project"]) => validateCompletedCard(project, catalog, teams), new WeakMap());
   const noConflicts = [] as const;
 
   return {
@@ -50,6 +51,7 @@ export function createEditorSelectors(catalog: TemplateCatalog) {
     },
     player: (state: EditorStoreState) => state.project.player,
     team: (state: EditorStoreState) => state.project.team,
+    teamEntry: (state: EditorStoreState) => teams.resolveSelection(state.project.team),
     images: (state: EditorStoreState) => state.project.images,
     activeImage: (state: EditorStoreState) => state.project.images.find(({ id }) => id === state.ui.selectedImageId),
     typography: (state: EditorStoreState) => state.project.typography,

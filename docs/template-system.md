@@ -9,6 +9,8 @@
 | [player-image.mts](../src/domain/cards/player-image.mts) | Image asset IDs, transforms, and source crop rectangles |
 | [template.mts](../src/domain/cards/template.mts) | Series, templates, frames, local assets, typography, layouts, and rendering layers |
 | [catalog.mts](../src/domain/cards/catalog.mts) | Catalog structure and reference validation |
+| [team-catalog.mts](../src/domain/cards/team-catalog.mts) | Club and national team entries and asset references |
+| [team-registry.mts](../src/domain/cards/team-registry.mts) | Team lookups and search |
 | [registry.mts](../src/domain/cards/registry.mts) | Catalog lookups and selection defaults |
 | [editor-state.mts](../src/domain/cards/editor-state.mts) | Drafts, completed-card checks, and selection transitions |
 
@@ -31,6 +33,8 @@ The [development catalog](../src/domain/cards/fixtures/development-catalog.mts) 
 ## Template configuration
 
 A template defines a fixed background, compatible frames, card dimensions, and image limits. It also defines typography, the team mark location, the image fit rectangle size, and the rendering order. A thumbnail is optional.
+
+The `teamMark` rectangle specifies `x`, `y`, `width`, and `height`. It can also specify `align`, `verticalAlign`, and `rotation`. Contain fitting defaults to center alignment on both axes. Rotation uses degrees around the rectangle origin.
 
 Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Horizontal text has a rotation of zero. Rotated text uses degrees. Only the font size is editable. A Big Time template also defines date typography.
 
@@ -79,7 +83,7 @@ The template lists layers from back to front. The background comes first. The ot
 
 Drafts allow a partial hierarchy. A series needs its parent card type, and subsequent selections need their parents. A blank player name, null rating or position, null team, and zero images are valid draft values. A name has a provisional limit of 30 Unicode code points. A rating is an integer from 90 to 112.
 
-Dates use `YYYY-MM-DD`, and `formatCardDate` produces values such as `23 Jun '26` from the calendar components. Team and image asset IDs are stable references. A future catalog or storage layer must resolve those IDs before export. The prototype handles PNG file validation separately.
+Dates use `YYYY-MM-DD`, and `formatCardDate` produces values such as `23 Jun '26` from the calendar components. Both project validators accept a team registry as their third argument. A non-null team ID must resolve to the correct kind. A completed card requires a team. An omitted registry represents an empty team catalog. File availability and decoding remain separate from structural validation. See the [asset guide](team-assets.md) for catalog details.
 
 ## Registry API
 

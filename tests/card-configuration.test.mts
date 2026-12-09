@@ -4,6 +4,8 @@ import { getConfirmedResolution, getSelectionTargetName, getThumbnailSources } f
 import { getPreviewLayers, getPreviewScale } from "../src/components/preview/preview-model.mts";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
+import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
+import { teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
 import { createEditorStore, type TransitionResolution } from "../src/stores/editor-store.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
@@ -23,7 +25,7 @@ test("conflict target names follow the catalog hierarchy", () => {
 });
 
 function combinedConflict() {
-  const store = createEditorStore(catalog);
+  const store = createEditorStore(catalog, teamCatalogSchema.parse(developmentTeams));
   const { actions } = store.getState();
   actions.requestSelection({ kind: "card-type", cardType: "big-time" });
   actions.setPlayerName("Fixture player");

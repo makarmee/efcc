@@ -90,8 +90,15 @@ export const typographySettingsSchema = z.strictObject({
 });
 export type TypographySettings = z.infer<typeof typographySettingsSchema>;
 
+const teamMarkLayoutSchema = rectangleSchema.extend({
+  align: z.enum(["left", "center", "right"]).optional(),
+  verticalAlign: z.enum(["top", "center", "bottom"]).optional(),
+  rotation: z.number().optional(),
+});
+export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
+
 export const templateLayoutSchema = z.strictObject({
-  teamMark: rectangleSchema,
+  teamMark: teamMarkLayoutSchema,
   imageFit: cardDimensionsSchema,
 });
 export type TemplateLayout = z.infer<typeof templateLayoutSchema>;

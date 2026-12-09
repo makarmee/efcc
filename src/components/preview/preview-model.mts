@@ -1,6 +1,6 @@
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import { formatCardDate, type PlayerInfo } from "../../domain/cards/player.mts";
-import type { CardFrame, CardTemplate, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
+import type { CardFrame, CardTemplate, TeamMarkLayout, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
 
 export const FIT_ZOOM = 1;
 export const MIN_ZOOM = 0.25;
@@ -19,6 +19,18 @@ export function getPreviewScale(viewport: CardDimensions, card: CardDimensions, 
 }
 
 const textAnchors = { left: 0, center: 0.5, right: 1 };
+const verticalAnchors = { top: 0, center: 0.5, bottom: 1 };
+
+export function fitTeamMark(layout: TeamMarkLayout, image: CardDimensions) {
+  const scale = Math.min(layout.width / image.width, layout.height / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  return {
+    x: (layout.width - width) * textAnchors[layout.align ?? "center"],
+    y: (layout.height - height) * verticalAnchors[layout.verticalAlign ?? "center"],
+    width, height,
+  };
+}
 
 export function getPreviewTextPlacement(layout: TextLayout, measured: CardDimensions, card: CardDimensions) {
   const { width, height, align, rotation, x, y } = layout;
@@ -62,8 +74,9 @@ type TextLayer = {
   style: TemplateTypography["name"];
   size: number;
 };
-type DeferredLayer = { kind: "deferred"; id: "player-images" | "team" };
-type PreviewLayer = AssetLayer | TextLayer | DeferredLayer;
+type DeferredLayer = { kind: "deferred"; id: "player-images" };
+type TeamLayer = { kind: "team"; id: "team"; layout: TeamMarkLayout };
+type PreviewLayer = AssetLayer | TextLayer | DeferredLayer | TeamLayer;
 
 export function getPreviewLayers(
   template: CardTemplate,
@@ -88,8 +101,10 @@ export function getPreviewLayers(
         }
         break;
       case "player-images":
-      case "team":
         layers.push({ kind: "deferred", id });
+        break;
+      case "team":
+        layers.push({ kind: "team", id, layout: template.layout.teamMark });
         break;
       default: {
         const style = template.typography[id];

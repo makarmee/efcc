@@ -19,7 +19,7 @@ export function PreviewWorkspace() {
   const setPreviewZoom = useEditorStore((state) => state.actions.setPreviewZoom);
   const viewport = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
-  const [textStatus, setTextStatus] = useState<HTMLDivElement | null>(null);
+  const [previewStatus, setPreviewStatus] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const element = viewport.current;
@@ -66,13 +66,13 @@ export function PreviewWorkspace() {
       </div>
 
       <div ref={viewport} className="preview-grid relative h-[clamp(320px,53svh,540px)] min-w-0 bg-zinc-100 lg:h-auto lg:min-h-0 lg:flex-1 dark:bg-zinc-950">
-        <div ref={setTextStatus} role="status" className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" />
+        <div ref={setPreviewStatus} role="status" className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" />
         <div role="region" aria-label="Card workspace" tabIndex={0} className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-3">
           <div className="grid min-h-full w-max min-w-full place-items-center" style={{ padding: WORKSPACE_PADDING }}>
             {template && frame && dimensions && scale > 0 ? (
               <div className="relative overflow-hidden rounded-xl bg-surface shadow-[0_18px_45px_-15px_#0008]"
                 style={{ width: dimensions.width * scale, height: dimensions.height * scale }}>
-                <CardCanvas template={template} frame={frame} scale={scale} textStatus={textStatus} />
+                <CardCanvas template={template} frame={frame} scale={scale} previewStatus={previewStatus} />
               </div>
             ) : (
               <p role="status" className="max-w-56 text-center text-sm text-muted">

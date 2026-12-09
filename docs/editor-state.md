@@ -2,7 +2,7 @@
 
 ## Store architecture
 
-[The editor store](../src/stores/editor-store.mts) uses vanilla Zustand. Each factory call owns its project, UI state, and transition IDs. The factory takes a validated catalog and reads its definitions through the template registry. Treat that catalog as immutable for the life of the store.
+[The editor store](../src/stores/editor-store.mts) uses vanilla Zustand. Each factory call owns its project, UI state, and transition IDs. The factory accepts validated template and team catalogs. Treat the catalogs as immutable for the life of the store.
 
 [The React provider](../src/stores/editor-store-provider.mts) binds an editor subtree to one store. Initialize the store once per editor mount. Supply the same initial catalog and project inputs on the server and in the browser. For a different editor session, mount a new provider with a new store.
 
@@ -16,9 +16,9 @@ The project is the persistence snapshot. Image layers reference asset IDs. The r
 
 ## Initialization
 
-`createEditorStore(catalog)` starts with the compatible defaults from the catalog. A fresh draft has blank player details, no team, and zero images. Template defaults supply the starting font sizes. An empty catalog produces an unselected draft.
+`createEditorStore(templateCatalog, teamCatalog?)` starts with compatible template defaults. A fresh draft has blank player details, no team, and zero images. An empty template catalog produces an unselected draft. If the caller omits the team catalog, the store uses an empty team registry.
 
-`createEditorStoreFromProject(catalog, input)` validates a supplied snapshot. A valid input returns `created` with a store that owns its copy of the project. An invalid input returns `invalid-input` with field paths and messages. The development catalog is an explicit dependency of development and test callers.
+`createEditorStoreFromProject(templateCatalog, input, teamCatalog?)` validates a supplied snapshot. A valid input returns `created` with a store that owns its copy of the project. An invalid input returns `invalid-input` with field paths and messages. A saved team ID must resolve in the active team catalog. `replaceProject` applies the same check.
 
 ## Actions
 
@@ -34,6 +34,8 @@ The project is the persistence snapshot. Image layers reference asset IDs. The r
 | Project lifecycle | `replaceProject`, `resetProject` |
 
 Use a blank name or null rating and position for incomplete details. Pass null to clear the date or active image. Keep temporary form input in local form state until it meets the domain rules. Selecting a club or nation replaces the current team choice.
+
+Team actions check ID syntax and kind. An unknown ID returns `missing-reference`. The team registry stays outside the project snapshot. Search, mode, and open state are local to the picker. Clear selection and Reset All clear the team ID.
 
 ## Action results and validation
 
@@ -75,11 +77,11 @@ Typography actions change font sizes. The current template supplies the allowed 
 | Area | Selectors |
 | --- | --- |
 | Composition | `project`, `selection`, `player`, `team`, `images`, `typography` |
-| Catalog | `template`, `frame`, `availableSeries`, `availableTemplates`, `compatibleFrames`, `imageLimits` |
+| Catalog | `template`, `frame`, `teamEntry`, `availableSeries`, `availableTemplates`, `compatibleFrames`, `imageLimits` |
 | Interaction | `activeImage`, `pendingConflicts` |
 | Validation | `draftValidation`, `completedValidation`, `canExport` |
 
-Selectors resolve catalog entries from selection IDs. Collection and validation selectors reuse results for the same inputs. `canExport` reflects completed-card validation of project metadata. Production export must also resolve the image and team assets.
+Selectors resolve catalog entries from selection IDs. `teamEntry` resolves the active team. `store.teams` exposes the indexed lists, lookups, and search. `canExport` reflects completed-card validation of project metadata. File decoding and availability are separate checks.
 
 ## Example
 
@@ -88,11 +90,12 @@ Selectors resolve catalog entries from selection IDs. Collection and validation 
 
 import { useState, type ReactNode } from "react";
 import type { TemplateCatalog } from "../domain/cards/catalog.mts";
+import type { TeamCatalog } from "../domain/cards/team-catalog.mts";
 import { createEditorStore } from "./editor-store.mts";
 import { EditorStoreProvider } from "./editor-store-provider.mts";
 
-export function EditorSession({ catalog, children }: { catalog: TemplateCatalog; children: ReactNode }) {
-  const [store] = useState(() => createEditorStore(catalog));
+export function EditorSession({ catalog, teams, children }: { catalog: TemplateCatalog; teams: TeamCatalog; children: ReactNode }) {
+  const [store] = useState(() => createEditorStore(catalog, teams));
   return <EditorStoreProvider store={store}>{children}</EditorStoreProvider>;
 }
 ```
