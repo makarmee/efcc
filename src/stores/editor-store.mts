@@ -42,7 +42,7 @@ export type EditorActionResult =
   | { status: "transition-conflict"; transitionId: number; conflicts: PendingTransition["conflicts"] }
   | { status: "stale-transition"; message: string };
 
-type NewImageLayer = Pick<PlayerImage, "id" | "assetId"> & { transform?: ImageTransform };
+type NewImageLayer = Pick<PlayerImage, "id" | "assetId"> & { transform?: ImageTransform; select?: true };
 type EditorAction<Args extends unknown[] = []> = (...args: Args) => EditorActionResult;
 
 type EditorActions = {
@@ -88,6 +88,7 @@ export type EditorStoreState = Readonly<{
 export type EditorStore = Pick<StoreApi<EditorStoreState>, "getState" | "getInitialState" | "subscribe"> & {
   selectors: EditorSelectors;
   teams: TeamRegistry;
+  getProjectEpoch(): number;
 };
 
 const APPLIED = { status: "applied" } as const;
@@ -107,7 +108,7 @@ const resolutionSchema = z.strictObject({
   clearDate: z.literal(true).optional(),
   resetFontSizes: z.array(textFieldSchema).optional(),
 });
-const newImageSchema = playerImageSchema.partial({ transform: true });
+const newImageSchema = playerImageSchema.partial({ transform: true }).extend({ select: z.literal(true).optional() });
 const transformPatchSchema = imageTransformSchema.omit({ crop: true }).partial();
 const imageOrderSchema = z.array(idSchema);
 
@@ -184,6 +185,7 @@ export function createEditorStoreFromProject(
 
 function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, initialProject: EditorState): EditorStore {
   let nextTransitionId = 1;
+  let projectEpoch = 0;
   const api = createStore<EditorStoreState>()((set, get) => {
     const currentTemplate = () => {
       const id = get().project.selection.templateId;
@@ -198,7 +200,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       return APPLIED;
     }
 
-    function publishProject(candidate: EditorState, resetUi = false): EditorActionResult {
+    function publishProject(candidate: EditorState, resetUi = false, selectedImageId?: string): EditorActionResult {
       const { project, ui } = get();
       const sameImages = shallow(project.images, candidate.images)
         || (resetUi && sameImageLayers(project.images, candidate.images));
@@ -216,7 +218,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
 
       const nextUi = resetUi ? initialUi() : {
         ...ui,
-        selectedImageId: selectedImageAfterEdit(project.images, next.images, ui.selectedImageId),
+        selectedImageId: selectedImageId ?? selectedImageAfterEdit(project.images, next.images, ui.selectedImageId),
         pendingTransition: null,
       };
       if (unchanged && shallow(ui, nextUi)) return NOOP;
@@ -224,9 +226,9 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       return APPLIED;
     }
 
-    function commitProject(candidate: EditorState): EditorActionResult {
+    function commitProject(candidate: EditorState, selectedImageId?: string): EditorActionResult {
       const parsed = validateEditorDraft(candidate, catalog, teams);
-      return parsed.success ? publishProject(candidate) : invalid(parsed.error);
+      return parsed.success ? publishProject(candidate, false, selectedImageId) : invalid(parsed.error);
     }
 
     function updatePlayer<Key extends keyof PlayerInfo>(field: Key, value: PlayerInfo[Key]): EditorActionResult {
@@ -338,13 +340,13 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       addImageLayer(input) {
         const parsed = newImageSchema.safeParse(input);
         if (!parsed.success) return invalid(parsed.error);
-        const { id, assetId, transform } = parsed.data;
+        const { id, assetId, transform, select } = parsed.data;
         const template = currentTemplate();
         const initialTransform = transform ?? (template && createDefaultImageTransform(template.dimensions));
         if (!initialTransform) return missing("templateId", "Choose a template to use the default image transform.");
         const { project } = get();
         const image = { id, assetId, transform: initialTransform };
-        return commitProject({ ...project, images: [...project.images, image] });
+        return commitProject({ ...project, images: [...project.images, image] }, select ? id : undefined);
       },
       removeImageLayer(id) {
         const { project } = get();
@@ -420,9 +422,14 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       clearInteraction: () => updateUi({ selectedImageId: null, pendingTransition: null }),
       replaceProject(input) {
         const parsed = validateEditorDraft(input, catalog, teams);
-        return parsed.success ? publishProject(parsed.data, true) : invalid(parsed.error);
+        if (!parsed.success) return invalid(parsed.error);
+        projectEpoch++;
+        return publishProject(parsed.data, true);
       },
-      resetProject: () => publishProject(createInitialEditorDraft(catalog), true),
+      resetProject() {
+        projectEpoch++;
+        return publishProject(createInitialEditorDraft(catalog), true);
+      },
     };
     return { project: initialProject, ui: initialUi(), actions };
   });
@@ -433,5 +440,6 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
     subscribe: api.subscribe,
     selectors: createEditorSelectors(catalog, teams),
     teams,
+    getProjectEpoch: () => projectEpoch,
   };
 }

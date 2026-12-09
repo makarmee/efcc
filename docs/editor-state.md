@@ -66,9 +66,13 @@ A valid resolution publishes the new selection, project edits, and cleared pendi
 
 Supply a unique layer ID and a stable asset ID for each image. New images go at the front. If a template is selected, the store can create the default transform. A caller can supply a valid transform for an incomplete draft.
 
+`addImageLayer({ id, assetId, select: true })` adds and selects a layer in one update. Callers that omit `select` retain the current active layer. `getProjectEpoch()` advances on every reset or accepted project replacement, including a no-op. The upload coordinator uses it to invalidate asynchronous work. The epoch is outside the project snapshot.
+
 `reorderImageLayers` takes every current ID once, from back to front. Forward moves one step toward the front. If the active image is removed, the store selects the nearest surviving image in front, then behind. With no surviving image, the active selection is empty.
 
 Transforms apply independently to each layer. Crop edits use normalized source coordinates. Reset uses the current template dimensions to center the original image and restore the full crop.
+
+The [runtime registry](image-editor.md) owns original Blobs, decoded images, and thumbnail URLs separately from the store. Image layer removal releases decoded resources when the last reference disappears. The registry retains a bounded set of detached originals.
 
 Typography actions change font sizes. The current template supplies the allowed ranges and defaults. The template also supplies font families, colors, positions, and rotation.
 

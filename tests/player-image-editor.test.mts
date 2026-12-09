@@ -1,0 +1,205 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { crc32, deflateSync } from "node:zlib";
+import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
+import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
+import { createDefaultImageTransform } from "../src/domain/cards/player-image.mts";
+import type { ImageResource } from "../src/domain/images/browser-png.mts";
+import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
+import {
+  cropFromEdges, fitPlayerImage, getCropEdges, getPlayerImageGeometry, getVisibleHitRects, parseTransformNumber,
+} from "../src/domain/images/image-geometry.mts";
+import { hasTransparentPixel, MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngSize } from "../src/domain/images/png.mts";
+import { createEditorStore } from "../src/stores/editor-store.mts";
+
+const catalog = templateCatalogSchema.parse(developmentCatalog);
+
+function chunk(name: string, contents = Buffer.alloc(0)) {
+  const body = Buffer.concat([Buffer.from(name), contents]);
+  const length = Buffer.alloc(4);
+  const checksum = Buffer.alloc(4);
+  length.writeUInt32BE(contents.length);
+  checksum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, checksum]);
+}
+
+function png(width = 1, height = 1, extra = Buffer.alloc(0)) {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 6;
+  return Uint8Array.from(Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
+    extra, chunk("IDAT", deflateSync(Buffer.from([0, 128, 32, 60, 128]))), chunk("IEND"),
+  ])).buffer;
+}
+
+test("the shared PNG check verifies signature, header, chunk checksums and final data", () => {
+  const good = png();
+  assert.deepEqual(readPngDimensions(good), { width: 1, height: 1 });
+  assert.doesNotThrow(() => validatePngChunks(good));
+  assert.throws(() => readPngDimensions(new ArrayBuffer(33)), /valid PNG/);
+  const broken = new Uint8Array(good.slice(0));
+  broken[45] ^= 1;
+  assert.throws(() => validatePngChunks(broken.buffer), /corrupted/);
+  assert.throws(() => validatePngChunks(good.slice(0, -1)), /corrupted/);
+  assert.throws(() => validatePngChunks(png(1, 1, chunk("acTL", Buffer.alloc(8))), true), /Animated PNGs/);
+});
+
+test("file bytes and decoded PNG dimensions have independent limits", () => {
+  assert.doesNotThrow(() => validatePngSize(MAX_PNG_BYTES));
+  assert.throws(() => validatePngSize(MAX_PNG_BYTES + 1), /10 MB/);
+  assert.throws(() => readPngDimensions(png(9_000, 1), PLAYER_PNG_LIMITS), /4,096 px/);
+  assert.throws(() => readPngDimensions(png(3_000, 3_000), PLAYER_PNG_LIMITS), /8,000,000/);
+  assert.throws(() => readPngDimensions(png(0, 1), PLAYER_PNG_LIMITS), /invalid image header/);
+  assert.deepEqual(readPngDimensions(png(4_096, 1_600), PLAYER_PNG_LIMITS), { width: 4096, height: 1600 });
+});
+
+test("transparency requires at least one pixel with alpha below 255", () => {
+  assert.equal(hasTransparentPixel(new Uint8ClampedArray([0, 0, 0, 255, 1, 2, 3, 255])), false);
+  assert.equal(hasTransparentPixel(new Uint8ClampedArray([0, 0, 0, 255, 4, 5, 6, 254])), true);
+  assert.equal(hasTransparentPixel(new Uint8ClampedArray([255, 255, 255, 0])), true);
+});
+
+const dimensions = { width: 380, height: 760 };
+const file = (name: string) => new File([new Uint8Array(png())], name, { type: "image/png" });
+
+function setup(beforeReady?: () => Promise<void>) {
+  const store = createEditorStore(catalog);
+  const resources: { released: number }[] = [];
+  function makeResource(): ImageResource {
+    const tracker = { released: 0 };
+    resources.push(tracker);
+    return { image: {} as ImageBitmap, thumbnailUrl: "blob:test", mask: { width: 1, height: 1, runs: [[0, 1, 0]] },
+      release() { tracker.released++; } };
+  }
+  const runtime = createEditorImageRuntime(store, {
+    async preparePlayerPng(input, beforeDecode) {
+      if (input.name === "bad.png") throw new Error("Unsupported file.");
+      beforeDecode(dimensions);
+      await beforeReady?.();
+      return { dimensions, resource: makeResource() };
+    },
+    async decodeImageResource() { return makeResource(); },
+  });
+  const dispose = runtime.connect();
+  return { store, runtime, resources, dispose };
+}
+
+test("uploads register original bytes, select newly added layers atomically and isolate editors", async () => {
+  const first = setup();
+  const second = setup();
+  const original = file("first.png");
+  let published = 0;
+  const unsubscribe = first.store.subscribe((state) => {
+    published++;
+    assert.equal(state.ui.selectedImageId, state.project.images.at(-1)?.id);
+    assert.equal("blob" in state.project.images[0], false);
+  });
+  await first.runtime.upload([original, file("bad.png"), file("second.png")]);
+  unsubscribe();
+  const images = first.store.getState().project.images;
+  assert.equal(published, 2);
+  assert.equal(images.length, 2);
+  assert.notEqual(images[0].id, images[1].id);
+  assert.equal(first.runtime.get(images[0].assetId)?.blob, original);
+  assert.equal(first.runtime.get(images[0].assetId)?.name, original.name);
+  assert.equal(first.runtime.get(images[0].assetId)?.status, "ready");
+  assert.equal(second.runtime.get(images[0].assetId), undefined);
+  assert.deepEqual(first.runtime.uploadState().errors, ["bad.png — Unsupported file."]);
+  first.dispose();
+  second.dispose();
+});
+
+test("a shared file releases resources only after its last layer detaches and can decode again", async () => {
+  const { store, runtime, resources, dispose } = setup();
+  await runtime.upload([file("original.png")]);
+  const initial = store.getState().project;
+  const first = initial.images[0];
+  const { actions } = store.getState();
+  actions.addImageLayer({ id: "second", assetId: first.assetId });
+  actions.removeImageLayer(first.id);
+  assert.equal(resources[0].released, 0);
+  actions.removeImageLayer("second");
+  assert.equal(resources[0].released, 1);
+  assert.equal(runtime.get(first.assetId)?.status, "retained");
+  assert.equal(runtime.get(first.assetId)?.name, "original.png");
+  actions.replaceProject(initial);
+  assert.equal(runtime.get(first.assetId)?.status, "loading");
+  await new Promise(setImmediate);
+  assert.equal(runtime.get(first.assetId)?.status, "ready");
+  actions.resetProject();
+  assert.equal(resources[1].released, 1);
+  dispose();
+  assert.equal(runtime.get(first.assetId), undefined);
+  assert.deepEqual(resources.map(({ released }) => released), [1, 1]);
+});
+
+test("only a bounded set of detached originals remains in the session", async () => {
+  const { store, runtime, resources, dispose } = setup();
+  const ids: string[] = [];
+  for (let index = 0; index < 34; index++) {
+    await runtime.upload([file(`source-${index}.png`)]);
+    const [layer] = store.getState().project.images;
+    ids.push(layer.assetId);
+    store.getState().actions.removeImageLayer(layer.id);
+  }
+  assert.equal(runtime.get(ids[0]), undefined);
+  assert.equal(runtime.get(ids[1]), undefined);
+  assert.equal(runtime.get(ids[33])?.status, "retained");
+  assert.ok(resources.every(({ released }) => released === 1));
+  dispose();
+});
+
+test("selection and reset changes reject late uploads and release transient resources", async () => {
+  for (const change of ["reset", "template", "dispose"] as const) {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const { store, runtime, resources, dispose } = setup(() => promise);
+    const upload = runtime.upload([file("late.png")]);
+    await new Promise(setImmediate);
+    if (change === "reset") assert.equal(store.getState().actions.resetProject().status, "noop");
+    if (change === "template") store.getState().actions.requestSelection({ kind: "card-type", cardType: "big-time" });
+    if (change === "dispose") dispose();
+    resolve();
+    await upload;
+    assert.equal(store.getState().project.images.length, 0);
+    assert.equal(resources[0].released, 1);
+    if (change !== "dispose") {
+      assert.match(runtime.uploadState().errors[0], /Choose the files again/);
+      dispose();
+    }
+  }
+});
+
+test("template capacity remains authoritative after validation and excess files are reported", async () => {
+  const { store, runtime, dispose } = setup();
+  store.getState().actions.requestSelection({ kind: "card-type", cardType: "highlight" });
+  await runtime.upload([file("bad.png"), file("valid.png"), file("excess.png")]);
+  assert.equal(store.getState().project.images.length, 1);
+  assert.match(runtime.uploadState().errors[0], /bad.png/);
+  assert.match(runtime.uploadState().errors[1], /excess.png.*image limit/);
+  dispose();
+});
+
+test("crop and flip keep the uncropped image pivot and clip hit regions in normalized source space", () => {
+  const fit = fitPlayerImage(dimensions, { width: 280, height: 380 });
+  assert.deepEqual(fit, { width: 190, height: 380 });
+  const transform = createDefaultImageTransform({ width: 480, height: 678 });
+  const crop = { x: 0.25, y: 0.2, width: 0.5, height: 0.6 };
+  assert.deepEqual(cropFromEdges(getCropEdges(crop)), crop);
+  const geometry = getPlayerImageGeometry(dimensions, fit, { ...transform, crop });
+  const flipped = getPlayerImageGeometry(dimensions, fit, { ...transform, crop, flipped: true, rotation: 178, scale: 2 });
+  assert.equal(geometry.x, -47.5);
+  assert.equal(flipped.x, 47.5);
+  assert.equal(flipped.scaleX, -1);
+  assert.deepEqual(flipped.crop, geometry.crop);
+  const hit = getVisibleHitRects({ width: 2, height: 2, runs: [[0, 1, 0], [1, 2, 1]] }, crop, fit);
+  assert.equal(hit.length, 2);
+  assert.equal(hit[0].width, 47.5);
+  assert.equal(hit[1].x, 47.5);
+  assert.equal(cropFromEdges({ left: "10", top: "0", right: "90", bottom: "0" }), undefined);
+  assert.equal(parseTransformNumber("-24.5"), -24.5);
+  assert.equal(parseTransformNumber("4e2"), 400);
+  assert.equal(parseTransformNumber("-"), undefined);
+});

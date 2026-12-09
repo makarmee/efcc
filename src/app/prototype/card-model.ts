@@ -20,7 +20,7 @@ export type ImageTransform = {
 export type ImageLayer = {
   id: string;
   name: string;
-  image: HTMLImageElement | HTMLCanvasElement;
+  image: ImageBitmap | HTMLImageElement | HTMLCanvasElement;
   sourceWidth: number;
   sourceHeight: number;
   width: number;

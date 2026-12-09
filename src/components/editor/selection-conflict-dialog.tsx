@@ -1,11 +1,13 @@
 import { CircleAlert } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import { formatCardDate } from "../../domain/cards/player.mts";
 import type { TypographySettings } from "../../domain/cards/template.mts";
 import type { EditorStoreState } from "../../stores/editor-store.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { getConfirmedResolution, getSelectionTargetName, TEXT_FIELD_LABELS } from "./card-configuration-model.mts";
+import { useImageAsset } from "./image-assets-provider";
+import { PlayerImageThumbnail } from "./player-image-thumbnail";
 
 type Pending = NonNullable<EditorStoreState["ui"]["pendingTransition"]>;
 const secondary = "min-h-11 rounded-control border border-muted/60 px-4 text-sm font-semibold hover:bg-background";
@@ -123,8 +125,8 @@ function ConflictForm({ pending, cancel, close }: {
               The target allows {imageLimit.maximum} {imageLimit.maximum === 1 ? "image layer" : "image layers"}. Choose the layers to remove from the card.
             </p>
             <div className="mt-2 grid gap-1.5">
-              {images.map(({ id }, index) => (
-                <ResolutionOption key={id} label={`Remove layer ${index + 1}`} detail={id}
+              {images.map(({ id, assetId }, index) => (
+                <ImageResolutionOption key={id} layerId={id} assetId={assetId} order={index}
                   checked={removeImageIds.includes(id)}
                   toggle={() => setRemoveImageIds((previous) => toggleChoice(previous, id))} />
               ))}
@@ -161,11 +163,21 @@ function ConflictForm({ pending, cancel, close }: {
   );
 }
 
-function ResolutionOption({ label, detail, checked, toggle }: {
+function ImageResolutionOption({ layerId, assetId, order, checked, toggle }: {
+  layerId: string; assetId: string; order: number; checked: boolean; toggle: () => void;
+}) {
+  const asset = useImageAsset(assetId);
+  return <ResolutionOption label={asset ? `Remove ${asset.name}` : `Remove layer ${order + 1}`}
+    detail={asset ? `Layer ${order + 1} · Back to front` : layerId} checked={checked} toggle={toggle}
+    thumbnail={<PlayerImageThumbnail assetId={assetId} />} />;
+}
+
+function ResolutionOption({ label, detail, checked, toggle, thumbnail }: {
   label: string;
   detail?: string;
   checked: boolean;
   toggle: () => void;
+  thumbnail?: ReactNode;
 }) {
   const id = useId();
 
@@ -173,6 +185,7 @@ function ResolutionOption({ label, detail, checked, toggle }: {
     <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control border border-border/55 bg-surface px-3 py-2 text-sm">
       <input type="checkbox" checked={checked} onChange={toggle} aria-labelledby={id} aria-describedby={detail ? `${id}-detail` : undefined}
         className="mt-0.5 size-4 shrink-0 accent-primary" />
+      {thumbnail}
       <span className="min-w-0">
         <span id={id} className="block font-medium">{label}</span>
         {detail && <span id={`${id}-detail`} className="mt-0.5 block break-words text-xs text-muted">{detail}</span>}

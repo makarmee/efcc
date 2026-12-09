@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Group, Image as KonvaImage, Layer, Stage, Text } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
-import { useEditorStore } from "../../stores/editor-store-provider.mts";
+import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
+import { useLiveImageRegistry } from "../editor/image-assets-provider";
+import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
 import { fitTeamMark, getPreviewLayers, getPreviewTextPlacement } from "./preview-model.mts";
 
 type LoadedAsset = { path: string; image: HTMLImageElement | null };
@@ -43,6 +45,10 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   previewStatus: HTMLDivElement | null;
 }) {
   const player = useEditorStore((state, select) => select.player(state));
+  const store = useEditorStoreApi();
+  const imagesInProject = useEditorStore((state, select) => select.images(state));
+  const activeImage = useEditorStore((state, select) => select.activeImage(state));
+  const registry = useLiveImageRegistry();
   const sizes = useEditorStore((state, select) => select.typography(state));
   const team = useEditorStore((state, select) => select.teamEntry(state));
   const teamArtwork = useCardAsset(team?.asset.path);
@@ -75,27 +81,39 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
     return { ...layer, measured, placement: getPreviewTextPlacement(layer.style.layout, measured, template.dimensions) };
   });
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
+  const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.assetId) }));
+  const activeAsset = activeImage && registry.get(activeImage.assetId);
   const teamNotice = team && !teamArtwork?.image
     ? teamArtwork ? `Artwork unavailable for ${team.name}.` : `Loading artwork for ${team.name}…`
     : undefined;
-  const notices = [teamNotice, textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined].filter(Boolean);
+  const missingImages = playerImages.filter(({ asset }) => !asset || asset.status === "error");
+  const loadingImages = playerImages.some(({ asset }) => asset?.status === "loading" || asset?.status === "retained");
+  const notices = [
+    teamNotice,
+    missingImages.length ? `${missingImages.length === 1 ? "A player image is" : "Some player images are"} unavailable.` : undefined,
+    loadingImages ? "Loading player images…" : undefined,
+    textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined,
+  ].filter(Boolean);
 
   return (
     <>
-      <div role="img" aria-label={[template.name, frame.name, teamArtwork?.image ? team?.name : undefined, ...text].filter(Boolean).join(", ")} className="absolute left-0 top-0 origin-top-left"
+      <div role="img" aria-label={[template.name, frame.name, teamArtwork?.image ? team?.name : undefined, ...text].filter(Boolean).join(", ")}
+        className={`absolute left-0 top-0 origin-top-left ${imagesInProject.length ? "touch-none" : ""}`}
         style={{ width, height, transform: `scale(${scale})` }}>
-        <Stage width={width} height={height} listening={false}>
-          <Layer listening={false}>
+        <Stage width={width} height={height} onPointerDown={(event) => {
+          if (event.target === event.target.getStage()) store.getState().actions.selectImage(null);
+        }}>
+          <Layer id="card-composition" clipWidth={width} clipHeight={height}>
             {scene.map((layer) => {
               switch (layer.kind) {
                 case "asset":
-                  return <KonvaImage key={layer.id} id={layer.id} image={images[layer.id]}
+                  return <KonvaImage key={layer.id} id={layer.id} image={images[layer.id]} listening={false}
                     x={layer.x} y={layer.y} width={layer.width} height={layer.height} />;
                 case "team": {
                   const { x, y, rotation } = layer.layout;
                   const image = teamArtwork?.image;
                   return (
-                    <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation}>
+                    <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>
                       {image && <KonvaImage id="team-mark" image={image} {...fitTeamMark(layer.layout, { width: image.naturalWidth, height: image.naturalHeight })} />}
                     </Group>
                   );
@@ -110,7 +128,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
                     clipHeight: height ?? measured.height + layer.size * 2,
                   };
                   return (
-                    <Group key={layer.id} x={x} y={y} rotation={rotation} {...clip}>
+                    <Group key={layer.id} x={x} y={y} rotation={rotation} listening={false} {...clip}>
                       <Text id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
                         text={layer.value} fontFamily={layer.style.fontFamily}
                         fontStyle={String(layer.style.fontWeight)} fontSize={layer.size}
@@ -119,10 +137,19 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
                   );
                 }
                 case "deferred":
-                  return <Group key={layer.id} id={layer.id} />;
+                  return (
+                    <Group key={layer.id} id={layer.id}>
+                      {playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
+                        <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}
+                          fit={template.layout.imageFit} previewScale={scale} store={store} />
+                      ))}
+                    </Group>
+                  );
               }
             })}
           </Layer>
+          <PlayerImageTransformer active={activeImage} resource={activeAsset?.status === "ready" ? activeAsset.resource : undefined}
+            previewScale={scale} templateId={template.id} />
         </Stage>
       </div>
       {previewStatus && notices.length > 0 && createPortal(
@@ -135,7 +162,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
         </div>,
         previewStatus,
       )}
-      {text.length === 0 && (
+      {text.length === 0 && imagesInProject.length === 0 && (
         <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-2.5 px-4 text-center text-white">
           {scale >= 0.3 && <div className="grid size-11 place-items-center rounded-lg border border-dashed border-white/55 bg-slate-950/45">
             <ImagePlus aria-hidden="true" size={21} strokeWidth={1.6} />

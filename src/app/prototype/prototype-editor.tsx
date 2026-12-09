@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Group } from "konva/lib/Group";
 import {
   CARD_HEIGHT, CARD_TEXT, CARD_WIDTH, CROP_EDGES, EXPORT_SCALES, INITIAL_TRANSFORM,
@@ -18,6 +18,8 @@ const legendClass = "px-1 font-semibold";
 export default function PrototypeEditor() {
   const sceneRef = useRef<Group>(null);
   const nextImageId = useRef(1);
+  const releases = useRef(new Map<string, () => void>());
+  const mounted = useRef(false);
   const [layers, setLayers] = useState(() => [
     makeImageLayer("sample-player", "Sample player", drawSamplePlayer()),
   ]);
@@ -39,6 +41,24 @@ export default function PrototypeEditor() {
   const activeLayer = layers[activeIndex];
   const transform = activeLayer?.transform;
 
+  useEffect(() => {
+    mounted.current = true;
+    const resources = releases.current;
+    return () => {
+      mounted.current = false;
+      for (const release of resources.values()) release();
+      resources.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    for (const [id, release] of releases.current) {
+      if (layers.some((layer) => layer.id === id)) continue;
+      release();
+      releases.current.delete(id);
+    }
+  }, [layers]);
+
   async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -47,14 +67,19 @@ export default function PrototypeEditor() {
     setLoadingImage(true);
     setUploadError("");
     try {
-      const image = await loadTransparentPng(file);
+      const { image, release } = await loadTransparentPng(file);
+      if (!mounted.current) {
+        release();
+        return;
+      }
       const layer = makeImageLayer(`player-${nextImageId.current++}`, file.name, image);
+      releases.current.set(layer.id, release);
       setLayers((previous) => [...previous, layer]);
       setActiveId(layer.id);
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : "Could not open the PNG.");
+      if (mounted.current) setUploadError(error instanceof Error ? error.message : "Could not open the PNG.");
     } finally {
-      setLoadingImage(false);
+      if (mounted.current) setLoadingImage(false);
     }
   }
 

@@ -66,6 +66,14 @@ Use Up and Down in the search field to move through results. Press Enter to sele
 
 The preview fits one crest or flag inside the template team box and preserves its proportions. The team artwork follows the template layer order. If its image is unavailable, the preview shows an artwork status. The rest of the card remains visible. See the [team assets guide](team-assets.md) for fixture details and asset approval requirements.
 
+## Player Images
+
+Choose or drop transparent PNG files under **Player Images** on desktop or in the **Images** tab on mobile. The panel shows the template capacity and reports rejected files individually. Select a layer in the list or on the card. The list shows the frontmost layer first and provides move and remove buttons.
+
+Drag an image to move it. Use the corner handles to scale it or the rotation handle to rotate it. The numeric controls edit the same transform and support individual resets. The crop dialog previews the original image and applies the crop on confirmation. The global Reset All clears the draft.
+
+See the [image editor guide](image-editor.md) for validation, image retention, crop behavior, and development size limits.
+
 ## Preview and zoom
 
 `PreviewWorkspace` measures its available space with `ResizeObserver`. The canvas loads through a browser-only dynamic import. The workspace shows a loading message or an asset error as applicable.
@@ -99,7 +107,7 @@ When the dialog opens, it focuses Cancel. After closing, focus returns to Reset 
 | Undo, Redo, Export | Disabled in the header with accessible descriptions |
 | Player information and font sizes | Available in Player Information and Typography |
 | Club or national team | Search and select from the development team catalog |
-| Image editing | Section structure and a read-only summary are available |
+| Image editing | Upload, order, transform, and crop transparent PNG layers |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 
-The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments. The main canvas reserves the template layer for player images.
+The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments.

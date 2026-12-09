@@ -4,6 +4,7 @@ import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { CardConfiguration } from "./card-configuration";
 import { PlayerInformation } from "./player-information";
+import { PlayerImages } from "./player-images";
 import { ResetProject } from "./reset-project";
 import { SelectionConflictDialog } from "./selection-conflict-dialog";
 import { TeamSelector } from "./team-selector";
@@ -14,7 +15,7 @@ const sections = [
   { id: "card", label: "Card", title: "Card Configuration", icon: Settings2, Content: CardConfiguration },
   { id: "player", label: "Player", title: "Player Information", icon: UserRound, Content: PlayerInformation },
   { id: "team", label: "Team", title: "Club / National Team", icon: Flag, Content: TeamSelector },
-  { id: "images", label: "Images", title: "Player Images", icon: ImagePlus, Content: ImagesSection },
+  { id: "images", label: "Images", title: "Player Images", icon: ImagePlus, Content: PlayerImages },
   { id: "text", label: "Text", title: "Typography", icon: Type, Content: TypographyControls },
 ] as const;
 
@@ -23,7 +24,6 @@ function subscribeToDesktop(update: () => void) {
   media.addEventListener("change", update);
   return () => media.removeEventListener("change", update);
 }
-
 const isDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 const serverLayout = () => false;
 
@@ -105,21 +105,5 @@ function EditorTabs() {
         </section>
       ))}
     </>
-  );
-}
-
-function ImagesSection() {
-  const imageCount = useEditorStore((state, select) => select.images(state).length);
-  return <SectionNote title={imageCount ? `${imageCount} image ${imageCount === 1 ? "layer" : "layers"}` : "No player images"}>
-    Image uploads and transforms are available in the prototype.
-  </SectionNote>;
-}
-
-function SectionNote({ title, children }: { title: string; children: string }) {
-  return (
-    <div className="rounded-control border border-dashed border-border/65 bg-background p-3 text-sm">
-      <p className="font-medium">{title}</p>
-      <p className="mt-1 leading-relaxed text-muted">{children}</p>
-    </div>
   );
 }
