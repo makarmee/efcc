@@ -1,0 +1,133 @@
+import { CircleAlert, ImagePlus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Group, Image as KonvaImage, Layer, Stage, Text } from "react-konva";
+import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
+import { useEditorStore } from "../../stores/editor-store-provider.mts";
+import { getPreviewLayers, getPreviewTextPlacement } from "./preview-model.mts";
+
+type LoadedAsset = { path: string; image: HTMLImageElement | null };
+
+function useCardAsset(path?: string) {
+  const [loaded, setLoaded] = useState<LoadedAsset>();
+
+  useEffect(() => {
+    if (!path) return;
+    const image = new window.Image();
+    image.onload = () => setLoaded({ path, image });
+    image.onerror = () => setLoaded({ path, image: null });
+    image.src = path;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [path]);
+
+  return loaded?.path === path ? loaded : undefined;
+}
+
+let textContext: CanvasRenderingContext2D | null | undefined;
+
+function measureText(layer: Extract<ReturnType<typeof getPreviewLayers>[number], { kind: "text" }>) {
+  const context = textContext ??= document.createElement("canvas").getContext("2d");
+  const lines = layer.value.split("\n");
+  if (!context) return { width: 0, height: layer.size * lines.length };
+  context.font = `${layer.style.fontWeight} ${layer.size}px ${layer.style.fontFamily}`;
+  return { width: Math.max(...lines.map((line) => context.measureText(line).width)), height: layer.size * lines.length };
+}
+
+export default function CardCanvas({ template, frame, scale, textStatus }: {
+  template: CardTemplate;
+  frame: CardFrame;
+  scale: number;
+  textStatus: HTMLDivElement | null;
+}) {
+  const player = useEditorStore((state, select) => select.player(state));
+  const sizes = useEditorStore((state, select) => select.typography(state));
+  const background = useCardAsset(template.background.path);
+  const border = useCardAsset(frame.asset.path);
+  const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;
+  const stars = useCardAsset(starsPath);
+  const assets = [background, border, ...(starsPath ? [stars] : [])];
+  const [missing] = assets.filter((asset) => asset?.image === null);
+
+  if (missing) {
+    return (
+      <div role="alert" className="grid size-full content-center gap-2 p-4 text-center text-sm">
+        <p className="font-semibold text-destructive">Card artwork unavailable</p>
+        <p className="break-all text-muted">Could not load {missing.path.split("/").pop()}.</p>
+      </div>
+    );
+  }
+  if (assets.some((asset) => !asset)) {
+    return <p role="status" className="grid size-full place-items-center px-4 text-center text-sm text-muted">Loading card artwork…</p>;
+  }
+
+  const layers = getPreviewLayers(template, frame, player, sizes);
+  const images = { background: background?.image, frame: border?.image, stars: stars?.image };
+  const text = layers.flatMap((layer) => layer.kind === "text" ? [layer.value] : []);
+  const { width, height } = template.dimensions;
+  const scene = layers.map((layer) => {
+    if (layer.kind !== "text") return layer;
+    const measured = measureText(layer);
+    return { ...layer, measured, placement: getPreviewTextPlacement(layer.style.layout, measured, template.dimensions) };
+  });
+  const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
+
+  return (
+    <>
+      <div role="img" aria-label={[template.name, frame.name, ...text].join(", ")} className="absolute left-0 top-0 origin-top-left"
+        style={{ width, height, transform: `scale(${scale})` }}>
+        <Stage width={width} height={height} listening={false}>
+          <Layer listening={false}>
+            {scene.map((layer) => {
+              switch (layer.kind) {
+                case "asset":
+                  return <KonvaImage key={layer.id} id={layer.id} image={images[layer.id]}
+                    x={layer.x} y={layer.y} width={layer.width} height={layer.height} />;
+                case "text": {
+                  const { x, y, align, width, height, rotation } = layer.style.layout;
+                  const { measured, placement } = layer;
+                  const clip = width === undefined && height === undefined ? {} : {
+                    clipX: width === undefined ? -layer.size : 0,
+                    clipY: height === undefined ? -layer.size : 0,
+                    clipWidth: width ?? placement.textWidth + layer.size * 2,
+                    clipHeight: height ?? measured.height + layer.size * 2,
+                  };
+                  return (
+                    <Group key={layer.id} x={x} y={y} rotation={rotation} {...clip}>
+                      <Text id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
+                        text={layer.value} fontFamily={layer.style.fontFamily}
+                        fontStyle={String(layer.style.fontWeight)} fontSize={layer.size}
+                        fill={layer.style.color} wrap="none" />
+                    </Group>
+                  );
+                }
+                case "deferred":
+                  return <Group key={layer.id} id={layer.id} />;
+              }
+            })}
+          </Layer>
+        </Stage>
+      </div>
+      {textStatus && textOverflows && createPortal(
+        <p className="flex items-start gap-2 rounded-control border border-border/70 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-sm">
+          <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-primary" />
+          Text exceeds its template area. Reduce the font size to show more.
+        </p>,
+        textStatus,
+      )}
+      {text.length === 0 && (
+        <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-2.5 px-4 text-center text-white">
+          {scale >= 0.3 && <div className="grid size-11 place-items-center rounded-lg border border-dashed border-white/55 bg-slate-950/45">
+            <ImagePlus aria-hidden="true" size={21} strokeWidth={1.6} />
+          </div>}
+          <div>
+            <p className="text-sm font-semibold">Empty card</p>
+            {scale >= 0.4 && <p className="mt-1 text-xs text-slate-200">Player details will appear here.</p>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

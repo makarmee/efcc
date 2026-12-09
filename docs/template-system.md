@@ -1,0 +1,139 @@
+# EFCC template system
+
+## Domain models
+
+| Source | Responsibility |
+| --- | --- |
+| [card-rules.mts](../src/domain/cards/card-rules.mts) | Card types, date rules, image limits, card dimensions, and export scales |
+| [player.mts](../src/domain/cards/player.mts) | Player details, positions, team selections, and calendar dates |
+| [player-image.mts](../src/domain/cards/player-image.mts) | Image asset IDs, transforms, and source crop rectangles |
+| [template.mts](../src/domain/cards/template.mts) | Series, templates, frames, local assets, typography, layouts, and rendering layers |
+| [catalog.mts](../src/domain/cards/catalog.mts) | Catalog structure and reference validation |
+| [registry.mts](../src/domain/cards/registry.mts) | Catalog lookups and selection defaults |
+| [editor-state.mts](../src/domain/cards/editor-state.mts) | Drafts, completed-card checks, and selection transitions |
+
+`EditorState` is the serializable card composition. It contains schema version 1, selection IDs, player details, an optional team selection, image layers, and font sizes. The image layers store stable asset IDs for future IndexedDB records. The template supplies all other typography and layout values. `EditorUiState` holds transient values such as the active image ID, active tab, preview zoom, and open dialog.
+
+The production models and registry use TypeScript and Zod. The existing `/prototype` route uses its own rendering model.
+
+## Card hierarchy and assets
+
+`CardType → CardSeries → CardTemplate → CardFrame`
+
+A series identifies its card type. A template identifies its series and lists compatible frame IDs in display order. The template also identifies one compatible frame as its default. A template derives its card type through its series.
+
+Epic and Big Time support multiple images. Show Time and Highlight use exactly one image in a completed card. A template can set a stricter image range.
+
+An `AssetReference` has a kind and a local path under `/assets/`. The path maps to a file under `public/assets/`. Asset kinds cover backgrounds, frames, both thumbnail types, fonts, club logos, national flags, and fixed decorations. Frames can include a descriptive booster label. The frame artwork contains the boosters.
+
+The [development catalog](../src/domain/cards/fixtures/development-catalog.mts) uses original placeholder graphics from `public/assets/template-fixtures/`. Production catalog entries require approved assets. Catalog schema validation checks path format and asset kind. The fixture tests check that the referenced files exist.
+
+## Template configuration
+
+A template defines a fixed background, compatible frames, card dimensions, and image limits. It also defines typography, the team mark location, the image fit rectangle size, and the rendering order. A thumbnail is optional.
+
+Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Horizontal text has a rotation of zero. Rotated text uses degrees. Only the font size is editable. A Big Time template also defines date typography.
+
+### Example development template
+
+This example shows the key fields from `fixture-epic`. The development catalog contains the complete template and its shared layout and typography values.
+
+```ts
+{
+  id: "fixture-epic",
+  name: "Epic fixture",
+  seriesId: "fixture-epic-series",
+  dimensions: { width: 480, height: 678 },
+  background: { kind: "background", path: "/assets/template-fixtures/background.svg" },
+  frameIds: ["fixture-frame-plain", "fixture-frame-accent"],
+  defaultFrameId: "fixture-frame-plain",
+  imageConstraints: { max: 3 },
+  renderOrder: ["background", "player-images", "frame", "stars", "team", "rating", "position", "name"]
+}
+```
+
+The Show Time fixture rotates its player name and puts its frame below the images. The Big Time fixture includes a date. The Highlight fixture uses five stars embedded in its frame. Epic and Big Time use temporary fixture caps of three and four images, respectively.
+
+## Image coordinates and rendering
+
+| Property | Convention |
+| --- | --- |
+| Card coordinates | Origin at the top-left. Positive X goes right. Positive Y goes down. Units are logical card pixels. |
+| Image pivot | The center of the original uncropped image. Transform X and Y locate that pivot on the card. |
+| Base fit and scale | Fit the original image inside `layout.imageFit` and preserve its aspect ratio. Scale 1 keeps that fit size. |
+| Rotation and flip | Positive rotation is clockwise in degrees. Horizontal flip mirrors across the vertical axis of the image pivot. |
+| Crop | `x`, `y`, `width`, and `height` are fractions of the original, unflipped image. The full image is `{ x: 0, y: 0, width: 1, height: 1 }`. |
+| Transform order | Crop in source coordinates, map to the base fit, flip, scale, rotate, then translate to the card position. The original image remains intact. |
+| Image order | The first image is at the back. The last image is at the front within the `player-images` layer. |
+
+The template lists layers from back to front. The background comes first. The other layers can move within the order, including the frame and player images. A fixed star element specifies exactly five stars and requires frames with zero embedded stars. An embedded star configuration requires five stars in each compatible frame and omits the separate star layer. Only Big Time includes the date layer.
+
+## Draft and completed-card validation
+
+| Stage | Checks |
+| --- | --- |
+| Structural | Zod checks types, IDs, dates, finite coordinates, crop bounds, and font ranges. |
+| Catalog | `templateCatalogSchema` checks unique IDs, hierarchy, frame references, date rules, star modes, and the rendering order. |
+| Draft | `validateEditorDraft` checks the selected hierarchy, the image maximum, unique image layer IDs, and applicable dates and font sizes. |
+| Completed card | `validateCompletedCard` also requires every selection, player details, a club or national team, and the image minimum. Big Time also requires a calendar date. |
+
+Drafts allow a partial hierarchy. A series needs its parent card type, and subsequent selections need their parents. A blank player name, null rating or position, null team, and zero images are valid draft values. A name has a provisional limit of 30 Unicode code points. A rating is an integer from 90 to 112.
+
+Dates use `YYYY-MM-DD`, and `formatCardDate` produces values such as `23 Jun '26` from the calendar components. Team and image asset IDs are stable references. A future catalog or storage layer must resolve those IDs before export. The prototype handles PNG file validation separately.
+
+## Registry API
+
+| Function | Result |
+| --- | --- |
+| `listCardTypes()` | Supported card type IDs |
+| `listSeries(catalog, cardType)`, `listTemplates(catalog, seriesId)` | Matching entries in catalog order |
+| `resolveTemplate(catalog, templateId)` | Template by ID |
+| `listCompatibleFrames(catalog, templateId)` | Frames in the order that the template specifies |
+| `resolveCompatibleFrame(catalog, templateId, frameId)`, `resolveDefaultFrame(catalog, templateId)` | Compatible frame or template default |
+| `resolveImageLimits(catalog, templateId)` | Effective `{ min, max }` from the card type and template. A null maximum means no configured cap. |
+| `resolveDefaultTypography(template)`, `resolveTemplateLayout(catalog, templateId)` | Default font sizes and template element layout |
+| `isSelectionCompatible(catalog, selection)`, `getSelectionIssue(catalog, selection)` | Whether the IDs form a compatible hierarchy, or the first incompatible field and its message |
+| `resolveDefaultSelection(catalog, hints?)` | Compatible defaults. Unknown or incompatible hints return `undefined`. |
+
+The registry takes a validated catalog as an argument. Missing individual lookups return `undefined`. List operations with no matches return an empty array. Default selection uses catalog order and prefers a series that has a template. Explicit null values stop default selection at that level.
+
+## Proposed transition policy
+
+`createInitialEditorDraft` supplies the default selection and its font sizes. `createDefaultImageTransform` centers the original image with the full crop. `transitionSelection` returns an applied draft or a list of conflicts.
+
+- If the current frame is compatible, the next template retains it. Otherwise, the next template uses its default frame.
+- The next template keeps custom font sizes that fit its ranges. Sizes equal to the previous defaults adopt the new defaults.
+- If the target image limit is lower than the current count, the transition reports an image conflict.
+- If a custom font size has no target range or exceeds its limits, the transition reports a font conflict.
+- If the target does not use an existing date, the transition reports a date conflict. A new Big Time draft can start without a date.
+- Applied transitions preserve player details, team selection, and ordered image layers. Conflicts leave the input draft intact.
+
+The confirmation flow remains open. The transition function expects the caller to resolve conflicts explicitly before another attempt. Product decisions about cropping and positions across templates with different dimensions also remain open.
+
+## Add catalog entries
+
+### Add a series
+
+1. Choose a stable series ID.
+2. Add the series with its display name and supported card type.
+
+### Add a template
+
+1. Choose a stable template ID and an existing series ID.
+2. Add local assets and reference their paths.
+3. Define the dimensions, layouts, typography, and image limits.
+4. Add compatible frame IDs and choose a default.
+5. Define the star mode and the rendering order.
+
+### Add a compatible frame
+
+1. Add the frame asset under `public/assets/`.
+2. Add its frame ID, display name, asset reference, and embedded star count.
+3. Add its ID to each compatible template.
+4. Run `pnpm test` to validate the development catalog on Node 22.18 or later.
+
+Use `templateCatalogSchema.parse(catalog)` to validate a new catalog before you pass it to the registry.
+
+## Pending asset decisions
+
+Final card dimensions, fonts, font sizes, background and frame assets, team asset coverage, and any production image caps require owner input. The development catalog uses the provisional 480 × 678 dimensions. Production artwork also requires a review of asset rights and embedded star counts.

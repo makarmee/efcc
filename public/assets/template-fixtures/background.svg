@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="678" viewBox="0 0 480 678">
+  <title>Development fixture background</title>
+  <rect width="480" height="678" fill="#102842"/>
+  <circle cx="320" cy="270" r="168" fill="#234b60"/>
+  <path d="M0 490 480 160M0 528 480 198" stroke="#4da59d" stroke-width="2" opacity=".4"/>
+</svg>

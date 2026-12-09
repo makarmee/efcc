@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="678" viewBox="0 0 480 678">
+  <title>Accent development fixture frame</title>
+  <rect x="10" y="10" width="460" height="658" rx="22" fill="none" stroke="#8fe6d6" stroke-width="3"/>
+  <path d="M10 112V32a22 22 0 0 1 22-22h76m264 658h76a22 22 0 0 0 22-22v-80" fill="none" stroke="#8fe6d6" stroke-width="8"/>
+</svg>

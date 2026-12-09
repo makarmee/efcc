@@ -1,0 +1,107 @@
+import type { CardDimensions } from "../../domain/cards/card-rules.mts";
+import { formatCardDate, type PlayerInfo } from "../../domain/cards/player.mts";
+import type { CardFrame, CardTemplate, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
+
+export const FIT_ZOOM = 1;
+export const MIN_ZOOM = 0.25;
+export const MAX_ZOOM = 2;
+export const ZOOM_STEP = 0.25;
+export const WORKSPACE_PADDING = 20;
+
+export function clampZoom(zoom: number): number {
+  return Number.isFinite(zoom) ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) : FIT_ZOOM;
+}
+
+export function getPreviewScale(viewport: CardDimensions, card: CardDimensions, zoom: number): number {
+  const availableWidth = viewport.width - WORKSPACE_PADDING * 2;
+  const availableHeight = viewport.height - WORKSPACE_PADDING * 2;
+  return Math.max(0, Math.min(1, availableWidth / card.width, availableHeight / card.height)) * clampZoom(zoom);
+}
+
+const textAnchors = { left: 0, center: 0.5, right: 1 };
+
+export function getPreviewTextPlacement(layout: TextLayout, measured: CardDimensions, card: CardDimensions) {
+  const { width, height, align, rotation, x, y } = layout;
+  const anchor = textAnchors[align];
+  const boxWidth = width ?? measured.width;
+  // Keep the Konva text box wide enough to draw every character. The parent clips it.
+  const textWidth = Math.max(boxWidth, Math.ceil(measured.width));
+  const start = (boxWidth - measured.width) * anchor;
+  const radians = rotation * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const edgeTolerance = 0.01;
+  const exceedsCard = [start, start + measured.width].some((u) => [0, measured.height].some((v) => {
+    const cardX = x + u * cos - v * sin;
+    const cardY = y + u * sin + v * cos;
+    return cardX < -edgeTolerance || cardY < -edgeTolerance
+      || cardX > card.width + edgeTolerance || cardY > card.height + edgeTolerance;
+  }));
+
+  return {
+    textWidth,
+    offset: (boxWidth - textWidth) * anchor,
+    overflow: measured.width > boxWidth + edgeTolerance
+      || (height !== undefined && measured.height > height + edgeTolerance) || exceedsCard,
+  };
+}
+
+type AssetLayer = {
+  kind: "asset";
+  id: "background" | "frame" | "stars";
+  path: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+type TextLayer = {
+  kind: "text";
+  id: keyof TemplateTypography;
+  value: string;
+  style: TemplateTypography["name"];
+  size: number;
+};
+type DeferredLayer = { kind: "deferred"; id: "player-images" | "team" };
+type PreviewLayer = AssetLayer | TextLayer | DeferredLayer;
+
+export function getPreviewLayers(
+  template: CardTemplate,
+  frame: CardFrame,
+  player: PlayerInfo,
+  sizes: TypographySettings,
+): PreviewLayer[] {
+  const card = { x: 0, y: 0, ...template.dimensions };
+  const layers: PreviewLayer[] = [];
+
+  for (const id of template.renderOrder) {
+    switch (id) {
+      case "background":
+        layers.push({ kind: "asset", id, path: template.background.path, ...card });
+        break;
+      case "frame":
+        layers.push({ kind: "asset", id, path: frame.asset.path, ...card });
+        break;
+      case "stars":
+        if (template.stars.mode === "fixed") {
+          layers.push({ kind: "asset", id, path: template.stars.asset.path, ...template.stars.layout });
+        }
+        break;
+      case "player-images":
+      case "team":
+        layers.push({ kind: "deferred", id });
+        break;
+      default: {
+        const style = template.typography[id];
+        const value = player[id];
+        if (style && value != null && (typeof value !== "string" || value.trim())) {
+          layers.push({
+            kind: "text", id, value: id === "date" && player.date ? formatCardDate(player.date) : String(value),
+            style, size: sizes[id] ?? style.fontSize.default,
+          });
+        }
+      }
+    }
+  }
+  return layers;
+}

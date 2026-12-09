@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="226" viewBox="0 0 160 226">
+  <title>Warm development study thumbnail</title>
+  <rect width="160" height="226" fill="#392639"/>
+  <path d="M0 84.5 160 26.25v74L0 158.5Z" fill="#644451"/>
+  <path d="M0 170.75 160 112.5M0 180l160-58.25" fill="none" stroke="#cf8f80" stroke-width=".75" opacity=".54"/>
+  <circle cx="112.75" cy="92.25" r="41.75" fill="#986366" opacity=".52"/>
+  <rect x="3.3" y="3.3" width="153.4" height="219.4" rx="7.3" fill="none" stroke="#8fe6d6" stroke-width="1"/>
+</svg>

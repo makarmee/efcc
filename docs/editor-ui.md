@@ -1,0 +1,96 @@
+# EFCC editor interface
+
+## Component structure
+
+The homepage renders the editor header and session. The root layout remains a Server Component and supplies the theme provider. `EditorSession` creates one Zustand store from the validated development catalog. Its provider covers the configuration panel and preview workspace.
+
+## Card Configuration
+
+`CardConfiguration` reads the current selection and its compatible choices from the store. It displays card types as radio buttons and series as a dropdown. Templates and compatible frames use separate radio galleries. The registry supplies the available options and defaults.
+
+Select a radio option by clicking or tapping its tile. When a radio button has focus, use the arrow keys to select the next or previous option. The selected tile shows a checkmark. Gallery columns adapt to the panel width.
+
+`AssetThumbnail` uses local images and preserves the template aspect ratio. The selected template image loads eagerly. Other images load near the viewport. When available, the component tries the optional thumbnail first. When the thumbnail fails, it tries the background or frame asset. If that asset also fails, the tile shows “Preview unavailable” and remains selectable. Frame previews use a checkerboard to show transparency. Booster labels come from the catalog when available.
+
+The development catalog includes an Epic frame-study series with plain, accent, and warm studies. The warm study has alternate artwork, dimensions, typography, and layer order. These fixtures exercise selection and preview behavior.
+
+## Selection transitions
+
+The store applies valid changes, keeps the current selection for no-ops, and reports rejected requests. When a change conflicts with the draft, `SelectionConflictDialog` shows the requested target and the required decisions. The store keeps the draft until the user confirms the transition.
+
+1. For an image limit, select the specific layers to remove until the remaining count meets the target limit.
+2. For an inapplicable date, select the checkbox to clear it.
+3. For each affected font size, select the checkbox to use the template default or remove the custom size.
+4. When all choices are complete, select **Apply changes**.
+
+The dialog shows each custom font size and the target range if available. The confirmed change applies in one store update. The remaining image layers keep their order. Stored image assets stay available.
+
+Select **Cancel** or press Escape to keep the current project. The dialog moves focus to its heading and returns focus to the selection control on dismissal. If another project edit invalidates the request, the dialog shows an expired-request message. Close it and request the selection again.
+
+Big Time accepts a draft with no date. Card Configuration shows that a date is required before export.
+
+The development catalog includes an Epic frame-study series. Its two templates reuse the existing plain and accent frame assets. The study series lets users exercise series, template, and frame compatibility in the editor.
+
+## Responsive layout
+
+| Width | Layout |
+| --- | --- |
+| Below 1024 px | Preview above a tabbed configuration panel. The page scrolls vertically. |
+| 1024 px and above | A 336 px configuration sidebar sits beside the preview workspace. The sidebar and preview can scroll independently. |
+
+The sidebar opens Card Configuration by default. The mobile tabs are Card, Player, Team, Images, and Text. Arrow keys select adjacent tabs. Home and End select the first and last tabs. The editor keeps the same store across layouts.
+
+## Player Information
+
+The Player Information section edits the name, overall rating, and position. The name field counts Unicode code points and accepts up to 30. Input method composition stays in the field until it ends. A valid change updates the card immediately.
+
+The rating field accepts a whole number from 90 to 112. The step buttons change the rating by one. From an empty rating, the increase button sets it to 90. Position uses the domain list and has an empty option.
+
+The Big Time card shows a native date field. The store saves the date as `YYYY-MM-DD`. The card shows the date in English, for example `23 Jun '26`. The formatter uses calendar components, so the time zone has no effect.
+
+Empty player fields are valid in a draft. Completed-card validation requires the player details and the Big Time date. An invalid entry stays in the field while it has focus. The card keeps the last valid value. When the field loses focus, it restores that value. A template change, project replacement, or Reset All clears obsolete field input.
+
+## Typography
+
+The Typography section shows one control for each text field that the selected template uses. The template supplies the minimum, maximum, and default size. The range control steps by one logical pixel for integer ranges and values. The numeric field also accepts fractional sizes within the template range.
+
+The single reset button restores the default for that field. Reset all font sizes restores every size for the active template in one action. Template changes keep compatible custom sizes. If a size conflicts, the conflict dialog requires an explicit choice.
+
+For future history, a field focus and blur mark a typing session. Composition end marks a committed input method edit. A slider drag runs from pointer down to pointer up. Keyboard steps and reset actions also have discrete boundaries. The store applies valid edits as they occur.
+
+## Preview and zoom
+
+`PreviewWorkspace` measures its available space with `ResizeObserver`. The canvas loads through a browser-only dynamic import. The workspace shows a loading message or an asset error as applicable.
+
+`CardCanvas` uses the template dimensions and draws elements in the template layer order. It draws the selected frame. If the template uses fixed stars, the canvas draws the separate star asset. A frame with embedded stars supplies the entire star element. Player text uses the template layout, alignment, rotation, and font styles.
+
+The preview draws the original text at its chosen size. The canvas clips text at defined template bounds and at the card edges. A warning above the card identifies overflow. The preview keeps the card dimensions stable and preserves the original text and size in the project.
+
+The development catalog uses system fonts. To register a future card font, its template can reference a local `font` asset under `/assets/`. A future font loader will register the asset with `FontFace` before the preview measures and draws text. That loader must keep a fallback for asset errors and discard results for obsolete templates. Local card font verification is pending.
+
+Zoom ranges from 25% to 200% of the responsive fit size in 25 percentage-point steps. When template dimensions change, the workspace recalculates the fit and retains the zoom percentage. Fit resets zoom to 100% of the current fit size. If the card fits, the workspace centers it. If the enlarged card exceeds the workspace bounds, the workspace scrolls.
+
+The empty card message is an HTML overlay. An incomplete draft keeps blank player values. The placeholder does not become part of the canvas.
+
+## Reset All
+
+1. Select **Reset All** to open the modal dialog.
+2. Select **Cancel** or press Escape to keep the current card.
+3. Select **Reset card** to restore the blank catalog draft.
+
+When the dialog opens, it focuses Cancel. After closing, focus returns to Reset All. The confirmed action resets the project and transient editor state. Image asset storage remains separate from this action.
+
+## Control availability
+
+| Control | Availability |
+| --- | --- |
+| Card type, series, template, frame | Available with the development catalog |
+| Light, Dark, System | Available through the existing theme provider |
+| Zoom and Fit | Available in the preview |
+| Reset All | Available with confirmation |
+| Undo, Redo, Export | Disabled in the header with accessible descriptions |
+| Player information and font sizes | Available in Player Information and Typography |
+| Team and image editing | Section structure and read-only summaries are available |
+| Selection conflict resolution | Available for image limits, dates, and font sizes |
+
+The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments. The main canvas reserves the template layer positions for player images and team assets. Those layers need asset resolvers in future phases.

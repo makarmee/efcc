@@ -1,9 +1,15 @@
+import { EditorHeader } from "../components/editor/editor-header";
+import { EditorSession } from "../components/editor/editor-session";
+import { templateCatalogSchema } from "../domain/cards/catalog.mts";
+import { developmentCatalog } from "../domain/cards/fixtures/development-catalog.mts";
+
+const catalog = templateCatalogSchema.parse(developmentCatalog);
+
 export default function Home() {
   return (
-    <main>
-      <h1 className="text-3xl font-bold">
-        eFootball Card Creator
-      </h1>
-    </main>
+    <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+      <EditorHeader />
+      <EditorSession catalog={catalog} />
+    </div>
   );
 }

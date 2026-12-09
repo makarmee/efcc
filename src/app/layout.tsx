@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
+import { ThemeProvider } from "../components/layout/theme-provider";
 import "./globals.css";
 
-export const metadata = {
-  title: "eFootball Card Creator",
-  description: "Create your own eFootball cards",
+export const metadata: Metadata = {
+  title: "EFCC | eFootball Card Creator",
+  description: "eFootball Card Creator",
 };
 
 export default function RootLayout({
@@ -11,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

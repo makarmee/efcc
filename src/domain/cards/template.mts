@@ -1,0 +1,135 @@
+import { z } from "zod";
+import { cardDimensionsSchema, cardTypeSchema, idSchema } from "./card-rules.mts";
+
+const assetKindSchema = z.enum([
+  "background", "frame", "template-thumbnail", "frame-thumbnail", "font", "club-logo",
+  "national-flag", "decoration",
+]);
+export const assetReferenceSchema = z.strictObject({
+  kind: assetKindSchema,
+  path: z.string().regex(
+    /^\/assets\/(?:[a-zA-Z0-9][a-zA-Z0-9._-]*\/)*[a-zA-Z0-9][a-zA-Z0-9._-]*$/,
+    "Use a local public path under /assets/.",
+  ),
+});
+export type AssetReference = z.infer<typeof assetReferenceSchema>;
+
+function assetOf<Kind extends AssetReference["kind"]>(kind: Kind) {
+  return assetReferenceSchema.extend({ kind: z.literal(kind) });
+}
+
+export const cardSeriesSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().trim().min(1),
+  cardType: cardTypeSchema,
+});
+export type CardSeries = z.infer<typeof cardSeriesSchema>;
+
+export const cardFrameSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().trim().min(1),
+  asset: assetOf("frame"),
+  thumbnail: assetOf("frame-thumbnail").optional(),
+  embeddedStars: z.literal([0, 5]),
+  boosterLabel: z.string().trim().min(1).optional(),
+});
+export type CardFrame = z.infer<typeof cardFrameSchema>;
+
+const pointSchema = z.strictObject({ x: z.number(), y: z.number() });
+const rectangleSchema = pointSchema.extend(cardDimensionsSchema.shape);
+const textBounds = pointSchema.extend({
+  align: z.enum(["left", "center", "right"]),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
+});
+
+export const textLayoutSchema = z.discriminatedUnion("orientation", [
+  textBounds.extend({ orientation: z.literal("horizontal"), rotation: z.literal(0) }),
+  textBounds.extend({
+    orientation: z.literal("rotated"),
+    rotation: z.number().refine((rotation) => rotation % 360 !== 0, "Use a nonzero angle for rotated text."),
+  }),
+]);
+export type TextLayout = z.infer<typeof textLayoutSchema>;
+
+const fontSizesSchema = z.strictObject({
+  min: z.number().positive(),
+  max: z.number().positive(),
+  default: z.number().positive(),
+})
+  .refine(({ min, max }) => max >= min, {
+    path: ["max"], message: "The maximum font size must be at least the minimum.",
+  })
+  .refine(({ min, max, default: size }) => size >= min && size <= max, {
+    path: ["default"], message: "The default font size must be within the allowed range.",
+  });
+
+const textStyleSchema = z.strictObject({
+  fontFamily: z.string().trim().min(1),
+  fontAsset: assetOf("font").optional(),
+  fontWeight: z.number().int().min(1).max(1000),
+  color: z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color."),
+  fontSize: fontSizesSchema,
+  layout: textLayoutSchema,
+});
+
+export const templateTypographySchema = z.strictObject({
+  name: textStyleSchema,
+  rating: textStyleSchema,
+  position: textStyleSchema,
+  date: textStyleSchema.optional(),
+});
+export type TemplateTypography = z.infer<typeof templateTypographySchema>;
+export const TEXT_FIELDS = Object.keys(templateTypographySchema.shape) as (keyof TemplateTypography)[];
+
+export const typographySettingsSchema = z.strictObject({
+  name: z.number().positive().optional(),
+  rating: z.number().positive().optional(),
+  position: z.number().positive().optional(),
+  date: z.number().positive().optional(),
+});
+export type TypographySettings = z.infer<typeof typographySettingsSchema>;
+
+export const templateLayoutSchema = z.strictObject({
+  teamMark: rectangleSchema,
+  imageFit: cardDimensionsSchema,
+});
+export type TemplateLayout = z.infer<typeof templateLayoutSchema>;
+
+export const BASE_RENDERING_LAYERS = ["background", "player-images", "frame", "team", "rating", "position", "name"] as const;
+export const renderingLayerSchema = z.enum([...BASE_RENDERING_LAYERS, "stars", "date"]);
+export type RenderingLayer = z.infer<typeof renderingLayerSchema>;
+
+const starsSchema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal("embedded") }),
+  z.strictObject({
+    mode: z.literal("fixed"),
+    count: z.literal(5),
+    asset: assetOf("decoration"),
+    layout: rectangleSchema,
+  }),
+]);
+
+const imageConstraintsSchema = z.strictObject({
+  min: z.number().int().positive().optional(),
+  max: z.number().int().positive().optional(),
+}).refine(({ min, max }) => min === undefined || max === undefined || max >= min, {
+  path: ["max"], message: "The image maximum must be at least the minimum.",
+});
+
+export const cardTemplateSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().trim().min(1),
+  seriesId: idSchema,
+  dimensions: cardDimensionsSchema,
+  background: assetOf("background"),
+  frameIds: z.array(idSchema).min(1).readonly(),
+  defaultFrameId: idSchema,
+  imageConstraints: imageConstraintsSchema,
+  typography: templateTypographySchema,
+  layout: templateLayoutSchema,
+  renderOrder: z.array(renderingLayerSchema).min(1).readonly(),
+  stars: starsSchema,
+  thumbnail: assetOf("template-thumbnail").optional(),
+});
+export type CardTemplate = z.infer<typeof cardTemplateSchema>;

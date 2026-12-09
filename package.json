@@ -6,12 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/*.test.mts"
   },
   "dependencies": {
+    "idb": "8.0.4",
+    "konva": "10.13.0",
+    "lucide-react": "1.88.0",
     "next": "16.5.1",
+    "next-themes": "0.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-konva": "19.3.2",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

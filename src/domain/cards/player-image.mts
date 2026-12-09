@@ -1,0 +1,44 @@
+import { z } from "zod";
+import { idSchema, type CardDimensions } from "./card-rules.mts";
+
+export const imageCropSchema = z.strictObject({
+  x: z.number().min(0).lt(1),
+  y: z.number().min(0).lt(1),
+  width: z.number().positive().max(1),
+  height: z.number().positive().max(1),
+})
+  .refine(({ x, width }) => x + width <= 1, {
+    path: ["width"], message: "Keep the right crop edge inside the source image.",
+  })
+  .refine(({ y, height }) => y + height <= 1, {
+    path: ["height"], message: "Keep the bottom crop edge inside the source image.",
+  });
+export type ImageCrop = z.infer<typeof imageCropSchema>;
+
+export const imageTransformSchema = z.strictObject({
+  x: z.number(),
+  y: z.number(),
+  scale: z.number().positive("Use a scale greater than zero."),
+  rotation: z.number(),
+  flipped: z.boolean(),
+  crop: imageCropSchema,
+});
+export type ImageTransform = z.infer<typeof imageTransformSchema>;
+
+export const playerImageSchema = z.strictObject({
+  id: idSchema,
+  assetId: idSchema,
+  transform: imageTransformSchema,
+});
+export type PlayerImage = z.infer<typeof playerImageSchema>;
+
+export function createDefaultImageTransform({ width, height }: CardDimensions): ImageTransform {
+  return {
+    x: width / 2,
+    y: height / 2,
+    scale: 1,
+    rotation: 0,
+    flipped: false,
+    crop: { x: 0, y: 0, width: 1, height: 1 },
+  };
+}
