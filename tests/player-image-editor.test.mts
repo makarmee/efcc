@@ -65,8 +65,8 @@ test("transparency requires at least one pixel with alpha below 255", () => {
 const dimensions = { width: 380, height: 760 };
 const file = (name: string) => new File([new Uint8Array(png())], name, { type: "image/png" });
 
-function setup(beforeReady?: () => Promise<void>) {
-  const store = createEditorStore(catalog);
+function setup(beforeReady?: () => Promise<void>, historyCapacity?: number) {
+  const store = createEditorStore(catalog, undefined, { historyCapacity });
   const resources: { released: number }[] = [];
   function makeResource(): ImageResource {
     const tracker = { released: 0 };
@@ -179,6 +179,56 @@ test("template capacity remains authoritative after validation and excess files 
   assert.equal(store.getState().project.images.length, 1);
   assert.match(runtime.uploadState().errors[0], /bad.png/);
   assert.match(runtime.uploadState().errors[1], /excess.png.*image limit/);
+  dispose();
+});
+
+test("an active save holds the original after history eviction until it releases ownership", async () => {
+  const { store, runtime, resources, dispose } = setup(undefined, 1);
+  const upload = file("source.png");
+  await runtime.upload([upload]);
+  const project = store.getState().project;
+  const [layer] = project.images;
+  const lease = runtime.acquireSave(project);
+  assert.equal(lease.assets[0].blob, upload);
+  assert.equal("resource" in lease.assets[0], false);
+  const { actions } = store.getState();
+  actions.removeImageLayer(layer.id);
+  actions.setPlayerName("Evict the prior image snapshot");
+  assert.equal(runtime.get(layer.assetId)?.status, "retained");
+  assert.equal(resources[0].released, 1);
+  lease.release();
+  assert.equal(runtime.get(layer.assetId), undefined);
+  dispose();
+});
+
+test("a stale staged restoration releases decoded resources and never publishes the project", async () => {
+  const source = createEditorStore(catalog);
+  source.getState().actions.addImageLayer({ id: "saved-layer", assetId: "saved-image" });
+  const store = createEditorStore(catalog);
+  const original = file("saved.png");
+  const decode = Promise.withResolvers<void>();
+  const decoding = Promise.withResolvers<void>();
+  let released = 0;
+  const runtime = createEditorImageRuntime(store, {
+    async preparePlayerPng() { throw new Error("Unexpected upload."); },
+    async decodeImageResource() {
+      decoding.resolve();
+      await decode.promise;
+      return { image: {} as ImageBitmap, thumbnailUrl: "blob:test", mask: { width: 1, height: 1, runs: [] },
+        release() { released++; } };
+    },
+  });
+  const dispose = runtime.connect();
+  const promise = runtime.restoreSavedProject(source.getState().project, [
+    { id: "saved-image", name: original.name, blob: original, mimeType: "image/png", dimensions: { width: 1, height: 1 } },
+  ], () => true);
+  await decoding.promise;
+  store.getState().actions.resetProject();
+  decode.resolve();
+  assert.equal(await promise, false);
+  assert.equal(released, 1);
+  assert.equal(store.getState().project.images.length, 0);
+  assert.equal(runtime.get("saved-image"), undefined);
   dispose();
 });
 

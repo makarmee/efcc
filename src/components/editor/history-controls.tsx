@@ -5,7 +5,7 @@ import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-pro
 const textFields = 'textarea, select, input:not([type="range"], [type="radio"], [type="checkbox"], [type="file"], [type="button"])';
 const buttonClass = "flex min-h-11 items-center gap-2 px-2.5 font-medium text-foreground enabled:hover:bg-primary/10 enabled:hover:text-primary disabled:cursor-not-allowed disabled:text-muted";
 
-export function HistoryControls() {
+export function HistoryControls({ disabled = false }: { disabled?: boolean }) {
   const store = useEditorStoreApi();
   const canUndo = useEditorStore((state, select) => select.canUndo(state));
   const canRedo = useEditorStore((state, select) => select.canRedo(state));
@@ -30,7 +30,7 @@ export function HistoryControls() {
 
     function shortcut(event: KeyboardEvent) {
       const target = event.target;
-      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey === event.metaKey
+      if (disabled || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey === event.metaKey
         || event.key.toLowerCase() !== "z" || !(target instanceof HTMLElement)
         || !(root?.contains(target) || (active && target === document.body))
         || target.isContentEditable || target.closest(textFields) || document.querySelector("dialog[open]")) return;
@@ -49,16 +49,16 @@ export function HistoryControls() {
       document.removeEventListener("focusin", track);
       document.removeEventListener("keydown", shortcut);
     };
-  }, [perform, store]);
+  }, [disabled, perform, store]);
 
   const message = error || (memoryReduced ? "Older history was removed to stay within the image memory limit." : "");
   return (
     <div ref={buttons} className="relative col-start-1 row-start-2 flex w-fit items-center rounded-control border border-border/50 text-sm sm:row-auto">
-      <button type="button" disabled={!canUndo} aria-keyshortcuts="Control+Z Meta+Z" aria-describedby={description}
+      <button type="button" disabled={disabled || !canUndo} aria-keyshortcuts="Control+Z Meta+Z" aria-describedby={description}
         title="Undo (Ctrl or Cmd + Z)" className={`${buttonClass} rounded-l-control`} onClick={() => perform("undo")}>
         <Undo2 aria-hidden="true" size={16} /> Undo
       </button>
-      <button type="button" disabled={!canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" aria-describedby={description}
+      <button type="button" disabled={disabled || !canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" aria-describedby={description}
         title="Redo (Ctrl or Cmd + Shift + Z)" className={`${buttonClass} rounded-r-control border-l border-border/40`}
         onClick={() => perform("redo")}>
         <Redo2 aria-hidden="true" size={16} /> Redo

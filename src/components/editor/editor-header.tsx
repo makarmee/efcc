@@ -2,7 +2,7 @@ import { Download, Layers } from "lucide-react";
 import { ThemeSwitcher } from "../ui/theme-switcher";
 import { HistoryControls } from "./history-controls";
 
-export function EditorHeader() {
+export function EditorHeader({ restoring }: { restoring: boolean }) {
   return (
     <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-border/40 bg-surface px-4 py-3 sm:flex sm:gap-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-2.5 sm:mr-auto">
@@ -14,7 +14,7 @@ export function EditorHeader() {
           <p className="mt-1 text-xs leading-tight text-muted">eFootball Card Creator</p>
         </div>
       </div>
-      <HistoryControls />
+      <HistoryControls disabled={restoring} />
       <div className="col-start-2 row-start-1 justify-self-end sm:row-auto">
         <ThemeSwitcher />
       </div>

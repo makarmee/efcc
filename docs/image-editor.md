@@ -57,6 +57,6 @@ Konva changes the displayed node during a gesture. Drag end and Transform end pu
 
 A conflict dialog can identify real uploaded layers by filename and thumbnail. Confirmation removes the explicitly selected layer IDs in one project update with any accompanying date and font choices. The registry follows the same rules for releasing the images removed by a conflict.
 
-See [editor history](editor-history.md) for pinning, byte-budget eviction, and restore behavior. Future IndexedDB storage can associate original Blobs and metadata with asset IDs. A reference whose original is missing shows a placeholder until a future asset loader supplies it. The composition layer is available for a later export implementation.
+See [editor history](editor-history.md) for pinning, byte-budget eviction, and restore behavior. [IndexedDB persistence](project-persistence.md) saves original Blobs and metadata by asset ID. A save owns its originals until the transaction completes or fails. The composition layer is available for a later export implementation.
 
 The image-element fallback accepted a malformed stream that Edge's bitmap decoder rejected. Cross-browser decoder validation is deferred to Phase 13.

@@ -99,6 +99,7 @@ export type EditorStore = Pick<StoreApi<EditorStoreState>, "getState" | "getInit
   selectors: EditorSelectors;
   teams: TeamRegistry;
   getProjectEpoch(): number;
+  parseProject(input: unknown): EditorState | undefined;
   attachHistoryAssets(policy: HistoryAssetPolicy): () => void;
 };
 
@@ -499,6 +500,10 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
     selectors: createEditorSelectors(catalog, teams, capacity),
     teams,
     getProjectEpoch: () => projectEpoch,
+    parseProject(input) {
+      const parsed = validateEditorDraft(input, catalog, teams);
+      return parsed.success ? parsed.data : undefined;
+    },
     attachHistoryAssets(policy) {
       assets = policy;
       return () => { if (assets === policy) assets = undefined; };

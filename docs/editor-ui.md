@@ -102,6 +102,8 @@ The header enables Undo and Redo when an edit is available. In the active editor
 
 ## Control availability
 
+The save status beneath the header shows restoration, pending changes, saving, and completed local saves. Startup temporarily locks the controls while restoring. Storage and recovery errors provide Retry. Replacing a conflicting or invalid saved card requires confirmation. See [project persistence](project-persistence.md).
+
 | Control | Availability |
 | --- | --- |
 | Card type, series, template, frame | Available with the development catalog |

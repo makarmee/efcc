@@ -12,6 +12,7 @@ export type EditorHistory = Readonly<{
 export type HistoryAssetPolicy = {
   maxEncodedBytes: number;
   sizeOf(id: string): number | undefined;
+  pinnedIds?(): Iterable<string>;
   checkRestore(project: EditorState): string | undefined;
 };
 
@@ -76,17 +77,17 @@ export function fitHistoryAssets(history: EditorHistory, project: EditorState, p
   if (!policy) return history;
   const sizes = new Map<string, { bytes: number; owners: number }>();
   let total = 0;
-  function account(snapshot: EditorState) {
-    for (const { assetId } of snapshot.images) {
-      const entry = sizes.get(assetId);
-      if (entry) {
-        entry.owners++;
-      } else {
-        const bytes = policy?.sizeOf(assetId) ?? 0;
-        sizes.set(assetId, { bytes, owners: 1 });
-        total += bytes;
-      }
+  function retain(assetId: string) {
+    const entry = sizes.get(assetId);
+    if (entry) entry.owners++;
+    else {
+      const bytes = policy?.sizeOf(assetId) ?? 0;
+      sizes.set(assetId, { bytes, owners: 1 });
+      total += bytes;
     }
+  }
+  function account(snapshot: EditorState) {
+    for (const { assetId } of snapshot.images) retain(assetId);
   }
   function discard(snapshot: EditorState) {
     for (const { assetId } of snapshot.images) {
@@ -95,6 +96,7 @@ export function fitHistoryAssets(history: EditorHistory, project: EditorState, p
     }
   }
   account(project);
+  for (const id of policy.pinnedIds?.() ?? []) retain(id);
   if (history.group) account(history.group.before);
   if (total > policy.maxEncodedBytes) return undefined;
   for (const past of history.past) account(past);

@@ -108,12 +108,12 @@ Inside the provider, select one value with `useEditorStore((state, select) => se
 
 `useEditorStoreApi()` gives event handlers access to the store in the current provider. The player and typography controls use `getState()` to associate temporary input with the current project snapshot. React components use `useEditorStore` to subscribe to values.
 
-## Session history and future persistence
+## Session history and persistence
 
 The store records frozen composition snapshots outside the project. It publishes a validated project and its history in one update. `canUndo`, `canRedo`, `undoCount`, and `redoCount` expose history availability. Undo and Redo keep applicable editor controls and clear pending selection requests.
 
 A confirmed selection resolution and a completed Canvas gesture each count as one edit. Text edits, continuous sliders, and multi-file uploads can pass a group token to the existing validated actions. See [editor history](editor-history.md) for boundaries, asset retention, and budget rules.
 
-Future persistence can write `store.getState().project` with its schema version and keep image bytes in separate asset records. Use `replaceProject` to validate a restored snapshot, clear transient UI, and establish a new history baseline. Storage transactions, migrations, and orphaned asset cleanup remain open.
+Auto Save writes the current project and its original image assets in an IndexedDB transaction. Startup uses `replaceProject` to validate the restored project, clear transient UI, and establish a new history baseline. See [project persistence](project-persistence.md) for ordering, migrations, and asset cleanup.
 
 `resetProject` returns to the blank catalog draft and clears transient UI state. The UI requests confirmation before it invokes Reset All. Undo can restore the card and the originals still owned by history.

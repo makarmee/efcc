@@ -135,8 +135,12 @@ export async function decodeImageResource(blob: Blob, dimensions: CardDimensions
   }
 }
 
+export function inspectPlayerPng(blob: Blob, limits = PLAYER_PNG_LIMITS) {
+  return inspectPng(blob, limits);
+}
+
 export async function preparePlayerPng(file: File, beforeDecode: (dimensions: CardDimensions) => void, limits = PLAYER_PNG_LIMITS) {
-  const dimensions = await inspectPng(file, limits);
+  const dimensions = await inspectPlayerPng(file, limits);
   beforeDecode(dimensions);
   return { dimensions, resource: await decodeImageResource(file, dimensions, true) };
 }

@@ -1,14 +1,15 @@
 import type { EditorStore } from "../../stores/editor-store.mts";
 import { getHistoryAssetIds, type HistoryAssetPolicy } from "../../stores/editor-history.mts";
 import type { CardDimensions } from "../cards/card-rules.mts";
-import { decodeImageResource, preparePlayerPng, type ImageResource } from "./browser-png.mts";
+import type { EditorState } from "../cards/editor-state.mts";
+import { decodeImageResource, inspectPlayerPng, preparePlayerPng, type ImageResource } from "./browser-png.mts";
 
 const MAX_LIVE_PIXELS = 32_000_000;
 const MAX_SESSION_BYTES = 64 * 1024 * 1024;
 const MAX_RETAINED_BYTES = 32 * 1024 * 1024;
 const MAX_RETAINED_ASSETS = 32;
 
-type OriginalImage = {
+export type OriginalImage = {
   readonly id: string;
   readonly name: string;
   readonly blob: Blob;
@@ -29,14 +30,19 @@ const uploadExpired = "The selected card or project changed during this upload. 
 const limitReached = "This template has reached its image limit.";
 const describeError = (error: unknown) => error instanceof Error ? error.message : "The image could not be loaded.";
 
-function retainedOriginal({ id, name, blob, mimeType, dimensions }: OriginalImage): RuntimeImage {
-  return { id, name, blob, mimeType, dimensions, status: "retained" };
+function originalOf({ id, name, blob, mimeType, dimensions }: OriginalImage): OriginalImage {
+  return { id, name, blob, mimeType, dimensions };
+}
+
+function retainedOriginal(image: OriginalImage): RuntimeImage {
+  return { ...originalOf(image), status: "retained" };
 }
 
 export function createEditorImageRuntime(store: EditorStore, loaders = { preparePlayerPng, decodeImageResource }) {
   const entries = new Map<string, RuntimeImage>();
   const listeners = new Set<() => void>();
   const uploadListeners = new Set<() => void>();
+  const saveReferences = new Map<string, number>();
   let references = new Set<string>();
   let historyReferences = new Set<string>();
   let latestUpload = initialUpload;
@@ -65,7 +71,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     let pixels = dimensions.width * dimensions.height;
     for (const entry of entries.values()) {
       if (entry.status === "ready") pixels += entry.dimensions.width * entry.dimensions.height;
-      if (references.has(entry.id)) bytes += entry.blob.size;
+      if (references.has(entry.id) || saveReferences.has(entry.id)) bytes += entry.blob.size;
     }
     if (pixels > MAX_LIVE_PIXELS || bytes > MAX_SESSION_BYTES) {
       throw new Error("This session has reached its image memory limit. Remove a layer or use a smaller PNG.");
@@ -75,6 +81,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   const policy: HistoryAssetPolicy = {
     maxEncodedBytes: MAX_SESSION_BYTES,
     sizeOf: (id) => entries.get(id)?.blob.size,
+    pinnedIds: () => saveReferences.keys(),
     checkRestore(project) {
       let pixels = 0;
       for (const id of new Set(project.images.map(({ assetId }) => assetId))) {
@@ -87,7 +94,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   };
 
   function prune() {
-    const retained = [...entries.values()].filter(({ id }) => !references.has(id) && !historyReferences.has(id));
+    const retained = [...entries.values()].filter(({ id }) => !references.has(id) && !historyReferences.has(id) && !saveReferences.has(id));
     let bytes = retained.reduce((sum, entry) => sum + entry.blob.size, 0);
     let total = [...entries.values()].reduce((sum, entry) => sum + entry.blob.size, 0);
     let count = retained.length;
@@ -138,12 +145,83 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
       } else {
         const { id } = entry;
         if (entry.status === "ready") entry.resource.release();
-        if (previouslyPinned.has(id) && !pinned.has(id)) entries.delete(id);
+        if (previouslyPinned.has(id) && !pinned.has(id) && !saveReferences.has(id)) entries.delete(id);
         else if (entry.status !== "retained") entries.set(id, retainedOriginal(entry));
       }
     }
     prune();
     publishImages();
+  }
+
+  function acquireSave(project: EditorState) {
+    const assets = [...new Set(project.images.map(({ assetId }) => assetId))].map((id) => {
+      const asset = entries.get(id);
+      if (!asset) throw new Error("A player image original is unavailable. Remove or re-add that layer, then retry.");
+      return originalOf(asset);
+    });
+    for (const { id } of assets) saveReferences.set(id, (saveReferences.get(id) ?? 0) + 1);
+    return {
+      assets,
+      release() {
+        for (const { id } of assets) {
+          const count = saveReferences.get(id) ?? 0;
+          if (count > 1) saveReferences.set(id, count - 1);
+          else {
+            saveReferences.delete(id);
+            if (!store.getState().project.images.some((image) => image.assetId === id) && !historyReferences.has(id)) entries.delete(id);
+          }
+        }
+      },
+    };
+  }
+
+  async function restoreSavedProject(project: EditorState, originals: readonly OriginalImage[], wanted: () => boolean) {
+    const startGeneration = generation;
+    const epoch = store.getProjectEpoch();
+    const current = () => wanted() && connected && generation === startGeneration && store.getProjectEpoch() === epoch;
+    const required = new Set(project.images.map(({ assetId }) => assetId));
+    if (required.size !== originals.length || originals.some(({ id }) => !required.delete(id) || entries.has(id))) {
+      throw new Error("The saved player image sources do not match the card.");
+    }
+    const bytes = originals.reduce((sum, asset) => sum + asset.blob.size, 0);
+    const pixels = originals.reduce((sum, { dimensions }) => sum + dimensions.width * dimensions.height, 0);
+    const held = [...entries.values()];
+    const heldBytes = held.reduce((sum, asset) => sum + asset.blob.size, 0);
+    const heldPixels = held.reduce((sum, asset) =>
+      sum + (asset.status === "ready" ? asset.dimensions.width * asset.dimensions.height : 0), 0);
+    if (heldBytes + bytes > MAX_SESSION_BYTES || heldPixels + pixels > MAX_LIVE_PIXELS) {
+      throw new Error("The saved player images exceed the editor’s resource limits.");
+    }
+    const staged: (OriginalImage & { status: "ready"; resource: ImageResource })[] = [];
+    let adopted = false;
+    try {
+      for (const original of originals) {
+        if (!current()) return false;
+        const resource = await runDecode(async () => {
+          if (!current()) return undefined;
+          const dimensions = await inspectPlayerPng(original.blob);
+          if (!current()) return undefined;
+          if (dimensions.width !== original.dimensions.width || dimensions.height !== original.dimensions.height) {
+            throw new Error(`The saved dimensions for "${original.name}" do not match its PNG.`);
+          }
+          return loaders.decodeImageResource(original.blob, dimensions, true);
+        });
+        if (resource) staged.push({ ...originalOf(original), status: "ready", resource });
+      }
+      if (!current()) return false;
+      for (const asset of staged) entries.set(asset.id, asset);
+      const result = store.getState().actions.replaceProject(project);
+      if (result.status !== "applied" && result.status !== "noop") throw new Error("The saved card could not be restored.");
+      adopted = true;
+      return true;
+    } finally {
+      if (!adopted) {
+        for (const asset of staged) {
+          if (entries.get(asset.id) === asset) entries.delete(asset.id);
+          asset.resource.release();
+        }
+      }
+    }
   }
 
   function connect() {
@@ -241,6 +319,8 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   return {
     connect,
     upload,
+    acquireSave,
+    restoreSavedProject,
     retry(id: string) {
       const entry = entries.get(id);
       if (!connected || !references.has(id) || entry?.status !== "error") return;

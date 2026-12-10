@@ -32,10 +32,10 @@ Before navigation, the store checks that all required originals exist and that t
 
 ## Reset, replacement, and shortcuts
 
-Reset All asks for confirmation and restores the default draft and its initial editor controls. Undo can restore the prior draft, including image sources. Redo reapplies the reset. An external replacement starts a new history baseline, including when its composition matches the current card. Future IndexedDB hydration can use the same replacement boundary after associating the original Blobs with their asset IDs.
+Reset All asks for confirmation and restores the default draft and its initial editor controls. Undo can restore the prior draft, including image sources. Redo reapplies the reset. These operations trigger Auto Save. IndexedDB hydration uses the project replacement boundary and starts a clean history after associating the original Blobs with their asset IDs. See [project persistence](project-persistence.md).
 
 The header exposes the current Undo and Redo availability. Use Ctrl+Z or Cmd+Z to undo, and Ctrl+Shift+Z or Cmd+Shift+Z to redo. These shortcuts apply to the active editor. Text and date fields, editable content, input method composition, and open dialogs keep their native keyboard behavior.
 
 ## Known limitations
 
-History ends when the editor session closes or reloads. A same-tab navigation can keep the editor cached. While it is hidden, the runtime closes decoded resources and retains the bounded originals that the editor will need on return. The entry limit remains provisional. The image-element fallback can accept a malformed PNG stream that the bitmap decoder rejects. Broader cross-browser PNG validation is deferred to Phase 13.
+History ends when the editor session closes or reloads. The last committed card can still restore from IndexedDB. A same-tab navigation can keep the editor cached. While it is hidden, the runtime closes decoded resources and retains the bounded originals that the editor will need on return. The entry limit remains provisional. The image-element fallback can accept a malformed PNG stream that the bitmap decoder rejects. Broader cross-browser PNG validation is deferred to Phase 13.
