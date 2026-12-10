@@ -1,5 +1,6 @@
-import { Download, Layers, Redo2, Undo2 } from "lucide-react";
+import { Download, Layers } from "lucide-react";
 import { ThemeSwitcher } from "../ui/theme-switcher";
+import { HistoryControls } from "./history-controls";
 
 export function EditorHeader() {
   return (
@@ -13,21 +14,7 @@ export function EditorHeader() {
           <p className="mt-1 text-xs leading-tight text-muted">eFootball Card Creator</p>
         </div>
       </div>
-      <div className="col-start-1 row-start-2 flex w-fit items-center overflow-visible rounded-control border border-border/50 text-sm sm:row-auto">
-        <span className="sr-only" id="history-unavailable">Undo and redo will be available with edit history.</span>
-        <button
-          type="button" disabled aria-label="Undo" aria-describedby="history-unavailable" title="Undo requires edit history"
-          className="flex min-h-10 items-center gap-2 rounded-l-control px-2.5 text-muted/70 disabled:cursor-not-allowed"
-        >
-          <Undo2 aria-hidden="true" size={16} /> Undo
-        </button>
-        <button
-          type="button" disabled aria-label="Redo" aria-describedby="history-unavailable" title="Redo requires edit history"
-          className="flex min-h-10 items-center gap-2 rounded-r-control border-l border-border/40 px-2.5 text-muted/70 disabled:cursor-not-allowed"
-        >
-          <Redo2 aria-hidden="true" size={16} /> Redo
-        </button>
-      </div>
+      <HistoryControls />
       <div className="col-start-2 row-start-1 justify-self-end sm:row-auto">
         <ThemeSwitcher />
       </div>

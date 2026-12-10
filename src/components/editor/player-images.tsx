@@ -82,6 +82,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
   layer: PlayerImage; name: string; order: number; atFront: boolean; atBack: boolean; selected: boolean;
 }) {
   const asset = useImageAsset(layer.assetId);
+  const runtime = useImageRuntime();
   const { selectImage, removeImageLayer, moveImageBackward, moveImageForward } = useEditorStore((state) => state.actions);
   const label = asset?.name ?? `Image layer ${order + 1}`;
   return (
@@ -98,6 +99,13 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
           {selected && <Check aria-hidden="true" size={16} className="mr-1 shrink-0 text-primary" />}
         </span>
       </label>
+      {asset?.status === "error" && (
+        <div className="grid gap-1 px-1 text-xs">
+          <p role="status" className="text-destructive">{asset.message}</p>
+          <button type="button" className="min-h-11 justify-self-start rounded-control border border-border px-2 text-foreground hover:border-primary"
+            onClick={() => runtime.retry(layer.assetId)}>Retry preview</button>
+        </div>
+      )}
       <div className="flex justify-end gap-1">
         <button type="button" title="Move forward" aria-label={`Move ${label} forward`} disabled={atFront}
           className={fieldButtonClass} onClick={() => moveImageForward(layer.id)}><ArrowUp aria-hidden="true" size={15} /></button>

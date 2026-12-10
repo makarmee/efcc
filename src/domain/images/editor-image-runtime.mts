@@ -1,4 +1,5 @@
 import type { EditorStore } from "../../stores/editor-store.mts";
+import { getHistoryAssetIds, type HistoryAssetPolicy } from "../../stores/editor-history.mts";
 import type { CardDimensions } from "../cards/card-rules.mts";
 import { decodeImageResource, preparePlayerPng, type ImageResource } from "./browser-png.mts";
 
@@ -24,15 +25,20 @@ export type RuntimeImage = OriginalImage & RuntimeState;
 type UploadState = { busy: boolean; added: number; errors: readonly string[] };
 const initialUpload: UploadState = { busy: false, added: 0, errors: [] };
 const uploadBusy = "Wait for the current upload to finish.";
-const uploadExpired = "The card selection changed or the project was reset. Choose the files again.";
+const uploadExpired = "The selected card or project changed during this upload. Choose the files again.";
 const limitReached = "This template has reached its image limit.";
 const describeError = (error: unknown) => error instanceof Error ? error.message : "The image could not be loaded.";
+
+function retainedOriginal({ id, name, blob, mimeType, dimensions }: OriginalImage): RuntimeImage {
+  return { id, name, blob, mimeType, dimensions, status: "retained" };
+}
 
 export function createEditorImageRuntime(store: EditorStore, loaders = { preparePlayerPng, decodeImageResource }) {
   const entries = new Map<string, RuntimeImage>();
   const listeners = new Set<() => void>();
   const uploadListeners = new Set<() => void>();
   let references = new Set<string>();
+  let historyReferences = new Set<string>();
   let latestUpload = initialUpload;
   let version = 0;
   let connected = false;
@@ -66,10 +72,24 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     }
   }
 
+  const policy: HistoryAssetPolicy = {
+    maxEncodedBytes: MAX_SESSION_BYTES,
+    sizeOf: (id) => entries.get(id)?.blob.size,
+    checkRestore(project) {
+      let pixels = 0;
+      for (const id of new Set(project.images.map(({ assetId }) => assetId))) {
+        const entry = entries.get(id);
+        if (!entry) return "An original player image is missing. The card was kept as is. Reopen the project with the original image files.";
+        pixels += entry.dimensions.width * entry.dimensions.height;
+      }
+      if (pixels > MAX_LIVE_PIXELS) return "The restored card would exceed the decoded image budget. The card was kept as is.";
+    },
+  };
+
   function prune() {
-    const retained = [...entries.values()].filter((entry) => !references.has(entry.id));
+    const retained = [...entries.values()].filter(({ id }) => !references.has(id) && !historyReferences.has(id));
     let bytes = retained.reduce((sum, entry) => sum + entry.blob.size, 0);
-    let total = bytes + [...entries.values()].filter((entry) => references.has(entry.id)).reduce((sum, entry) => sum + entry.blob.size, 0);
+    let total = [...entries.values()].reduce((sum, entry) => sum + entry.blob.size, 0);
     let count = retained.length;
     for (const entry of retained) {
       if (bytes <= MAX_RETAINED_BYTES && total <= MAX_SESSION_BYTES && count <= MAX_RETAINED_ASSETS) break;
@@ -104,16 +124,22 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   }
 
   function reconcile() {
-    const next = new Set(store.getState().project.images.map(({ assetId }) => assetId));
-    if (next.size === references.size && [...next].every((id) => references.has(id))) return;
+    const { project, history } = store.getState();
+    const next = new Set(project.images.map(({ assetId }) => assetId));
+    const pinned = getHistoryAssetIds(history);
+    const sameRefs = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((id) => b.has(id));
+    if (sameRefs(next, references) && sameRefs(pinned, historyReferences)) return;
+    const previouslyPinned = historyReferences;
     references = next;
+    historyReferences = pinned;
     for (const entry of entries.values()) {
       if (references.has(entry.id)) {
         if (entry.status === "retained") restore(entry);
-      } else if (entry.status !== "retained") {
-        const { id, name, blob, mimeType, dimensions } = entry;
+      } else {
+        const { id } = entry;
         if (entry.status === "ready") entry.resource.release();
-        entries.set(id, { id, name, blob, mimeType, dimensions, status: "retained" });
+        if (previouslyPinned.has(id) && !pinned.has(id)) entries.delete(id);
+        else if (entry.status !== "retained") entries.set(id, retainedOriginal(entry));
       }
     }
     prune();
@@ -122,16 +148,26 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
 
   function connect() {
     connected = true;
+    const detachPolicy = store.attachHistoryAssets(policy);
     const unsubscribe = store.subscribe((state, previous) => {
-      if (state.project.images !== previous.project.images) reconcile();
+      if (state.project.images !== previous.project.images || state.history !== previous.history) reconcile();
     });
     reconcile();
-    return () => {
+    return (keepSession = false) => {
+      const group = store.getState().history.group;
+      if (keepSession && group) store.getState().actions.finishHistoryTransaction(group.key);
       unsubscribe();
+      detachPolicy();
       connected = false;
       generation++;
-      for (const entry of entries.values()) if (entry.status === "ready") entry.resource.release();
-      entries.clear();
+      for (const entry of entries.values()) {
+        if (entry.status === "ready") entry.resource.release();
+        if (keepSession && entry.status !== "retained") entries.set(entry.id, retainedOriginal(entry));
+      }
+      if (!keepSession) {
+        entries.clear();
+        historyReferences.clear();
+      }
       references.clear();
       publishImages();
       publishUpload(initialUpload);
@@ -147,6 +183,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     const started = generation;
     const epoch = store.getProjectEpoch();
     const selection = store.getState().project.selection;
+    const group = files.length > 1 ? Symbol() : undefined;
     const current = () => connected && started === generation && epoch === store.getProjectEpoch()
       && store.getState().project.selection === selection && !store.getState().ui.pendingTransition;
     const checkSlot = () => {
@@ -160,7 +197,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     publishUpload({ busy: true, added: 0, errors: [] });
     const errors: string[] = [];
     let added = 0;
-    for (const file of files) {
+    for (const [index, file] of files.entries()) {
       if (!connected || started !== generation) return;
       try {
         const { dimensions, resource } = await runDecode(async () => {
@@ -177,9 +214,13 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
           const suffix = Array.from(words, (word) => word.toString(16).padStart(8, "0")).join("");
           id = `asset-${suffix}`;
           entries.set(id, { id, name: file.name, blob: file, mimeType: "image/png", dimensions, status: "ready", resource });
-          const result = store.getState().actions.addImageLayer({ id: `image-${suffix}`, assetId: id, select: true });
+          const result = store.getState().actions.addImageLayer(
+            { id: `image-${suffix}`, assetId: id, select: true }, group, group !== undefined && index === files.length - 1,
+          );
           if (result.status !== "applied") {
-            throw new Error(result.status === "invalid-input" ? result.issues[0]?.message : "The editor could not add this layer.");
+            const message = result.status === "invalid-input" ? result.issues[0]?.message
+              : "message" in result ? result.message : "The editor could not add this layer.";
+            throw new Error(message);
           }
           added++;
         } catch (error) {
@@ -191,12 +232,21 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
         errors.push(`${file.name} — ${describeError(error)}`);
       }
     }
-    if (connected && started === generation) publishUpload({ busy: false, added, errors });
+    if (connected && started === generation) {
+      if (group) store.getState().actions.finishHistoryTransaction(group);
+      publishUpload({ busy: false, added, errors });
+    }
   }
 
   return {
     connect,
     upload,
+    retry(id: string) {
+      const entry = entries.get(id);
+      if (!connected || !references.has(id) || entry?.status !== "error") return;
+      restore(entry);
+      publishImages();
+    },
     get: (id: string) => entries.get(id),
     getVersion: () => version,
     subscribe(notify: () => void) {

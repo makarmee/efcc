@@ -2,6 +2,7 @@ import { Crop, FlipHorizontal2, RotateCcw } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { createDefaultImageTransform, type ImageTransform, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { parseTransformNumber } from "../../domain/images/image-geometry.mts";
+import type { HistoryGroup } from "../../stores/editor-history.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { CropPlayerImage } from "./crop-player-image";
 import { useImageAsset } from "./image-assets-provider";
@@ -71,16 +72,16 @@ function TransformNumber({ id, field, label, units, resetTo }: {
   const inputId = useId();
   const store = useEditorStoreApi();
   const value = useEditorStore((state, select) => select.activeImage(state)?.transform[field]);
-  const { active, keep, clear, commit } = useFieldInput();
+  const { active, keep, bindText, commit } = useFieldInput();
   const feedback = field === "scale" ? "Enter a scale greater than zero." : "Enter a finite number.";
 
-  function change(input: string) {
+  function change(input: string, key?: HistoryGroup) {
     const parsed = parseTransformNumber(input);
     if (parsed === undefined) {
       keep(input, feedback);
       return;
     }
-    const result = store.getState().actions.updateImageTransform(id, { [field]: parsed });
+    const result = store.getState().actions.updateImageTransform(id, { [field]: parsed }, key);
     if ((result.status === "applied" || result.status === "noop") && input !== String(parsed)) {
       keep(input);
     } else {
@@ -94,7 +95,7 @@ function TransformNumber({ id, field, label, units, resetTo }: {
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-1">
         <input id={inputId} type="text" inputMode="decimal" value={active?.value ?? value ?? ""}
           aria-invalid={Boolean(active?.error)} aria-describedby={`${inputId}-units${active?.error ? ` ${inputId}-error` : ""}`}
-          className={`${textInputClass} px-2 tabular-nums`} onChange={(event) => change(event.target.value)} onBlur={clear} />
+          className={`${textInputClass} px-2 tabular-nums`} {...bindText(change)} />
         <button type="button" aria-label={`Reset ${label}`} title={`Reset ${label}`} disabled={resetTo === undefined}
           className={fieldButtonClass}
           onClick={() => { if (resetTo !== undefined) change(String(resetTo)); }}>

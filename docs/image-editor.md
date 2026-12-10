@@ -17,7 +17,7 @@ The main editor accepts still PNGs. It rejects APNG animation chunks before deco
 | Ready bitmap area | 32,000,000 pixels per editor session |
 | Concurrent decodes | One per editor session, including restoration |
 | Live and retained originals | 64 MiB of encoded data per editor session |
-| Detached originals | At most 32 assets and 32 MiB, within the session total |
+| Unowned cached originals | At most 32 assets and 32 MiB, within the session total |
 
 The image limit applies before decode. At four bytes per pixel, 8 million pixels require about 31 MiB for one RGBA buffer. The session limit allows approximately 122 MiB of RGBA bitmap data. Decoder internals, GPU copies, and the card canvases can increase actual memory use. The separate tile buffer uses up to 1 MiB of RGBA data. These provisional limits protect browser resources. They are independent of the template rules for the number of layers. Browser canvas limits vary by device. [MDN canvas size limits](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas#maximum_canvas_size)
 
@@ -25,9 +25,9 @@ The image limit applies before decode. At four bytes per pixel, 8 million pixels
 
 Each editor owns an [image registry](../src/domain/images/editor-image-runtime.mts). The registry holds the original Blob, filename, PNG MIME type, dimensions, and stable asset ID. A ready entry holds a decoded bitmap and a small thumbnail URL. The decoder uses `createImageBitmap` when available. In Edge, it rejects malformed image data that the image element accepted. Browsers without `createImageBitmap` use the image element decoder. The project stores layer IDs, asset IDs, and transformations.
 
-Multiple layers can reference one asset. When its last reference disappears, the registry releases the decoded resource and revokes the thumbnail URL. It retains the original within the session limits. It evicts the oldest detached entries first. A referenced retained entry can decode again from its original bytes.
+Multiple layers can reference one asset. When its last current layer disappears, the registry releases the decoded resource and revokes the thumbnail URL. Undo, Redo, and active transaction references pin the original within the shared session budget. An original can decode again if a later composition references it.
 
-Reset All clears the image layers and triggers the same release rules. Disposal releases resources and clears the registry. A temporary decode URL, if needed, is revoked after decoding. If an add operation fails, the registry removes the incomplete entry and releases its resources.
+Reset All clears the image layers and triggers the same release rules. Hiding a cached editor releases decoded resources and retains originals for the session. Disposal releases resources and clears the registry. A temporary decode URL, if needed, is revoked after decoding. If an add operation fails, the registry removes the incomplete entry and releases its resources.
 
 Uploads check the project epoch, card selection, pending transition, and available slots before publishing. A reset, replacement, or card selection change can invalidate in-flight work. The editor discards resources from expired operations. The preview reports missing or unavailable image resources and continues to draw the other layers.
 
@@ -53,8 +53,10 @@ Each position field, scale, rotation, flip, and crop has a reset. Reset image tr
 
 ## History and storage boundaries
 
-Konva changes the displayed node during a gesture. Drag end and Transform end publish one validated edit. Cancelling a crop leaves its draft local, and Apply publishes one edit. Each upload publishes one edit with the new layer selected. Numeric fields publish valid edits as they occur. Focus and blur can mark the future boundary for grouping a sequence of numeric edits.
+Konva changes the displayed node during a gesture. Drag end and Transform end publish one validated edit. Cancelling a crop discards its draft, and Apply publishes one edit. An uninterrupted multi-file upload groups its successful adds. Focused numeric fields group valid edits until blur, Enter, or unmount.
 
 A conflict dialog can identify real uploaded layers by filename and thumbnail. Confirmation removes the explicitly selected layer IDs in one project update with any accompanying date and font choices. The registry follows the same rules for releasing the images removed by a conflict.
 
-Future IndexedDB storage can associate original Blobs and metadata with asset IDs. A history implementation will need to pin asset IDs while they remain reachable from undo or redo entries. Session retention currently uses a bounded cache. A reference whose original is missing can show a placeholder until a future asset loader supplies it. The composition layer is available for a later export implementation.
+See [editor history](editor-history.md) for pinning, byte-budget eviction, and restore behavior. Future IndexedDB storage can associate original Blobs and metadata with asset IDs. A reference whose original is missing shows a placeholder until a future asset loader supplies it. The composition layer is available for a later export implementation.
+
+The image-element fallback accepted a malformed stream that Edge's bitmap decoder rejected. Cross-browser decoder validation is deferred to Phase 13.

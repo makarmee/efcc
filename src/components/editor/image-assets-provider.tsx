@@ -1,15 +1,24 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { createEditorImageRuntime, type EditorImageRuntime } from "../../domain/images/editor-image-runtime.mts";
 import type { EditorStore } from "../../stores/editor-store.mts";
 
 const ImageAssetsContext = createContext<EditorImageRuntime | null>(null);
 const serverVersion = () => 0;
 
-export function ImageAssetsProvider({ store, children }: { store: EditorStore; children: ReactNode }) {
+export function ImageAssetsProvider({ store, host, children }: {
+  store: EditorStore;
+  host: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
   const [runtime] = useState(() => createEditorImageRuntime(store));
-  useEffect(() => runtime.connect(), [runtime]);
+  useEffect(() => {
+    const element = host.current;
+    const disconnect = runtime.connect();
+    // Cache Components can preserve the editor DOM while cleaning up its effects.
+    return () => disconnect(element?.isConnected);
+  }, [host, runtime]);
   return <ImageAssetsContext.Provider value={runtime}>{children}</ImageAssetsContext.Provider>;
 }
 

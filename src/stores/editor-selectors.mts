@@ -5,6 +5,7 @@ import {
   listCompatibleFrames, listSeries, listTemplates, resolveCompatibleFrame, resolveImageLimits, resolveTemplate,
 } from "../domain/cards/registry.mts";
 import { emptyTeamRegistry } from "../domain/cards/team-registry.mts";
+import { DEFAULT_HISTORY_CAPACITY } from "./editor-history.mts";
 import type { EditorStoreState } from "./editor-store.mts";
 
 function memoize<Key, Value>(
@@ -23,7 +24,7 @@ function memoize<Key, Value>(
   };
 }
 
-export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTeamRegistry) {
+export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTeamRegistry, capacity = DEFAULT_HISTORY_CAPACITY) {
   const availableSeries = memoize((type: EditorStoreState["project"]["selection"]["cardType"]) =>
     type === null ? [] : listSeries(catalog, type));
   const availableTemplates = memoize((id: string | null) => id === null ? [] : listTemplates(catalog, id));
@@ -56,6 +57,11 @@ export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTea
     activeImage: (state: EditorStoreState) => state.project.images.find(({ id }) => id === state.ui.selectedImageId),
     typography: (state: EditorStoreState) => state.project.typography,
     pendingConflicts: (state: EditorStoreState) => state.ui.pendingTransition?.conflicts ?? noConflicts,
+    canUndo: ({ history }: EditorStoreState) => Boolean(history.group || history.past.length),
+    canRedo: ({ history }: EditorStoreState) => !history.group && history.future.length > 0,
+    undoCount: ({ history }: EditorStoreState) => Math.min(capacity, history.past.length + Number(Boolean(history.group))),
+    redoCount: ({ history }: EditorStoreState) => history.group ? 0 : history.future.length,
+    memoryReducedHistory: ({ history }: EditorStoreState) => history.memoryReduced,
     draftValidation: (state: EditorStoreState) => draftValidation(state.project),
     completedValidation: (state: EditorStoreState) => completedValidation(state.project),
     canExport: (state: EditorStoreState) => completedValidation(state.project).success,

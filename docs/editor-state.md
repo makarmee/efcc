@@ -66,7 +66,7 @@ A valid resolution publishes the new selection, project edits, and cleared pendi
 
 Supply a unique layer ID and a stable asset ID for each image. New images go at the front. If a template is selected, the store can create the default transform. A caller can supply a valid transform for an incomplete draft.
 
-`addImageLayer({ id, assetId, select: true })` adds and selects a layer in one update. Callers that omit `select` retain the current active layer. `getProjectEpoch()` advances on every reset or accepted project replacement, including a no-op. The upload coordinator uses it to invalidate asynchronous work. The epoch is outside the project snapshot.
+`addImageLayer({ id, assetId, select: true })` adds and selects a layer in one update. Callers that omit `select` retain the current active layer. `getProjectEpoch()` advances on successful history restoration, reset, or accepted project replacement. Reset and replacement can advance the epoch even when the composition is unchanged. The upload coordinator uses it to invalidate asynchronous work. The epoch is outside the project snapshot.
 
 `reorderImageLayers` takes every current ID once, from back to front. Forward moves one step toward the front. If the active image is removed, the store selects the nearest surviving image in front, then behind. With no surviving image, the active selection is empty.
 
@@ -108,12 +108,12 @@ Inside the provider, select one value with `useEditorStore((state, select) => se
 
 `useEditorStoreApi()` gives event handlers access to the store in the current provider. The player and typography controls use `getState()` to associate temporary input with the current project snapshot. React components use `useEditorStore` to subscribe to values.
 
-## Future history and persistence
+## Session history and future persistence
 
-A history consumer can subscribe to project reference changes and record a before and after snapshot. A selection resolution counts as one edit across all affected fields. UI-only actions preserve the project reference.
+The store records frozen composition snapshots outside the project. It publishes a validated project and its history in one update. `canUndo`, `canRedo`, `undoCount`, and `redoCount` expose history availability. Undo and Redo keep applicable editor controls and clear pending selection requests.
 
-A preview can show temporary drag and resize values locally. At the end of the gesture, the preview can commit one transform. A future history layer can also group continuous slider updates between gesture start and end. Keyboard grouping and the treatment of restored projects in history remain open.
+A confirmed selection resolution and a completed Canvas gesture each count as one edit. Text edits, continuous sliders, and multi-file uploads can pass a group token to the existing validated actions. See [editor history](editor-history.md) for boundaries, asset retention, and budget rules.
 
-Persist `store.getState().project` with its schema version. Keep image bytes in separate asset records. Use `replaceProject` to validate a restored snapshot and reset transient UI state. Storage transactions, migrations, and orphaned asset cleanup remain open.
+Future persistence can write `store.getState().project` with its schema version and keep image bytes in separate asset records. Use `replaceProject` to validate a restored snapshot, clear transient UI, and establish a new history baseline. Storage transactions, migrations, and orphaned asset cleanup remain open.
 
-`resetProject` returns to the blank catalog draft and clears transient UI state. Asset records keep their own lifecycle. The production UI must request confirmation before it invokes Reset All.
+`resetProject` returns to the blank catalog draft and clears transient UI state. The UI requests confirmation before it invokes Reset All. Undo can restore the card and the originals still owned by history.

@@ -47,7 +47,7 @@ export function ResetProject() {
       >
         <h2 id={`${id}-title`} className="text-lg font-semibold">Reset this card?</h2>
         <p id={`${id}-description`} className="mt-2 text-sm leading-relaxed text-muted">
-          Your current card settings will be cleared and the editor will return to its default draft.
+          The editor will return to its default draft. You can undo this reset during this session.
         </p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button ref={cancelButton} value="cancel" className="min-h-11 rounded-control border border-border px-4 text-sm font-medium hover:bg-background">

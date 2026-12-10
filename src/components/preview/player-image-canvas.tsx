@@ -14,8 +14,13 @@ import type { EditorStore } from "../../stores/editor-store.mts";
 const noSceneDrawing = () => {};
 
 function applyNodeTransform(node: KonvaGroup, { x, y, scale, rotation }: ImageTransform) {
-  node.setAttrs({ x, y, scaleX: scale, scaleY: scale, rotation });
+  // Transformer matrix decomposition can leave a skew that the domain does not store.
+  node.setAttrs({ x, y, scaleX: scale, scaleY: scale, rotation, skewX: 0, skewY: 0 });
   node.getLayer()?.batchDraw();
+}
+
+function unchangedWithinPrecision(value: number, previous: number) {
+  return Math.abs(value - previous) < 1e-9 ? previous : value;
 }
 
 export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale, store }: {
@@ -33,25 +38,44 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
   const imageNode = useRef<KonvaGroup>(null);
   const gesture = useRef<{ layer: PlayerImage; selection: EditorState["selection"]; epoch: number; scale: number } | null>(null);
 
+  useLayoutEffect(() => store.subscribe(({ project }) => {
+    if (!gesture.current || gesture.current.epoch === store.getProjectEpoch()) return;
+    gesture.current = null;
+    const node = imageNode.current;
+    if (!node) return;
+    if (node.isDragging()) node.stopDrag();
+    const transformer = node.getStage()?.findOne<KonvaTransformer>("Transformer");
+    if (transformer?.isTransforming() && transformer.nodes().includes(node)) transformer.stopTransform();
+    const current = project.images.find(({ id }) => id === node.id());
+    if (current) applyNodeTransform(node, current.transform);
+  }), [store]);
+
   function start() {
     const state = store.getState();
     gesture.current = { layer, selection: state.project.selection, epoch: store.getProjectEpoch(), scale: previewScale };
     state.actions.selectImage(layer.id);
   }
 
-  function commit(resizing: boolean) {
+  function commit(resizing: boolean, event?: Event) {
     const node = imageNode.current;
     if (!node) return;
     const initial = gesture.current;
     gesture.current = null;
     const state = store.getState();
     const current = state.project.images.find(({ id }) => id === layer.id);
-    if (initial && initial.layer === current && initial.selection === state.project.selection
+    if (event && !event.type.endsWith("cancel") && initial && initial.layer === current && initial.selection === state.project.selection
       && initial.epoch === store.getProjectEpoch() && initial.scale === previewScale
       && state.ui.selectedImageId === layer.id && !state.ui.pendingTransition) {
-      const next = resizing
-        ? { ...node.position(), scale: node.scaleX(), rotation: node.rotation() }
-        : node.position();
+      const previous = initial.layer.transform;
+      const position = {
+        x: unchangedWithinPrecision(node.x(), previous.x),
+        y: unchangedWithinPrecision(node.y(), previous.y),
+      };
+      const next = resizing ? {
+        ...position,
+        scale: unchangedWithinPrecision(node.scaleX(), previous.scale),
+        rotation: unchangedWithinPrecision(node.rotation(), previous.rotation),
+      } : position;
       state.actions.updateImageTransform(layer.id, next);
     }
     const committed = store.getState().project.images.find(({ id }) => id === layer.id);
@@ -69,8 +93,8 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
   return (
     <Group ref={imageNode} id={layer.id} x={x} y={y} scaleX={scale} scaleY={scale} rotation={rotation} draggable
       onPointerDown={() => store.getState().actions.selectImage(layer.id)}
-      onDragStart={start} onDragEnd={() => commit(false)}
-      onTransformStart={start} onTransformEnd={() => commit(true)}>
+      onDragStart={start} onDragEnd={(event) => commit(false, event.evt)}
+      onTransformStart={start} onTransformEnd={(event) => commit(true, event.evt)}>
       <Rect x={-base.width / 2} y={-base.height / 2} {...base} opacity={0} listening={false} />
       <KonvaImage image={resource.image} {...geometry} listening={false} />
       <Shape x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} scaleX={geometry.scaleX}

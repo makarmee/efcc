@@ -1,11 +1,11 @@
 import { Minus, Plus } from "lucide-react";
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { CARD_TYPE_RULES } from "../../domain/cards/card-rules.mts";
-import type { EditorState } from "../../domain/cards/editor-state.mts";
 import {
   countPlayerNameCharacters, formatCardDate, PLAYER_NAME_LIMIT, PLAYER_RATING_LIMITS, playerPositionSchema,
 } from "../../domain/cards/player.mts";
-import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
+import type { HistoryGroup } from "../../stores/editor-history.mts";
+import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { parseNumericInput } from "./field-input-model.mts";
 import { fieldButtonClass, textInputClass, useFieldInput } from "./use-field-input";
 
@@ -25,11 +25,9 @@ export function PlayerInformation() {
 
 function PlayerName() {
   const id = useId();
-  const store = useEditorStoreApi();
   const name = useEditorStore((state, select) => select.player(state).name);
   const setName = useEditorStore((state) => state.actions.setPlayerName);
-  const { active, keep, clear, commit } = useFieldInput();
-  const composing = useRef<EditorState | null>(null);
+  const { active, bindText, commit } = useFieldInput();
   const value = active?.value ?? name;
 
   return (
@@ -41,22 +39,7 @@ function PlayerName() {
       <input id={id} type="text" value={value} aria-required="true" aria-invalid={Boolean(active?.error)}
         aria-describedby={`${id}-count${active?.error ? ` ${id}-error` : ""}`}
         className={textInputClass}
-        onCompositionStart={() => { composing.current = store.getState().project; }}
-        onCompositionEnd={(event) => {
-          const snapshot = composing.current;
-          composing.current = null;
-          const value = event.currentTarget.value;
-          if (snapshot === store.getState().project) commit(value, setName(value));
-        }}
-        onChange={(event) => {
-          const value = event.currentTarget.value;
-          if (composing.current) {
-            if (composing.current === store.getState().project) keep(value);
-            return;
-          }
-          commit(value, setName(value));
-        }}
-        onBlur={() => { composing.current = null; clear(); }} />
+        {...bindText((value, key) => commit(value, setName(value, key)))} />
       {active?.error && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{active.error}</p>}
     </div>
   );
@@ -66,14 +49,14 @@ function OverallRating() {
   const id = useId();
   const rating = useEditorStore((state, select) => select.player(state).rating);
   const setRating = useEditorStore((state) => state.actions.setOverallRating);
-  const { active, keep, clear, commit } = useFieldInput();
+  const { active, keep, bindText, commit } = useFieldInput();
   const { min, max } = PLAYER_RATING_LIMITS;
   const feedback = `Enter a whole number from ${min} to ${max}.`;
 
-  function changeRating(value: string) {
+  function changeRating(value: string, key?: HistoryGroup) {
     const next = value === "" ? null : parseNumericInput(value, false);
     if (next === undefined) keep(value, feedback);
-    else commit(value, setRating(next), feedback);
+    else commit(value, setRating(next, key), feedback);
   }
 
   return (
@@ -88,7 +71,7 @@ function OverallRating() {
           aria-required="true" aria-invalid={Boolean(active?.error)}
           aria-describedby={`${id}-hint${active?.error ? ` ${id}-error` : ""}`}
           className={`${textInputClass} text-center tabular-nums`}
-          onChange={(event) => changeRating(event.target.value)} onBlur={clear} />
+          {...bindText(changeRating)} />
         <button type="button" aria-label="Increase overall rating" disabled={rating !== null && rating >= max}
           onClick={() => changeRating(String(rating === null ? min : rating + 1))} className={fieldButtonClass}>
           <Plus aria-hidden="true" size={17} />
@@ -128,7 +111,7 @@ function CardDate() {
   const id = useId();
   const date = useEditorStore((state, select) => select.player(state).date);
   const setDate = useEditorStore((state) => state.actions.setCardDate);
-  const { active, keep, clear, commit } = useFieldInput();
+  const { active, keep, commit, groupFor, endEditing, endOnEnter } = useFieldInput();
 
   return (
     <div className="grid min-w-0 gap-1.5">
@@ -139,11 +122,12 @@ function CardDate() {
         onInput={(event) => {
           const { value, validity } = event.currentTarget;
           if (validity.badInput) keep(value, "Enter a complete, valid calendar date.");
-          else commit(value, setDate(value || null), "Enter a valid calendar date.");
+          else commit(value, setDate(value || null, groupFor(event.currentTarget)), "Enter a valid calendar date.");
         }}
+        onKeyDown={endOnEnter}
         onBlur={(event) => {
           if (active) event.currentTarget.value = date ?? "";
-          clear();
+          endEditing();
         }} />
       <p id={`${id}-hint`} className="text-xs text-muted">{date ? `Card format · ${formatCardDate(date)}` : "Required for Big Time export."}</p>
       {active?.error && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{active.error}</p>}

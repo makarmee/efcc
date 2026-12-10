@@ -1,7 +1,8 @@
 import { RotateCcw } from "lucide-react";
-import { useId } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { TEXT_FIELDS, type TemplateTypography } from "../../domain/cards/template.mts";
-import { useEditorStore } from "../../stores/editor-store-provider.mts";
+import type { HistoryGroup } from "../../stores/editor-history.mts";
+import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { TEXT_FIELD_LABELS } from "./card-configuration-model.mts";
 import { parseNumericInput } from "./field-input-model.mts";
 import { textInputClass, useFieldInput } from "./use-field-input";
@@ -34,19 +35,28 @@ function FontSizeControl({ field, limits }: {
   limits: TemplateTypography["name"]["fontSize"];
 }) {
   const id = useId();
+  const store = useEditorStoreApi();
   const { min, max, default: defaultSize } = limits;
   const size = useEditorStore((state, select) => select.typography(state)[field]) ?? defaultSize;
   const setSize = useEditorStore((state) => state.actions.setFontSize);
+  const finishHistory = useEditorStore((state) => state.actions.finishHistoryTransaction);
   const reset = useEditorStore((state) => state.actions.resetFontSize);
-  const { active, keep, clear, commit } = useFieldInput();
+  const { active, keep, clear, bindText, commit } = useFieldInput();
+  const slider = useRef<{ key: HistoryGroup; epoch: number } | undefined>(undefined);
+  const finishSlider = useCallback(() => {
+    const transaction = slider.current;
+    slider.current = undefined;
+    if (transaction) finishHistory(transaction.key);
+  }, [finishHistory]);
+  useEffect(() => finishSlider, [finishSlider]);
   const label = TEXT_FIELD_LABELS[field];
   const limitsDescription = `${min}–${max} px · Default ${defaultSize} px`;
   const feedback = `Enter a size from ${min} to ${max} px.`;
   const step = [min, max, defaultSize, size].every(Number.isInteger) ? 1 : "any";
 
-  function changeSize(value: string, next: number | undefined) {
+  function changeSize(value: string, next: number | undefined, key?: HistoryGroup) {
     if (next === undefined) keep(value, feedback);
-    else commit(value, setSize(field, next), feedback);
+    else commit(value, setSize(field, next, key), feedback);
   }
 
   return (
@@ -57,14 +67,25 @@ function FontSizeControl({ field, limits }: {
         <input id={`${id}-slider`} type="range" min={min} max={max} step={step} value={size}
           aria-valuetext={`${size} pixels`} aria-describedby={`${id}-limits`} disabled={min === max}
           className="min-h-11 w-full min-w-0 cursor-pointer rounded-control accent-primary disabled:cursor-default disabled:opacity-55"
-          onChange={(event) => changeSize(event.target.value, event.target.valueAsNumber)} />
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            slider.current ??= { key: Symbol(), epoch: store.getProjectEpoch() };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerUp={finishSlider} onPointerCancel={finishSlider} onLostPointerCapture={finishSlider} onBlur={finishSlider}
+          onChange={(event) => {
+            const transaction = slider.current;
+            if (!transaction || transaction.epoch === store.getProjectEpoch()) {
+              changeSize(event.target.value, event.target.valueAsNumber, transaction?.key);
+            }
+          }} />
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <label className="flex w-24 min-w-0 items-center gap-1.5 text-xs text-muted">
             <span className="sr-only">{label} font size in pixels</span>
             <input type="text" inputMode="decimal" value={active?.value ?? size} readOnly={min === max}
               aria-invalid={Boolean(active?.error)} aria-describedby={`${id}-limits${active?.error ? ` ${id}-error` : ""}`}
               className={`${textInputClass} text-center tabular-nums`}
-              onChange={(event) => changeSize(event.target.value, parseNumericInput(event.target.value, true))} onBlur={clear} />
+              {...bindText((value, key) => changeSize(value, parseNumericInput(value, true), key))} />
             <span aria-hidden="true">px</span>
           </label>
           <button type="button" aria-label={`Reset ${label.toLowerCase()} font size`} className={resetClass}

@@ -2,7 +2,7 @@
 
 ## Component structure
 
-The homepage renders the editor header and session. The root layout remains a Server Component and supplies the theme provider. `EditorSession` creates one Zustand store from the validated development catalog. Its provider covers the configuration panel and preview workspace.
+The homepage renders the editor session. The root layout remains a Server Component and supplies the theme provider. `EditorSession` creates one Zustand store from the validated development catalog. Its provider covers the header, configuration panel, and preview workspace.
 
 ## Card Configuration
 
@@ -56,7 +56,7 @@ The Typography section shows one control for each text field that the selected t
 
 The single reset button restores the default for that field. Reset all font sizes restores every size for the active template in one action. Template changes keep compatible custom sizes. If a size conflicts, the conflict dialog requires an explicit choice.
 
-For future history, a field focus and blur mark a typing session. Composition end marks a committed input method edit. A slider drag runs from pointer down to pointer up. Keyboard steps and reset actions also have discrete boundaries. The store applies valid edits as they occur.
+A focused exact field groups accepted values until blur, Enter, or unmount. An input method edit commits on composition end. A slider groups pointer movement and records keyboard steps individually. The store applies valid edits to the preview as they occur.
 
 ## Club and national team
 
@@ -94,7 +94,11 @@ The empty card message is an HTML overlay. An incomplete draft keeps blank playe
 2. Select **Cancel** or press Escape to keep the current card.
 3. Select **Reset card** to restore the blank catalog draft.
 
-When the dialog opens, it focuses Cancel. After closing, focus returns to Reset All. The confirmed action resets the project and transient editor state. Image asset storage remains separate from this action.
+When the dialog opens, it focuses Cancel. After closing, focus returns to Reset All. One Undo restores the prior draft. One Redo reapplies the reset.
+
+## Undo and Redo
+
+The header enables Undo and Redo when an edit is available. In the active editor, use Ctrl+Z or Cmd+Z for Undo and Ctrl+Shift+Z or Cmd+Shift+Z for Redo. Focused text controls and open dialogs retain their native keyboard behavior. See [editor history](editor-history.md) for the session boundaries.
 
 ## Control availability
 
@@ -104,7 +108,8 @@ When the dialog opens, it focuses Cancel. After closing, focus returns to Reset 
 | Light, Dark, System | Available through the existing theme provider |
 | Zoom and Fit | Available in the preview |
 | Reset All | Available with confirmation |
-| Undo, Redo, Export | Disabled in the header with accessible descriptions |
+| Undo and Redo | Available in the header for retained edits |
+| Export | Disabled in the main editor |
 | Player information and font sizes | Available in Player Information and Typography |
 | Club or national team | Search and select from the development team catalog |
 | Image editing | Upload, order, transform, and crop transparent PNG layers |

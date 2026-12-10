@@ -16,6 +16,10 @@ import { resolveDefaultTypography, resolveTemplate } from "../domain/cards/regis
 import type { TeamCatalog } from "../domain/cards/team-catalog.mts";
 import { createTeamRegistry, emptyTeamRegistry, type TeamRegistry } from "../domain/cards/team-registry.mts";
 import { TEXT_FIELDS, type TypographySettings } from "../domain/cards/template.mts";
+import {
+  DEFAULT_HISTORY_CAPACITY, emptyHistory, finishHistoryGroup, fitHistoryAssets, freezeSnapshot, recordProject, sameImageLayers,
+  type EditorHistory, type HistoryAssetPolicy, type HistoryGroup,
+} from "./editor-history.mts";
 import { createEditorSelectors, type EditorSelectors } from "./editor-selectors.mts";
 
 type TextField = keyof TypographySettings;
@@ -40,7 +44,8 @@ export type EditorActionResult =
   | { status: "missing-reference"; path: readonly string[]; message: string }
   | { status: "incompatible-selection"; message: string }
   | { status: "transition-conflict"; transitionId: number; conflicts: PendingTransition["conflicts"] }
-  | { status: "stale-transition"; message: string };
+  | { status: "stale-transition"; message: string }
+  | { status: "history-error"; message: string };
 
 type NewImageLayer = Pick<PlayerImage, "id" | "assetId"> & { transform?: ImageTransform; select?: true };
 type EditorAction<Args extends unknown[] = []> = (...args: Args) => EditorActionResult;
@@ -49,23 +54,23 @@ type EditorActions = {
   requestSelection: EditorAction<[change: SelectionChange]>;
   cancelTransition: EditorAction<[transitionId: number]>;
   resolveTransition: EditorAction<[transitionId: number, resolution: TransitionResolution]>;
-  setPlayerName: EditorAction<[name: string]>;
-  setOverallRating: EditorAction<[rating: number | null]>;
+  setPlayerName: EditorAction<[name: string, group?: HistoryGroup]>;
+  setOverallRating: EditorAction<[rating: number | null, group?: HistoryGroup]>;
   setPlayerPosition: EditorAction<[position: PlayerPosition | null]>;
-  setCardDate: EditorAction<[date: string | null]>;
+  setCardDate: EditorAction<[date: string | null, group?: HistoryGroup]>;
   selectClub: EditorAction<[clubId: string]>;
   selectNation: EditorAction<[nationId: string]>;
   clearTeamSelection: EditorAction;
-  addImageLayer: EditorAction<[image: NewImageLayer]>;
+  addImageLayer: EditorAction<[image: NewImageLayer, group?: HistoryGroup, finishGroup?: boolean]>;
   removeImageLayer: EditorAction<[id: string]>;
   selectImage: EditorAction<[id: string | null]>;
   reorderImageLayers: EditorAction<[ids: readonly string[]]>;
   moveImageForward: EditorAction<[id: string]>;
   moveImageBackward: EditorAction<[id: string]>;
-  updateImageTransform: EditorAction<[id: string, patch: TransformPatch]>;
+  updateImageTransform: EditorAction<[id: string, patch: TransformPatch, group?: HistoryGroup]>;
   setImageCrop: EditorAction<[id: string, crop: ImageCrop]>;
   resetImageTransform: EditorAction<[id: string]>;
-  setFontSize: EditorAction<[field: TextField, size: number]>;
+  setFontSize: EditorAction<[field: TextField, size: number, group?: HistoryGroup]>;
   resetFontSize: EditorAction<[field: TextField]>;
   resetAllFontSizes: EditorAction;
   setActiveTab: EditorAction<[tab: string | null]>;
@@ -73,6 +78,10 @@ type EditorActions = {
   clearInteraction: EditorAction;
   replaceProject: EditorAction<[input: unknown]>;
   resetProject: EditorAction;
+  finishHistoryTransaction: EditorAction<[group: HistoryGroup]>;
+  cancelHistoryTransaction: EditorAction<[group: HistoryGroup]>;
+  undo: EditorAction;
+  redo: EditorAction;
 };
 
 type InteractionState = Pick<EditorUiState, "selectedImageId" | "activeTab" | "previewZoom"> & {
@@ -82,6 +91,7 @@ type InteractionState = Pick<EditorUiState, "selectedImageId" | "activeTab" | "p
 export type EditorStoreState = Readonly<{
   project: EditorState;
   ui: Readonly<InteractionState>;
+  history: EditorHistory;
   actions: Readonly<EditorActions>;
 }>;
 
@@ -89,7 +99,11 @@ export type EditorStore = Pick<StoreApi<EditorStoreState>, "getState" | "getInit
   selectors: EditorSelectors;
   teams: TeamRegistry;
   getProjectEpoch(): number;
+  attachHistoryAssets(policy: HistoryAssetPolicy): () => void;
 };
+
+type StoreOptions = { historyCapacity?: number };
+type PublishOptions = { resetUi?: true; select?: string; group?: HistoryGroup; finishGroup?: boolean; history?: EditorHistory; invalidate?: true };
 
 const APPLIED = { status: "applied" } as const;
 const NOOP = { status: "noop" } as const;
@@ -148,17 +162,6 @@ function selectedImageAfterEdit(previous: EditorState["images"], next: EditorSta
   return neighbor?.id ?? null;
 }
 
-function sameImageLayers(previous: PlayerImage[], next: PlayerImage[]) {
-  return previous.length === next.length && previous.every((image, index) => {
-    const other = next[index];
-    if (image === other) return true;
-    const { crop, ...transform } = other.transform;
-    return image.id === other.id && image.assetId === other.assetId
-      && shallow(image.transform.crop, crop)
-      && shallow(image.transform, { ...transform, crop: image.transform.crop });
-  });
-}
-
 function incompatibleSelection(conflicts: PendingTransition["conflicts"]): EditorActionResult | undefined {
   const incompatibility = conflicts.find(({ code }) => code === "invalid-selection");
   return incompatibility
@@ -166,26 +169,30 @@ function incompatibleSelection(conflicts: PendingTransition["conflicts"]): Edito
     : undefined;
 }
 
-export function createEditorStore(catalog: TemplateCatalog, teamCatalog?: TeamCatalog): EditorStore {
+export function createEditorStore(catalog: TemplateCatalog, teamCatalog?: TeamCatalog, options?: StoreOptions): EditorStore {
   const teams = teamCatalog ? createTeamRegistry(teamCatalog) : emptyTeamRegistry;
-  return initializeEditorStore(catalog, teams, createInitialEditorDraft(catalog));
+  return initializeEditorStore(catalog, teams, createInitialEditorDraft(catalog), options);
 }
 
 export function createEditorStoreFromProject(
   catalog: TemplateCatalog,
   input: unknown,
   teamCatalog?: TeamCatalog,
+  options?: StoreOptions,
 ): { status: "created"; store: EditorStore } | InvalidInput {
   const teams = teamCatalog ? createTeamRegistry(teamCatalog) : emptyTeamRegistry;
   const parsed = validateEditorDraft(input, catalog, teams);
   return parsed.success
-    ? { status: "created", store: initializeEditorStore(catalog, teams, parsed.data) }
+    ? { status: "created", store: initializeEditorStore(catalog, teams, parsed.data, options) }
     : invalid(parsed.error);
 }
 
-function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, initialProject: EditorState): EditorStore {
+function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, initialProject: EditorState, options?: StoreOptions): EditorStore {
   let nextTransitionId = 1;
   let projectEpoch = 0;
+  let assets: HistoryAssetPolicy | undefined;
+  const capacity = options?.historyCapacity ?? DEFAULT_HISTORY_CAPACITY;
+  if (!Number.isSafeInteger(capacity) || capacity < 1) throw new RangeError("History capacity must be a positive integer.");
   const api = createStore<EditorStoreState>()((set, get) => {
     const currentTemplate = () => {
       const id = get().project.selection.templateId;
@@ -200,8 +207,9 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       return APPLIED;
     }
 
-    function publishProject(candidate: EditorState, resetUi = false, selectedImageId?: string): EditorActionResult {
-      const { project, ui } = get();
+    function publishProject(candidate: EditorState, options: PublishOptions = {}): EditorActionResult {
+      const { project, ui, history } = get();
+      const { resetUi, select, group } = options;
       const sameImages = shallow(project.images, candidate.images)
         || (resetUi && sameImageLayers(project.images, candidate.images));
       // Keep unchanged slices referentially stable for subscriptions.
@@ -214,26 +222,63 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         typography: shallow(project.typography, candidate.typography) ? project.typography : candidate.typography,
       };
       const unchanged = shallow(project, next);
-      if (unchanged && !resetUi) return NOOP;
+      if (unchanged && !resetUi && !options.history) return NOOP;
 
       const nextUi = resetUi ? initialUi() : {
         ...ui,
-        selectedImageId: selectedImageId ?? selectedImageAfterEdit(project.images, next.images, ui.selectedImageId),
+        selectedImageId: select ?? selectedImageAfterEdit(project.images, next.images, ui.selectedImageId),
         pendingTransition: null,
       };
-      if (unchanged && shallow(ui, nextUi)) return NOOP;
-      set({ project: unchanged ? project : next, ui: shallow(ui, nextUi) ? ui : nextUi });
+      const recorded = options.history ?? (unchanged
+        ? history : recordProject(history, project, next, capacity, group));
+      const proposed = options.finishGroup ? finishHistoryGroup(recorded, capacity) : recorded;
+      const nextHistory = proposed === history && next.images === project.images
+        ? history : fitHistoryAssets(proposed, next, assets);
+      if (!nextHistory) return { status: "history-error", message: "This edit exceeds the session image budget. Remove a layer or use a smaller PNG." };
+      if (options.invalidate) projectEpoch++;
+      const sameUi = shallow(ui, nextUi);
+      if (unchanged && sameUi && history === nextHistory) return NOOP;
+      set({
+        project: unchanged ? project : freezeSnapshot(next),
+        ui: sameUi ? ui : nextUi,
+        history: freezeSnapshot(nextHistory),
+      });
       return APPLIED;
     }
 
-    function commitProject(candidate: EditorState, selectedImageId?: string): EditorActionResult {
+    function commitProject(candidate: EditorState, options?: PublishOptions): EditorActionResult {
       const parsed = validateEditorDraft(candidate, catalog, teams);
-      return parsed.success ? publishProject(candidate, false, selectedImageId) : invalid(parsed.error);
+      return parsed.success ? publishProject(candidate, options) : invalid(parsed.error);
     }
 
-    function updatePlayer<Key extends keyof PlayerInfo>(field: Key, value: PlayerInfo[Key]): EditorActionResult {
+    function restoreProject(target: EditorState, history: EditorHistory): EditorActionResult {
+      const parsed = validateEditorDraft(target, catalog, teams);
+      if (!parsed.success) {
+        return { status: "history-error", message: "This history entry is no longer valid for the current catalog." };
+      }
+      const problem = assets?.checkRestore(target) ?? (!assets && target.images.length > 0
+        ? "The original player images are unavailable. Reopen the project with its original image files." : undefined);
+      if (problem) return { status: "history-error", message: problem };
+      return publishProject(target, { history, invalidate: true });
+    }
+
+    function moveHistory(direction: "undo" | "redo"): EditorActionResult {
+      const { project, history } = get();
+      if (direction === "redo" && history.group) return NOOP;
+      const closed = finishHistoryGroup(history, capacity);
+      if (direction === "undo") {
+        const target = closed.past.at(-1);
+        return target ? restoreProject(target, {
+          ...closed, past: closed.past.slice(0, -1), future: [project, ...closed.future],
+        }) : NOOP;
+      }
+      const [target, ...remaining] = closed.future;
+      return target ? restoreProject(target, { ...closed, past: [...closed.past, project], future: remaining }) : NOOP;
+    }
+
+    function updatePlayer<Key extends keyof PlayerInfo>(field: Key, value: PlayerInfo[Key], group?: HistoryGroup): EditorActionResult {
       const { project } = get();
-      return commitProject({ ...project, player: { ...project.player, [field]: value } });
+      return commitProject({ ...project, player: { ...project.player, [field]: value } }, { group });
     }
 
     function updateTeam(team: TeamSelection | null): EditorActionResult {
@@ -247,7 +292,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       return commitProject({ ...get().project, team });
     }
 
-    function changeTransform(id: string, update: (transform: ImageTransform) => ImageTransform): EditorActionResult {
+    function changeTransform(id: string, update: (transform: ImageTransform) => ImageTransform, group?: HistoryGroup): EditorActionResult {
       const { project } = get();
       const image = project.images.find((layer) => layer.id === id);
       if (!image) return missing("imageId", "The image layer does not exist.");
@@ -256,7 +301,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         ? { ...candidate, crop: image.transform.crop } : candidate;
       if (shallow(image.transform, transform)) return NOOP;
       const images = project.images.map((layer) => layer === image ? { ...image, transform } : layer);
-      return commitProject({ ...project, images });
+      return commitProject({ ...project, images }, { group });
     }
 
     function moveImage(id: string, step: -1 | 1): EditorActionResult {
@@ -323,21 +368,21 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         return incompatibleSelection(resolved.conflicts)
           ?? { status: "transition-conflict", transitionId: id, conflicts: resolved.conflicts };
       },
-      setPlayerName: (name) => updatePlayer("name", name),
-      setOverallRating: (rating) => updatePlayer("rating", rating),
+      setPlayerName: (name, group) => updatePlayer("name", name, group),
+      setOverallRating: (rating, group) => updatePlayer("rating", rating, group),
       setPlayerPosition: (position) => updatePlayer("position", position),
-      setCardDate(date) {
+      setCardDate(date, group) {
         const { project } = get();
-        if (typeof date === "string") return updatePlayer("date", date);
+        if (typeof date === "string") return updatePlayer("date", date, group);
         if (date !== null) return invalidField("date", "Enter a calendar date or clear it.");
         const player = { ...project.player };
         delete player.date;
-        return commitProject({ ...project, player });
+        return commitProject({ ...project, player }, { group });
       },
       selectClub: (clubId) => updateTeam({ kind: "club", clubId }),
       selectNation: (nationId) => updateTeam({ kind: "nation", nationId }),
       clearTeamSelection: () => updateTeam(null),
-      addImageLayer(input) {
+      addImageLayer(input, group, finishGroup) {
         const parsed = newImageSchema.safeParse(input);
         if (!parsed.success) return invalid(parsed.error);
         const { id, assetId, transform, select } = parsed.data;
@@ -346,7 +391,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         if (!initialTransform) return missing("templateId", "Choose a template to use the default image transform.");
         const { project } = get();
         const image = { id, assetId, transform: initialTransform };
-        return commitProject({ ...project, images: [...project.images, image] }, select ? id : undefined);
+        return commitProject({ ...project, images: [...project.images, image] }, { select: select ? id : undefined, group, finishGroup });
       },
       removeImageLayer(id) {
         const { project } = get();
@@ -378,9 +423,9 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       },
       moveImageForward: (id) => moveImage(id, 1),
       moveImageBackward: (id) => moveImage(id, -1),
-      updateImageTransform(id, patch) {
+      updateImageTransform(id, patch, group) {
         const parsed = transformPatchSchema.safeParse(patch);
-        return parsed.success ? changeTransform(id, (transform) => ({ ...transform, ...parsed.data })) : invalid(parsed.error);
+        return parsed.success ? changeTransform(id, (transform) => ({ ...transform, ...parsed.data }), group) : invalid(parsed.error);
       },
       setImageCrop(id, crop) {
         const parsed = imageCropSchema.safeParse(crop);
@@ -392,11 +437,11 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
           ? changeTransform(id, () => createDefaultImageTransform(template.dimensions))
           : missing("templateId", "Choose a template to reset the image transform.");
       },
-      setFontSize(field, size) {
+      setFontSize(field, size, group) {
         const { project } = get();
         if (!textFieldSchema.safeParse(field).success) return invalidField("field", "Choose a supported text field.");
         if (typeof size !== "number") return invalidField("size", "Enter a number for the font size.");
-        return commitProject({ ...project, typography: { ...project.typography, [field]: size } });
+        return commitProject({ ...project, typography: { ...project.typography, [field]: size } }, { group });
       },
       resetFontSize(field) {
         const template = currentTemplate();
@@ -423,23 +468,40 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       replaceProject(input) {
         const parsed = validateEditorDraft(input, catalog, teams);
         if (!parsed.success) return invalid(parsed.error);
-        projectEpoch++;
-        return publishProject(parsed.data, true);
+        const { project, ui } = get();
+        const result = publishProject(parsed.data, { resetUi: true, history: emptyHistory, invalidate: true });
+        return result.status === "applied" && get().project === project && get().ui === ui ? NOOP : result;
       },
       resetProject() {
-        projectEpoch++;
-        return publishProject(createInitialEditorDraft(catalog), true);
+        return publishProject(createInitialEditorDraft(catalog), { resetUi: true, invalidate: true });
       },
+      finishHistoryTransaction(group) {
+        const { history } = get();
+        if (history.group?.key !== group) return NOOP;
+        set({ history: freezeSnapshot(finishHistoryGroup(history, capacity)) });
+        return APPLIED;
+      },
+      cancelHistoryTransaction(group) {
+        const { history } = get();
+        if (history.group?.key !== group) return NOOP;
+        return restoreProject(history.group.before, { ...history, group: undefined });
+      },
+      undo: () => moveHistory("undo"),
+      redo: () => moveHistory("redo"),
     };
-    return { project: initialProject, ui: initialUi(), actions };
+    return { project: freezeSnapshot(initialProject), ui: initialUi(), history: emptyHistory, actions };
   });
 
   return {
     getState: api.getState,
     getInitialState: api.getInitialState,
     subscribe: api.subscribe,
-    selectors: createEditorSelectors(catalog, teams),
+    selectors: createEditorSelectors(catalog, teams, capacity),
     teams,
     getProjectEpoch: () => projectEpoch,
+    attachHistoryAssets(policy) {
+      assets = policy;
+      return () => { if (assets === policy) assets = undefined; };
+    },
   };
 }
