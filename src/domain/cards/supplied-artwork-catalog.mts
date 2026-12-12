@@ -1,6 +1,6 @@
 import type { TemplateCatalog } from "./catalog.mts";
 import { developmentCatalog } from "./fixtures/development-catalog.mts";
-import type { CardFrame, CardTemplate, RenderingLayer, TemplateTypography } from "./template.mts";
+import type { CardFrame, CardTemplate, RenderingLayer, TemplateTypography, TextLayout } from "./template.mts";
 
 const series = {
   epic: { id: "supplied-epic", name: "Epic supplied artwork", cardType: "epic" },
@@ -56,32 +56,45 @@ const typography = {
   },
 } satisfies TemplateTypography;
 
-function outlinedText<Style extends TemplateTypography["name"]>(style: Style, width: number) {
+function calibratedText(
+  style: TemplateTypography["name"],
+  size: number,
+  outline: number,
+  layout: TextLayout,
+): TemplateTypography["name"] {
   return {
-    ...style, color: "#ffffff", stroke: { color: "#151515", width },
+    ...style, layout, color: "#ffffff", stroke: { color: "#151515", width: outline },
     shadow: { color: "#101010", opacity: 0.55, blur: 2.5, offsetX: 0, offsetY: 1.5 },
+    fontSize: {
+      default: size, min: Math.round(size * 0.9), max: Math.round(size * 1.1), step: 1,
+      legacyRange: { min: style.fontSize.min, max: style.fontSize.max },
+    },
   };
 }
 
-// Initial placement follows the written Show Time and Big Time layout brief.
-const showTimeTypography = {
-  name: outlinedText({
-    ...typography.name,
-    layout: { x: 30, y: 565, width: 286, align: "center", orientation: "rotated", rotation: -90 },
-  }, 1.25),
-  rating: outlinedText(typography.rating, 1.5),
-  position: outlinedText({ ...typography.position, layout: { ...typography.position.layout, x: typography.rating.layout.x } }, 1),
-} satisfies TemplateTypography;
+// The reference art is 480 × 678. Supplied frames render proportionally at 480 px wide.
+function referenceY(cardHeight: number, y: number) {
+  const frameHeight = 480 * 2048 / 1452;
+  return Math.round(cardHeight - frameHeight + y * frameHeight / 678);
+}
 
-const bigTimeTypography = {
-  name: outlinedText({ ...typography.name, ...sansBold }, 1.25),
-  rating: showTimeTypography.rating,
-  position: showTimeTypography.position,
-  date: outlinedText({
-    ...sansBold, color: lightText, fontSize: { min: 12, default: 22, max: 32 },
-    layout: { x: 30, y: 489, width: 420, align: "center", orientation: "horizontal", rotation: 0 },
-  }, 1),
-} satisfies TemplateTypography;
+function referenceTypography(height: number, bigTime: boolean): TemplateTypography {
+  const center = (x: number, y: number, width: number): TextLayout =>
+    ({ x, y: referenceY(height, y), width, align: "center", orientation: "horizontal", rotation: 0 });
+  return {
+    rating: calibratedText(typography.rating, bigTime ? 95 : 92, 2.5,
+      center(0, bigTime ? 4 : 6, 174)),
+    position: calibratedText(typography.position, bigTime ? 51 : 50, 2,
+      center(19, bigTime ? 97 : 100, 136)),
+    name: calibratedText({ ...typography.name, ...sansBold }, bigTime ? 54 : 48, 1.75, bigTime
+      ? center(18, 472, 444)
+      : { x: 116, y: referenceY(height, 279), width: 298, align: "left", orientation: "rotated", rotation: 90 }),
+    ...(bigTime && {
+      date: calibratedText({ ...typography.name, ...sansBold, fontSize: { min: 12, default: 22, max: 32 } },
+        35, 1.4, center(16, 435, 448)),
+    }),
+  };
+}
 
 const foregroundFrame = [
   "background", "player-images", "frame", "team", "rating", "position", "name",
@@ -123,13 +136,14 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
       imageAnchor: { x: 240, y: 338 },
       teamMark: {
         x: width * 87 / 480 - teamSize / 2,
-        y: Math.round(height * 180 / 678),
+        y: hasOutlinedLayout ? referenceY(height, 167) : Math.round(height * 180 / 678),
         width: teamSize,
         height: teamSize,
         flagBorder: { color: "#ffffff", width: 1.5 },
+        ...(isBigTime && { crestSlot: { x: 36, y: referenceY(height, 162), width: 100, height: 100 } }),
       },
     },
-    typography: isBigTime ? bigTimeTypography : isShowTime ? showTimeTypography : typography,
+    typography: hasOutlinedLayout ? referenceTypography(height, isBigTime) : typography,
     renderOrder: isBigTime ? [...foregroundFrame, "date"] : foregroundFrame,
     ...overrides,
   };

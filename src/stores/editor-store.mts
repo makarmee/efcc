@@ -15,7 +15,7 @@ import type { PlayerInfo, PlayerPosition, TeamSelection } from "../domain/cards/
 import { resolveDefaultTypography, resolveTemplate } from "../domain/cards/registry.mts";
 import type { TeamCatalog } from "../domain/cards/team-catalog.mts";
 import { createTeamRegistry, emptyTeamRegistry, type TeamRegistry } from "../domain/cards/team-registry.mts";
-import { TEXT_FIELDS, type TypographySettings } from "../domain/cards/template.mts";
+import { isEditableFontSize, TEXT_FIELDS, type TypographySettings } from "../domain/cards/template.mts";
 import {
   DEFAULT_HISTORY_CAPACITY, emptyHistory, finishHistoryGroup, fitHistoryAssets, freezeSnapshot, recordProject, sameImageLayers,
   type EditorHistory, type HistoryAssetPolicy, type HistoryGroup,
@@ -442,6 +442,12 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         const { project } = get();
         if (!textFieldSchema.safeParse(field).success) return invalidField("field", "Choose a supported text field.");
         if (typeof size !== "number") return invalidField("size", "Enter a number for the font size.");
+        const limits = currentTemplate()?.typography[field]?.fontSize;
+        if (limits && !isEditableFontSize(limits, size)) {
+          return invalidField("size", limits.step
+            ? `Enter a whole-pixel font size from ${limits.min} to ${limits.max}.`
+            : `Use a font size between ${limits.min} and ${limits.max}.`);
+        }
         return commitProject({ ...project, typography: { ...project.typography, [field]: size } }, { group });
       },
       resetFontSize(field) {

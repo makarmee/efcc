@@ -125,9 +125,12 @@ function TextControls({ style, faces, update }: { style: TextStyle; faces: reado
         : <NumberField label="Font weight" value={style.fontWeight} whole update={(fontWeight) => update({ ...style, fontWeight })} />}
     </div>
     <div className="grid grid-cols-3 gap-2">
-      <NumberField label="Font size" value={fontSize.default} update={(size) => update({ ...style, fontSize: { ...fontSize, default: size } })} />
-      <NumberField label="Minimum size" value={fontSize.min} update={(min) => update({ ...style, fontSize: { ...fontSize, min } })} />
-      <NumberField label="Maximum size" value={fontSize.max} update={(max) => update({ ...style, fontSize: { ...fontSize, max } })} />
+      <NumberField label="Font size" value={fontSize.default} whole={Boolean(fontSize.step)}
+        update={(size) => update({ ...style, fontSize: { ...fontSize, default: size } })} />
+      <NumberField label="Minimum size" value={fontSize.min} whole={Boolean(fontSize.step)}
+        update={(min) => update({ ...style, fontSize: { ...fontSize, min } })} />
+      <NumberField label="Maximum size" value={fontSize.max} whole={Boolean(fontSize.step)}
+        update={(max) => update({ ...style, fontSize: { ...fontSize, max } })} />
     </div>
     <Field label="Text color"><input className={labInput} value={style.color}
       onChange={(event) => update({ ...style, color: event.target.value })} /></Field>
@@ -222,6 +225,14 @@ export function CalibrationControls({ draft, target, faces, update }: {
       const { align, verticalAlign } = mark;
       return <>
         <Rectangle value={mark} update={(teamMark) => updateLayout({ teamMark })} />
+        <label className="flex min-h-9 items-center gap-2 text-sm">
+          <input type="checkbox" checked={Boolean(mark.crestSlot)} onChange={(event) => {
+            const { x, y, width, height } = mark;
+            updateLayout({ teamMark: { ...mark, crestSlot: event.target.checked ? { x, y, width, height } : undefined } });
+          }} />Separate crest slot
+        </label>
+        {mark.crestSlot && <Rectangle value={mark.crestSlot} prefix="Crest "
+          update={(crestSlot) => updateLayout({ teamMark: { ...mark, crestSlot } })} />}
         <FitOptions value={{ align, verticalAlign, ...mark.flagAlignment }} prefix="Flag "
           update={(flagAlignment) => updateLayout({ teamMark: { ...mark, flagAlignment } })} />
         <FitOptions value={{ align, verticalAlign, ...mark.crestAlignment }} prefix="Crest "

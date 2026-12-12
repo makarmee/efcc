@@ -2,6 +2,8 @@
 
 Start the local development server with `pnpm dev` and open `http://localhost:3000/template-lab`. The route returns 404 in production. The Lab uses temporary copies of the selected template in the browser tab. It shares the existing layer model, composition renderer, local fonts and detached PNG renderer with the editor. [Lab route](../src/app/template-lab/page.tsx) · [Composition](../src/components/preview/card-composition.tsx) · [PNG renderer](../src/components/preview/render-card-png.tsx)
 
+For Phase 13.1.3, set the sample name, rating, position, date where shown, and team to the reference values. The Team panel can configure an independent crest rectangle. The anchor determines where the text run begins, with left alignment fixing the start of a +90° vertical name. The width and height fields show the configured layout box. The visible ink depends on the face, text and size. Use reference opacity, Element bounds and PNG output together when checking the glyph fit. [Measured values and five comparisons](visual-fidelity.md#phase-1313-reference-calibration)
+
 ## Calibrate a template
 
 1. Choose a **Template** and **Preview frame**. The Lab includes all 19 supplied templates, their four independently selectable frames, and fixture templates for separate stars, rounded clipping and rotated names. The preview frame choice leaves the template's default and compatibility list intact.

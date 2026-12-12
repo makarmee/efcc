@@ -8,7 +8,7 @@ import {
   resolveDefaultSelection, resolveDefaultTypography, resolveTemplate, type CardSelection,
 } from "./registry.mts";
 import { emptyTeamRegistry, type TeamRegistry } from "./team-registry.mts";
-import { TEXT_FIELDS, typographySettingsSchema, type TypographySettings } from "./template.mts";
+import { isEditableFontSize, TEXT_FIELDS, typographySettingsSchema, type TypographySettings } from "./template.mts";
 
 export const EDITOR_SCHEMA_VERSION = 1;
 
@@ -63,7 +63,8 @@ function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, teams:
     const range = template?.typography[field]?.fontSize;
     if (!range) {
       issue(["typography", field], "This font size does not apply to the selected template.");
-    } else if (size < range.min || size > range.max) {
+    } else if (!isEditableFontSize(range, size)
+      && !(range.legacyRange && size >= range.legacyRange.min && size <= range.legacyRange.max)) {
       issue(["typography", field], `Use a font size between ${range.min} and ${range.max}.`);
     }
   }
@@ -191,7 +192,7 @@ export function transitionSelection(catalog: TemplateCatalog, draft: EditorState
       const range = nextTemplate?.typography[field]?.fontSize;
       if (!range) {
         conflicts.push({ code: "font-size-not-applicable", field, size, message: `The target does not use the ${field} font size. Reset it before switching.` });
-      } else if (size < range.min || size > range.max) {
+      } else if (!isEditableFontSize(range, size)) {
         conflicts.push({ code: "font-size-out-of-range", field, size, min: range.min, max: range.max, message: `The target ${field} font size must be between ${range.min} and ${range.max}. Reset it before switching.` });
       } else {
         typography[field] = size;

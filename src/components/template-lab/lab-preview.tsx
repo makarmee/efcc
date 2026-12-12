@@ -6,7 +6,7 @@ import { EXPORT_SCALES } from "../../domain/cards/card-rules.mts";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
 import type { PlayerInfo } from "../../domain/cards/player.mts";
 import { getTeamArtwork, type TeamEntry } from "../../domain/cards/team-catalog.mts";
-import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
+import { getTeamMarkSlot, type CardFrame, type CardTemplate } from "../../domain/cards/template.mts";
 import { getPngOutput } from "../../domain/export/export-model.mts";
 import { downloadPng } from "../../domain/export/file-actions.mts";
 import { CardComposition, getCardClip, getCardScene } from "../preview/card-composition";
@@ -50,13 +50,13 @@ function useAssets(background: string, frame: string, stars?: string, team?: str
   return result?.key === key ? result : undefined;
 }
 
-function guideBoxes(template: CardTemplate, scene: ReturnType<typeof getCardScene>): GuideBox[] {
+function guideBoxes(template: CardTemplate, scene: ReturnType<typeof getCardScene>, team?: TeamEntry): GuideBox[] {
   const { imageFit, imageAnchor, teamMark } = template.layout;
   const { width, height } = template.dimensions;
   const anchor = imageAnchor ?? { x: width / 2, y: height / 2 };
   return scene.map((layer): GuideBox => {
     if (layer.kind === "asset") return { ...layer, ...layer.contain };
-    if (layer.kind === "team") return { id: "team", ...teamMark };
+    if (layer.kind === "team") return { id: "team", ...getTeamMarkSlot(teamMark, team?.kind) };
     if (layer.kind === "text") {
       const { x, y, rotation } = layer.style.layout;
       return { id: layer.id, x, y, rotation, width: layer.style.layout.width ?? layer.measured.width,
@@ -216,7 +216,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
                 className="pointer-events-none object-contain" style={{ opacity: reference.opacity }} />}
               <GuideOverlay template={template} frame={artwork.artwork.frame}
                 flag={team?.kind === "nation" ? artwork.teamArtwork : undefined}
-                guides={guides} boxes={guideBoxes(template, scene)} target={target} />
+                guides={guides} boxes={guideBoxes(template, scene, team)} target={target} />
             </div>
           )}
           {!resources && <p className="py-16 text-sm text-muted" role="status">Loading artwork…</p>}

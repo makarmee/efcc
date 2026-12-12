@@ -45,6 +45,8 @@ The frame fits proportionally inside a template-configured box and aligns to the
 
 ## Fonts and typography
 
+The table below describes the earlier supplied configuration. From Phase 13.1.3, the seven Show Time templates use Stencil 92 px and Sans Bold 50 px for rating and position, with a 48 px top-to-bottom name. The five Big Time templates use Stencil 95 px and Sans Bold 51 px, 54 px and 35 px for position, name and date. Each calibrated field has a whole-pixel adjustment band around its measured default. Epic and Highlight retain their prior defaults. Frame and flag assets remain in their existing paths. [Reference measurements and exact coordinates](visual-fidelity.md#phase-1313-reference-calibration)
+
 | Field | Internal family | Face and weight | Provisional default and range |
 |---|---|---|---|
 | Player name | eFootball Sans | Upright Regular 400 or Big Time Bold 700 | 36 px, 16–50 px |

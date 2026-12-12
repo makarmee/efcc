@@ -38,6 +38,8 @@ The `teamMark` rectangle specifies `x`, `y`, `width`, and `height`. It can also 
 
 Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Optional `stroke` specifies a color and width. Optional `shadow` specifies a color, opacity, blur and offsets. Horizontal text has a rotation of zero. Rotated text uses degrees. The editor exposes the font size. A Big Time template also defines date typography.
 
+Calibrated Show Time and Big Time fields set `fontSize.step` to 1 and use independent minimum, default and maximum sizes. `fontSize.legacyRange` defines the previously accepted values for restored records and history snapshots. New size edits must satisfy the active range and step. A saved value outside the current edit band remains exportable until the user changes or resets it. Switching to a template that cannot edit that value uses the existing confirmation flow. `layout.teamMark.crestSlot` can override the flag slot rectangle for crests. [Calibrated anchors and ranges](visual-fidelity.md#calibrated-template-defaults)
+
 `backgroundFit` and `frameFit` place artwork proportionally inside a configured box. `contentClip` can follow the actual fitted frame rectangle or use explicit bounds and an optional corner radius. It clips the background and player artwork. The outer card bounds and `cornerRadius` apply to the entire composition. Fixtures that omit the new fields retain their existing defaults. [Rendering geometry and styling](visual-fidelity.md)
 
 ### Example development template

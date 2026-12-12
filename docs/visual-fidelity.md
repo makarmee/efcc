@@ -1,5 +1,65 @@
 # EFCC visual fidelity
 
+## Phase 13.1.3 reference calibration
+
+All five supplied JPEGs were available locally and decoded at **480 × 678 px**. Show Time uses Neymar Jr and Lamine Yamal. Big Time uses Bruno Fernandes, Cristiano Ronaldo and Eden Hazard. Layouts apply to the supplied templates in those two families, including World Cup entries with their existing dimensions. The comparison templates exercise representative artwork at both canvas heights. They do not establish the original card's frame or series pairing. Epic and Highlight keep their prior typography and layout.
+
+### Reference measurements
+
+Boxes use **X, Y, width, height** in original JPEG pixels, with an exclusive right and bottom edge. The text values below measure visible light glyph fill. The measurement scanned near-white, low-chroma pixels within reviewed glyph regions and excluded tiny connected fragments. It excludes outlines and shadows. Team marks were estimated from their visible outer edges. Shadow and outline strengths remain visually estimated because JPEG compression and the busy artwork obscure their exact extents.
+
+| Reference | Rating | Position | Team area, estimated | Name | Date |
+| --- | --- | --- | --- | --- | --- |
+| Neymar Jr | 16, 29, 137, 64 | 41, 114, 88, 34 | 37, 178, 99, 67 | 61, 284, 42, 209 | — |
+| Lamine Yamal | 17, 25, 140, 66 | 39, 110, 98, 34 | 42, 180, 89, 62 | 70, 280, 35, 282 | — |
+| Bruno Fernandes | 18, 25, 140, 66 | 39, 110, 95, 34 | 36, 163, 100, 98 | 48, 483, 386, 41 | 167, 443, 142, 28 |
+| Cristiano Ronaldo | 18, 25, 142, 71 | 63, 109, 49, 36 | 42, 180, 89, 62 | 38, 485, 405, 39 | 161, 443, 158, 25 |
+| Eden Hazard | 17, 26, 141, 70 | 36, 107, 98, 37 | 42, 180, 89, 62 | 98, 486, 284, 37 | 169, 444, 141, 24 |
+
+The source box normalizes to `(x/480, y/678, width/480, height/678)`. Vertical positions project into the visible fitted frame of height `480 × 2048 / 1452` below the transparent inset. At canvas height `H`, the logical Y origin is `round(H − frameHeight + referenceY × frameHeight / 678)`. The viewport, screen zoom, and CSS do not enter that calculation. Both Show Time photographs read downward, with a fixed starting edge near Y 280. Big Time names and dates center near X 240. The reference rating is centered near X 87 across all five. The larger Bruno crest is represented by a separate contained crest slot. [Reference boxes and normalized values](../build/phase-13.1.3/reference-measurements.json)
+
+### Calibrated template defaults
+
+Coordinates below are **renderer box origins**, followed by the logical Y for **680 / 688** canvases. The white glyphs appear inside those boxes according to each font's measured metrics. Edge rendered the actual local Stencil and Sans faces using Konva at candidate whole-pixel sizes. Comparison used both white-glyph width and height. Bold 35 was retained for the Big Time date to match the visible weight, despite a smaller dimension-only residual for some lighter candidates. Padded dates retain the existing date format.
+
+| Family and field | X, Y for 680 / 688 | Anchor and rotation | Face | Default (min–max), px |
+| --- | --- | --- | --- | --- |
+| Show Time rating | 0, 9 / 17 | Center X 87 within 174 px | eFootball Stencil Regular 400 | 92 (83–101) |
+| Show Time position | 19, 103 / 111 | Center X 87 within 136 px | eFootball Sans Bold 700 | 50 (45–55) |
+| Show Time name | 116, 282 / 290 | Fixed run start, +90°, run width 298 px | eFootball Sans Bold 700 | 48 (43–53) |
+| Big Time rating | 0, 7 / 15 | Center X 87 within 174 px | eFootball Stencil Regular 400 | 95 (86–105) |
+| Big Time position | 19, 100 / 108 | Center X 87 within 136 px | eFootball Sans Bold 700 | 51 (46–56) |
+| Big Time name | 18, 474 / 482 | Center X 240 within 444 px | eFootball Sans Bold 700 | 54 (49–59) |
+| Big Time date | 16, 437 / 445 | Center X 240 within 448 px | eFootball Sans Bold 700 | 35 (32–39) |
+
+All seven Show Time templates use the Show Time rows and all five Big Time templates use the Big Time rows, selecting the Y column by their existing canvas height. New edit bands use nearest-integer 90% and 110% limits with a 1 px step. The rating stays at a fixed size for both two- and three-digit inputs. The text uses a `#151515` outline with widths 2.5 px (rating), 2 px (position), 1.75 px (name) and 1.4 px (date). The dark shadow uses `#101010`, 55% opacity, blur 2.5 px and offset (0, 1.5). [Local font raster measurements](../build/phase-13.1.3/development-metrics/font-metrics.json)
+
+The flag slot on both families is **X 43, Y 170 / 178**, size 88 × 88 with center X 87. The Big Time crest slot is **X 36, Y 165 / 173**, size 100 × 100 with center X 86. It contain-fits the crest without a border or fill. The flag preserves its active intrinsic proportions and 1.5 px white inset border. This allows Belgium's 15:13 flag to be taller than the wide stylized flag in its reference. Prior Epic and Highlight team slots remain in place.
+
+### Direct visual comparisons
+
+Each sheet has the supplied reference, calibrated PNG, 50% blend aligned to the fitted frame and separate visible bounds. Portraits use the existing local synthetic artwork. Bruno's output uses the fictional crest. No reference portraits, frames or logos were imported into the catalog. [Previous and calibrated defaults](../build/phase-13.1.3/comparisons/before-and-after.png)
+
+| Sample | Comparison sheet | Calibrated exports |
+| --- | --- | --- |
+| Neymar Jr | [Reference, output and overlay](../build/phase-13.1.3/comparisons/neymar.png) | [1×](../build/phase-13.1.3/development-calibration/neymar/supplied-show-time-22-lab-1x.png) · [2×](../build/phase-13.1.3/development-calibration/neymar/supplied-show-time-22-lab-2x.png) · [3×](../build/phase-13.1.3/development-calibration/neymar/supplied-show-time-22-lab-3x.png) |
+| Lamine Yamal | [Reference, output and overlay](../build/phase-13.1.3/comparisons/yamal.png) | [1×](../build/phase-13.1.3/development-calibration/yamal/supplied-show-time-23-lab-1x.png) · [2×](../build/phase-13.1.3/development-calibration/yamal/supplied-show-time-23-lab-2x.png) · [3×](../build/phase-13.1.3/development-calibration/yamal/supplied-show-time-23-lab-3x.png) |
+| Bruno Fernandes | [Reference, output and overlay](../build/phase-13.1.3/comparisons/bruno.png) | [1×](../build/phase-13.1.3/development-calibration/bruno/supplied-big-time-24-lab-1x.png) · [2×](../build/phase-13.1.3/development-calibration/bruno/supplied-big-time-24-lab-2x.png) · [3×](../build/phase-13.1.3/development-calibration/bruno/supplied-big-time-24-lab-3x.png) |
+| Cristiano Ronaldo | [Reference, output and overlay](../build/phase-13.1.3/comparisons/ronaldo.png) | [1×](../build/phase-13.1.3/development-calibration/ronaldo/supplied-big-time-world-cup-26-lab-1x.png) · [2×](../build/phase-13.1.3/development-calibration/ronaldo/supplied-big-time-world-cup-26-lab-2x.png) · [3×](../build/phase-13.1.3/development-calibration/ronaldo/supplied-big-time-world-cup-26-lab-3x.png) |
+| Eden Hazard | [Reference, output and overlay](../build/phase-13.1.3/comparisons/hazard.png) | [1×](../build/phase-13.1.3/development-calibration/hazard/supplied-big-time-27-lab-1x.png) · [2×](../build/phase-13.1.3/development-calibration/hazard/supplied-big-time-27-lab-2x.png) · [3×](../build/phase-13.1.3/development-calibration/hazard/supplied-big-time-27-lab-3x.png) |
+
+Across ratings, positions and names, the projected output glyph origins differ from the references by at most **3 logical px horizontally** and **2.4 px vertically** in the sampled comparisons. Their visible sizes differ by at most **3 px in width** and **3.9 px in height**. The Bruno date is 13 px wider, with a leading zero from the existing formatter. Its fictional crest is 18.2 px narrower than the reference mark. The Belgium flag is 14.4 px taller than the estimated reference mark because the app keeps Belgium's native proportions. The Neymar flag is 11 px narrower than the estimated reference mark. See the linked per-field deltas for offsets and size differences. [Difference data](../build/phase-13.1.3/comparisons/differences.json)
+
+### Saved projects and verification
+
+New projects use the calibrated defaults. Explicit values from the previously accepted font-size ranges remain valid in loaded projects, history snapshots and exports. The editor labels a retained value outside the active range or step and displays its numeric value. Edits use the new whole-pixel range. Individual or all-field resets apply current defaults. Switching templates keeps the existing conflict flow if the target would require resetting a size. This policy leaves the stored record, portrait transforms and upload references intact. [Browser reload, reset and undo check](../build/phase-13.1.3/production-legacy-ui/editor-regression.log)
+
+Edge verified all five Lab samples at 1×, 2× and 3× against the preview pixels. Enabling guides and a reference overlay left the 1× export bytes identical. The Lab loaded all 19 templates and left the existing IndexedDB record intact. The production regression covered both aspect ratios, desktop and mobile, all 13 positions, ratings 90–112, flags and a fictional crest. A 2× PNG remained byte-identical at 390 px under Dark theme and 150% preview zoom. The production Lab returned 404. Firefox 162 verified the vertical Show Time name, native Portugal flag and card alpha in a 2× production export. Physical devices and Safari remain unverified. [Edge Lab](../build/phase-13.1.3/development-calibration/editor-regression.log) · [Edge production](../build/phase-13.1.3/production-calibrated/editor-regression.log) · [Firefox](../build/phase-13.1.3/firefox.log)
+
+All **172 tests**, TypeScript, lint, the production build and whitespace verification passed. The **134 earlier asset hashes** and **34 active native flag hashes** matched. The SRS, original artwork, asset paths and project IDs were preserved. [Automated tests](../build/phase-13.1.3/test-final.log) · [Asset hashes](../build/phase-13.1.3/asset-preservation.json)
+
+## Prior rendering phases
+
 Phase 13.1 corrects a measurable overflow in the supplied artwork and adds provisional Show Time and Big Time layouts from the written brief. It keeps the existing renderer, frame choices, stable identifiers, and saved project schema.
 
 ## Reference evidence

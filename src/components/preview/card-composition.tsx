@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { SceneContext } from "konva/lib/Context";
 import { Group, Image as KonvaImage, Rect, Text } from "react-konva";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
-import type { CardTemplate } from "../../domain/cards/template.mts";
+import { getTeamMarkSlot, type CardTemplate } from "../../domain/cards/template.mts";
 import { fitTeamMark, getContentClip, getFlagBorderRect, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
 import { cardFontFamily } from "./rendering-assets.mts";
 
@@ -71,8 +71,9 @@ export function CardComposition({ template, scene, artwork, teamArtwork, teamKin
           : node;
       }
       case "team": {
-        const { x, y, rotation } = layer.layout;
-        const fit = teamArtwork && fitTeamMark(layer.layout, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight }, teamKind);
+        const slot = getTeamMarkSlot(layer.layout, teamKind);
+        const { x, y, rotation } = slot;
+        const fit = teamArtwork && fitTeamMark(slot, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight }, teamKind);
         const border = getTeamBorder(layer.layout, teamKind);
         return (
           <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>

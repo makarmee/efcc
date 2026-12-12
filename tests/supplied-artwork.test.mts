@@ -10,6 +10,7 @@ import { listCompatibleFrames, resolveDefaultFrame } from "../src/domain/cards/r
 import { mainCardCatalog, suppliedArtworkCatalog } from "../src/domain/cards/supplied-artwork-catalog.mts";
 import { cardTemplateSchema } from "../src/domain/cards/template.mts";
 import { getPngOutput } from "../src/domain/export/export-model.mts";
+import { captureExportPlan } from "../src/domain/export/export-model.mts";
 import { ACTIVE_PROJECT, decodeProjectRecord, RECORD_VERSION } from "../src/domain/persistence/records.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 
@@ -203,7 +204,8 @@ test("refined Show Time and Big Time layouts preserve stored portrait transforms
 
   const showTime = templates.find(({ id }) => id === "supplied-show-time-22")!;
   const highlight = templates.find(({ id }) => id === "supplied-highlight-1")!;
-  assert.equal(showTime.typography.name.layout.rotation, -90);
+  assert.equal(showTime.typography.name.layout.rotation, 90);
+  assert.equal(showTime.typography.name.layout.align, "left");
   assert.equal(showTime.typography.date, undefined);
   assert.equal(bigTime.typography.name.layout.orientation, "horizontal");
   assert.equal(bigTime.typography.date?.layout.orientation, "horizontal");
@@ -211,7 +213,7 @@ test("refined Show Time and Big Time layouts preserve stored portrait transforms
   assert.ok(bigTime.typography.date!.fontSize.default < bigTime.typography.name.fontSize.default);
   for (const template of [showTime, bigTime]) {
     assert.equal(template.typography.rating.fontAsset?.path, "/eFootballStencil-Regular.woff2");
-    assert.equal(template.typography.position.stroke?.width, 1);
+    assert.equal(template.typography.position.stroke?.width, 2);
     assert.equal(template.typography.name.shadow?.opacity, 0.55);
     assert.deepEqual(template.layout.teamMark.flagBorder, { color: "#ffffff", width: 1.5 });
     assert.equal(template.layout.teamMark.crestBorder, undefined);
@@ -225,12 +227,84 @@ test("all supplied slots share the reference center and clear the vertical Show 
   for (const template of templates) {
     const { teamMark } = template.layout;
     assert.deepEqual([teamMark.x + teamMark.width / 2, teamMark.width, teamMark.height], [87,88,88]);
-    assert.equal(teamMark.y, template.dimensions.height === 680 ? 181 : 183);
+    const isReferenceFamily = template.typography.rating.fontSize.step === 1;
+    assert.equal(teamMark.y, isReferenceFamily
+      ? (template.dimensions.height === 680 ? 170 : 178)
+      : (template.dimensions.height === 680 ? 181 : 183));
     const { position,name } = template.typography;
     assert.ok(teamMark.y - 1.5 > position.layout.y + position.fontSize.max);
     assert.deepEqual(teamMark.flagBorder,{color:"#ffffff",width:1.5});
-    if (name.layout.rotation === -90) {
-      assert.ok(name.layout.y - name.layout.width! > teamMark.y + teamMark.height + 1.5);
+    if (name.layout.rotation === 90) {
+      assert.ok(name.layout.y > teamMark.y + teamMark.height + 1.5);
     }
   }
+});
+
+test("reference families normalize origins to the fitted frame and use only a ten-percent whole-pixel edit band", () => {
+  for (const template of templates) {
+    const big = template.seriesId.startsWith("supplied-big-time");
+    const show = template.seriesId.startsWith("supplied-show-time");
+    if (!big && !show) {
+      assert.equal(template.typography.rating.fontSize.default,64);
+      assert.equal(template.typography.rating.fontSize.step,undefined);
+      continue;
+    }
+    const expected = big ? [95,51,54,35] : [92,50,48];
+    const { rating, position, name, date } = template.typography;
+    for (const [index,style] of [rating,position,name,...(date ? [date] : [])].entries()) {
+      const size = expected[index];
+      assert.deepEqual([style.fontSize.default,style.fontSize.min,style.fontSize.max,style.fontSize.step],
+        [size,Math.round(size*0.9),Math.round(size*1.1),1]);
+    }
+    const short = template.dimensions.height === 680;
+    assert.equal(rating.layout.y, (short ? 3 : 11) + (big ? 4 : 6));
+    assert.equal(position.layout.y, (short ? 3 : 11) + (big ? 97 : 100));
+    if (big) {
+      assert.deepEqual(template.layout.teamMark.crestSlot, {x:36,y:short ? 165 : 173,width:100,height:100});
+      assert.equal(name.layout.align,"center");
+    } else {
+      assert.equal(name.layout.align,"left");
+      assert.equal(name.layout.rotation,90);
+      assert.equal(name.layout.y,short ? 282 : 290);
+    }
+  }
+});
+
+test("old font values remain restorable and exportable while edits, resets and transitions enforce current ranges", () => {
+  const store = createEditorStore(catalog,teamCatalog);
+  const detach = store.attachHistoryAssets({
+    maxEncodedBytes: 1024,
+    sizeOf: (id) => id === "original" ? 10 : undefined,
+    checkRestore: (project) => project.images.some(({ assetId }) => assetId !== "original") ? "Missing original" : undefined,
+  });
+  const actions = store.getState().actions;
+  assert.equal(actions.requestSelection({kind:"card-type",cardType:"big-time"}).status,"applied");
+  actions.setPlayerName("Saved sample");
+  actions.setOverallRating(108);
+  actions.setPlayerPosition("CF");
+  actions.setCardDate("2026-06-23");
+  actions.selectClub("fixture-club");
+  actions.addImageLayer({id:"image-1",assetId:"original"});
+  const old = { ...store.getState().project, typography:{rating:64,position:31.5,name:36,date:22} };
+  const persisted = {id:ACTIVE_PROJECT,version:RECORD_VERSION,revision:7,commitId:"before-calibration",savedAt:1,snapshot:old};
+  assert.deepEqual(decodeProjectRecord(persisted,store.parseProject),persisted);
+  assert.equal(actions.replaceProject(old).status,"applied");
+  assert.deepEqual(captureExportPlan(store,1).project,old);
+  assert.equal(actions.setFontSize("rating",64).status,"invalid-input");
+  assert.equal(actions.setFontSize("rating",95.5).status,"invalid-input");
+  assert.equal(actions.setFontSize("rating",85).status,"invalid-input");
+  assert.equal(actions.setFontSize("rating",106).status,"invalid-input");
+  assert.equal(actions.requestSelection({kind:"template",templateId:"supplied-big-time-25"}).status,"transition-conflict");
+  assert.equal(actions.setFontSize("rating",86).status,"applied");
+  assert.equal(actions.setFontSize("rating",105).status,"applied");
+  assert.equal(actions.resetFontSize("rating").status,"applied");
+  assert.equal(store.getState().project.typography.rating,95);
+  assert.equal(actions.resetAllFontSizes().status,"applied");
+  assert.deepEqual(store.getState().project.typography,{rating:95,position:51,name:54,date:35});
+  assert.equal(actions.undo().status,"applied");
+  assert.equal(store.getState().project.typography.position,31.5);
+  assert.equal(actions.redo().status,"applied");
+  assert.equal(store.getState().project.typography.position,51);
+  assert.deepEqual(store.getState().project.images,old.images);
+  detach();
 });

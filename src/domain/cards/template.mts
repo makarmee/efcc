@@ -68,17 +68,30 @@ export const textLayoutSchema = z.discriminatedUnion("orientation", [
 ]);
 export type TextLayout = z.infer<typeof textLayoutSchema>;
 
-const fontSizesSchema = z.strictObject({
+const fontSizeRangeSchema = z.strictObject({
   min: z.number().positive(),
   max: z.number().positive(),
+}).refine(({ min, max }) => max >= min, {
+  path: ["max"], message: "The maximum font size must be at least the minimum.",
+});
+
+const fontSizesSchema = fontSizeRangeSchema.safeExtend({
   default: z.number().positive(),
+  step: z.literal(1).optional(),
+  legacyRange: fontSizeRangeSchema.optional(),
 })
-  .refine(({ min, max }) => max >= min, {
-    path: ["max"], message: "The maximum font size must be at least the minimum.",
-  })
   .refine(({ min, max, default: size }) => size >= min && size <= max, {
     path: ["default"], message: "The default font size must be within the allowed range.",
+  })
+  .refine(({ min, max, default: size, step }) => !step || [min, max, size].every(Number.isInteger), {
+    message: "Use whole-pixel limits and default with a one-pixel step.",
   });
+
+type FontSizes = z.infer<typeof fontSizesSchema>;
+
+export function isEditableFontSize(limits: FontSizes, size: number) {
+  return size >= limits.min && size <= limits.max && (!limits.step || Number.isInteger(size));
+}
 
 const hexColor = z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color.");
 const outlineSchema = z.strictObject({ color: hexColor, width: z.number().nonnegative() });
@@ -128,8 +141,13 @@ const teamMarkLayoutSchema = containedArtworkSchema.extend({
   crestBorder: outlineSchema.optional(),
   flagAlignment: artworkAlignmentSchema.optional(),
   crestAlignment: artworkAlignmentSchema.optional(),
+  crestSlot: rectangleSchema.optional(),
 });
 export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
+
+export function getTeamMarkSlot(layout: TeamMarkLayout, kind?: "nation" | "club"): TeamMarkLayout {
+  return kind === "club" && layout.crestSlot ? { ...layout, ...layout.crestSlot } : layout;
+}
 
 const contentClipSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("frame") }),

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import { mainCardCatalog } from "../../domain/cards/supplied-artwork-catalog.mts";
 import { mainTeamCatalog } from "../../domain/cards/production-teams.mts";
-import { PLAYER_NAME_LIMIT, type PlayerInfo } from "../../domain/cards/player.mts";
+import { cardDateSchema, PLAYER_NAME_LIMIT, PLAYER_RATING_LIMITS, playerPositionSchema, type PlayerInfo } from "../../domain/cards/player.mts";
 import { listCompatibleFrames } from "../../domain/cards/registry.mts";
 import type { CardTemplate } from "../../domain/cards/template.mts";
 import { calibrationFaces, CalibrationControls, labButton, labInput, layerLabels, type CalibrationTarget } from "./calibration-controls";
@@ -22,6 +22,8 @@ const originalGuides: Guides = {
 };
 const referenceFormats = ["image/png", "image/jpeg", "image/webp"];
 const referenceMaxBytes = 16 * 1024 * 1024;
+const sampleRatings = Array.from({ length: PLAYER_RATING_LIMITS.max - PLAYER_RATING_LIMITS.min + 1 },
+  (_, i) => PLAYER_RATING_LIMITS.min + i);
 type ReferenceResult = { file: File; url?: string; error?: string };
 
 function useReference(file?: File) {
@@ -57,6 +59,9 @@ export default function TemplateLab() {
   const [guides, setGuides] = useState(originalGuides);
   const [teamId, setTeamId] = useState("nation-por");
   const [name, setName] = useState("João Félix");
+  const [rating, setRating] = useState(108);
+  const [position, setPosition] = useState<PlayerInfo["position"]>("CF");
+  const [date, setDate] = useState("2026-06-25");
   const [pair, setPair] = useState(false);
   const [file, setFile] = useState<File>();
   const [referenceVisible, setReferenceVisible] = useState(true);
@@ -70,7 +75,7 @@ export default function TemplateLab() {
   const frames = useMemo(() => listCompatibleFrames(catalog, original.id), [original]);
   const frame = frames.find(({ id }) => id === (frameIds[templateId] ?? original.defaultFrameId))!;
   const team = sampleTeams.find(({ id }) => id === teamId);
-  const player = useMemo<PlayerInfo>(() => ({ name, rating: 108, position: "CF", date: "2026-06-25" }), [name]);
+  const player = useMemo<PlayerInfo>(() => ({ name, rating, position, date: cardDateSchema.safeParse(date).data }), [name, rating, position, date]);
   const playerLayers = useMemo(() => calibrationPlayers(preview, catalog, pair), [preview, pair]);
   const supportsPair = calibrationPlayers(original, catalog, true).length > 1;
   const reference = useReference(file);
@@ -169,6 +174,21 @@ export default function TemplateLab() {
                 <input className={labInput} value={name} onChange={(event) =>
                   setName(Array.from(event.target.value).slice(0, PLAYER_NAME_LIMIT).join(""))} />
               </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid gap-1">Sample rating
+                  <select className={labInput} value={rating} onChange={(event) => setRating(Number(event.target.value))}>
+                    {sampleRatings.map((value) => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+                <label className="grid gap-1">Sample position
+                  <select className={labInput} value={position ?? ""} onChange={(event) => setPosition(playerPositionSchema.parse(event.target.value))}>
+                    {playerPositionSchema.options.map((value) => <option key={value}>{value}</option>)}
+                  </select>
+                </label>
+              </div>
+              {preview.typography.date && <label className="grid gap-1">Sample date
+                <input className={labInput} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              </label>}
               <label className="grid gap-1">Sample team
                 <select className={labInput} value={teamId} onChange={(event) => setTeamId(event.target.value)}>
                   <option value="">None</option>
