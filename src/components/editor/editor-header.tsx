@@ -1,5 +1,6 @@
-import { Download, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
 import { ThemeSwitcher } from "../ui/theme-switcher";
+import { ExportDialog } from "./export-dialog";
 import { HistoryControls } from "./history-controls";
 
 export function EditorHeader({ restoring }: { restoring: boolean }) {
@@ -19,13 +20,7 @@ export function EditorHeader({ restoring }: { restoring: boolean }) {
         <ThemeSwitcher />
       </div>
       <div className="col-start-2 row-start-2 justify-self-end sm:row-auto">
-        <span className="sr-only" id="export-unavailable">PNG export from the main editor is not available yet.</span>
-        <button
-          type="button" disabled aria-describedby="export-unavailable" title="Editor export is not available yet"
-          className="flex min-h-10 items-center gap-2 rounded-control border border-border/50 bg-background px-3 text-sm font-semibold text-muted disabled:cursor-not-allowed"
-        >
-          <Download aria-hidden="true" size={16} /> Export
-        </button>
+        <ExportDialog restoring={restoring} />
       </div>
     </header>
   );

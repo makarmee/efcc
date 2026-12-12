@@ -129,6 +129,7 @@ export const cardTemplateSchema = z.strictObject({
   name: z.string().trim().min(1),
   seriesId: idSchema,
   dimensions: cardDimensionsSchema,
+  cornerRadius: z.number().nonnegative().optional(),
   background: assetOf("background"),
   frameIds: z.array(idSchema).min(1).readonly(),
   defaultFrameId: idSchema,
@@ -138,5 +139,8 @@ export const cardTemplateSchema = z.strictObject({
   renderOrder: z.array(renderingLayerSchema).min(1).readonly(),
   stars: starsSchema,
   thumbnail: assetOf("template-thumbnail").optional(),
+}).refine(({ dimensions, cornerRadius }) => cornerRadius === undefined
+  || cornerRadius <= Math.min(dimensions.width, dimensions.height) / 2, {
+  path: ["cornerRadius"], message: "The corner radius cannot exceed half the shorter card side.",
 });
 export type CardTemplate = z.infer<typeof cardTemplateSchema>;

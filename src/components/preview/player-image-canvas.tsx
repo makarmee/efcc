@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Group, Image as KonvaImage, Layer, Rect, Shape, Transformer } from "react-konva";
+import { Group, Layer, Rect, Shape, Transformer } from "react-konva";
 import type { Context } from "konva/lib/Context";
 import type { Group as KonvaGroup } from "konva/lib/Group";
 import type { Shape as KonvaShape } from "konva/lib/Shape";
@@ -10,6 +10,7 @@ import type { ImageTransform, PlayerImage } from "../../domain/cards/player-imag
 import type { ImageResource } from "../../domain/images/browser-png.mts";
 import { fitPlayerImage, getPlayerImageGeometry, getVisibleHitRects } from "../../domain/images/image-geometry.mts";
 import type { EditorStore } from "../../stores/editor-store.mts";
+import { getPlayerPlacement, PlayerImageArt } from "./player-image-art";
 
 const noSceneDrawing = () => {};
 
@@ -31,7 +32,7 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
   previewScale: number;
   store: EditorStore;
 }) {
-  const { x, y, scale, rotation, crop } = layer.transform;
+  const { crop } = layer.transform;
   const base = useMemo(() => fitPlayerImage(dimensions, fit), [dimensions, fit]);
   const geometry = getPlayerImageGeometry(dimensions, base, layer.transform);
   const hitRects = useMemo(() => getVisibleHitRects(resource.mask, crop, base), [resource.mask, crop, base]);
@@ -88,15 +89,16 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
     context.fillStrokeShape(shape);
   }
 
-  if (![x, y, base.width * scale, base.height * scale, rotation].every(Number.isFinite)) return null;
+  const placement = getPlayerPlacement(layer, base);
+  if (!placement) return null;
 
   return (
-    <Group ref={imageNode} id={layer.id} x={x} y={y} scaleX={scale} scaleY={scale} rotation={rotation} draggable
+    <Group ref={imageNode} {...placement} draggable
       onPointerDown={() => store.getState().actions.selectImage(layer.id)}
       onDragStart={start} onDragEnd={(event) => commit(false, event.evt)}
       onTransformStart={start} onTransformEnd={(event) => commit(true, event.evt)}>
       <Rect x={-base.width / 2} y={-base.height / 2} {...base} opacity={0} listening={false} />
-      <KonvaImage image={resource.image} {...geometry} listening={false} />
+      <PlayerImageArt image={resource.image} geometry={geometry} />
       <Shape x={geometry.x} y={geometry.y} width={geometry.width} height={geometry.height} scaleX={geometry.scaleX}
         fill="#000" sceneFunc={noSceneDrawing} hitFunc={hit} />
     </Group>

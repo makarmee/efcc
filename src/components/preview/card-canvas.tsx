@@ -1,12 +1,14 @@
 import { CircleAlert, ImagePlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Group, Image as KonvaImage, Layer, Stage, Text } from "react-konva";
+import { Layer, Stage } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
+import { CardComposition, getCardClip, getCardScene } from "./card-composition";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
-import { fitTeamMark, getPreviewLayers, getPreviewTextPlacement } from "./preview-model.mts";
+import { getPreviewLayers } from "./preview-model.mts";
+import { loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts } from "./rendering-assets.mts";
 
 type LoadedAsset = { path: string; image: HTMLImageElement | null };
 
@@ -15,27 +17,19 @@ function useCardAsset(path?: string) {
 
   useEffect(() => {
     if (!path) return;
-    const image = new window.Image();
-    image.onload = () => setLoaded({ path, image: image.naturalWidth > 0 && image.naturalHeight > 0 ? image : null });
-    image.onerror = () => setLoaded({ path, image: null });
-    image.src = path;
-    return () => {
-      image.onload = null;
-      image.onerror = null;
+    let current = true;
+    const update = (image: HTMLImageElement | null) => {
+      if (current) setLoaded((before) => before?.path === path && before.image === image ? before : { path, image });
     };
+    const unsubscribe = observeCardArtwork(path, update);
+    void loadCardArtwork(path).then(
+      update,
+      () => update(null),
+    );
+    return () => { current = false; unsubscribe(); };
   }, [path]);
 
   return loaded?.path === path ? loaded : undefined;
-}
-
-let textContext: CanvasRenderingContext2D | null | undefined;
-
-function measureText(layer: Extract<ReturnType<typeof getPreviewLayers>[number], { kind: "text" }>) {
-  const context = textContext ??= document.createElement("canvas").getContext("2d");
-  const lines = layer.value.split("\n");
-  if (!context) return { width: 0, height: layer.size * lines.length };
-  context.font = `${layer.style.fontWeight} ${layer.size}px ${layer.style.fontFamily}`;
-  return { width: Math.max(...lines.map((line) => context.measureText(line).width)), height: layer.size * lines.length };
 }
 
 export default function CardCanvas({ template, frame, scale, previewStatus }: {
@@ -56,6 +50,18 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const border = useCardAsset(frame.asset.path);
   const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;
   const stars = useCardAsset(starsPath);
+  const layers = useMemo(() => getPreviewLayers(template, frame, player, sizes), [template, frame, player, sizes]);
+  const managedFonts = layers.some(needsFontPreparation);
+  const [fonts, setFonts] = useState<{ layers: typeof layers; ready: boolean }>();
+  useEffect(() => {
+    if (!managedFonts) return;
+    let current = true;
+    void prepareCardFonts(layers).then(
+      () => { if (current) setFonts({ layers, ready: true }); },
+      () => { if (current) setFonts({ layers, ready: false }); },
+    );
+    return () => { current = false; };
+  }, [layers, managedFonts]);
   const assets = [background, border, ...(starsPath ? [stars] : [])];
   const [missing] = assets.filter((asset) => asset?.image === null);
 
@@ -71,15 +77,10 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
     return <p role="status" className="grid size-full place-items-center px-4 text-center text-sm text-muted">Loading card artwork…</p>;
   }
 
-  const layers = getPreviewLayers(template, frame, player, sizes);
-  const images = { background: background?.image, frame: border?.image, stars: stars?.image };
+  const images = { background: background?.image ?? undefined, frame: border?.image ?? undefined, stars: stars?.image ?? undefined };
   const text = layers.flatMap((layer) => layer.kind === "text" ? [layer.value] : []);
   const { width, height } = template.dimensions;
-  const scene = layers.map((layer) => {
-    if (layer.kind !== "text") return layer;
-    const measured = measureText(layer);
-    return { ...layer, measured, placement: getPreviewTextPlacement(layer.style.layout, measured, template.dimensions) };
-  });
+  const scene = getCardScene(layers, template.dimensions);
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
   const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.assetId) }));
   const activeAsset = activeImage && registry.get(activeImage.assetId);
@@ -92,6 +93,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
     teamNotice,
     missingImages.length ? `${missingImages.length === 1 ? "A player image is" : "Some player images are"} unavailable.` : undefined,
     loadingImages ? "Loading player images…" : undefined,
+    fonts?.layers === layers && !fonts.ready ? "A configured card font is unavailable." : undefined,
     textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined,
   ].filter(Boolean);
 
@@ -103,50 +105,13 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
         <Stage width={width} height={height} onPointerDown={(event) => {
           if (event.target === event.target.getStage()) store.getState().actions.selectImage(null);
         }}>
-          <Layer id="card-composition" clipWidth={width} clipHeight={height}>
-            {scene.map((layer) => {
-              switch (layer.kind) {
-                case "asset":
-                  return <KonvaImage key={layer.id} id={layer.id} image={images[layer.id]} listening={false}
-                    x={layer.x} y={layer.y} width={layer.width} height={layer.height} />;
-                case "team": {
-                  const { x, y, rotation } = layer.layout;
-                  const image = teamArtwork?.image;
-                  return (
-                    <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>
-                      {image && <KonvaImage id="team-mark" image={image} {...fitTeamMark(layer.layout, { width: image.naturalWidth, height: image.naturalHeight })} />}
-                    </Group>
-                  );
-                }
-                case "text": {
-                  const { x, y, align, width, height, rotation } = layer.style.layout;
-                  const { measured, placement } = layer;
-                  const clip = width === undefined && height === undefined ? {} : {
-                    clipX: width === undefined ? -layer.size : 0,
-                    clipY: height === undefined ? -layer.size : 0,
-                    clipWidth: width ?? placement.textWidth + layer.size * 2,
-                    clipHeight: height ?? measured.height + layer.size * 2,
-                  };
-                  return (
-                    <Group key={layer.id} x={x} y={y} rotation={rotation} listening={false} {...clip}>
-                      <Text id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
-                        text={layer.value} fontFamily={layer.style.fontFamily}
-                        fontStyle={String(layer.style.fontWeight)} fontSize={layer.size}
-                        fill={layer.style.color} wrap="none" />
-                    </Group>
-                  );
-                }
-                case "deferred":
-                  return (
-                    <Group key={layer.id} id={layer.id}>
-                      {playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
-                        <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}
-                          fit={template.layout.imageFit} previewScale={scale} store={store} />
-                      ))}
-                    </Group>
-                  );
-              }
-            })}
+          <Layer id="card-composition" {...getCardClip(template)}>
+            <CardComposition scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined}
+              fontsReady={!managedFonts || (fonts?.layers === layers && fonts.ready)}
+              players={playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
+                <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}
+                  fit={template.layout.imageFit} previewScale={scale} store={store} />
+              ))} />
           </Layer>
           <PlayerImageTransformer active={activeImage} resource={activeAsset?.status === "ready" ? activeAsset.resource : undefined}
             previewScale={scale} templateId={template.id} />

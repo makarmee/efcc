@@ -111,10 +111,12 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Zoom and Fit | Available in the preview |
 | Reset All | Available with confirmation |
 | Undo and Redo | Available in the header for retained edits |
-| Export | Disabled in the main editor |
+| Export | Download a PNG from the header at 1×, 2×, or 3× template resolution |
 | Player information and font sizes | Available in Player Information and Typography |
 | Club or national team | Search and select from the development team catalog |
 | Image editing | Upload, order, transform, and crop transparent PNG layers |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
+
+The Export dialog shows any missing card requirements and defaults to 2×. You can edit the filename before downloading. The dialog offers direct file sharing when the browser supports it. PNGs preserve the card artwork, player image edits, and transparency shown in the preview.
 
 The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments.

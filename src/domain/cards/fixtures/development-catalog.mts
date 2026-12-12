@@ -30,6 +30,7 @@ const fixedOrder = [
 
 const shared = {
   dimensions: { width: 480, height: 678 },
+  cornerRadius: 12,
   background: { kind: "background", path: `${FIXTURE_ASSETS}/background.svg` },
   layout: {
     teamMark: { x: 383, y: 44, width: 56, height: 56 },
@@ -42,7 +43,7 @@ const shared = {
   },
   typography,
   renderOrder: fixedOrder,
-} satisfies Pick<CardTemplate, "dimensions" | "background" | "layout" | "stars" | "typography" | "renderOrder">;
+} satisfies Pick<CardTemplate, "dimensions" | "cornerRadius" | "background" | "layout" | "stars" | "typography" | "renderOrder">;
 
 export const developmentCatalog = {
   series: [
@@ -138,6 +139,7 @@ export const developmentCatalog = {
       name: "Warm canvas study",
       seriesId: "fixture-epic-studies",
       dimensions: { width: 640, height: 904 },
+      cornerRadius: 16,
       background: { kind: "background", path: `${FIXTURE_ASSETS}/background-warm-study.svg` },
       thumbnail: { kind: "template-thumbnail", path: `${FIXTURE_ASSETS}/thumbnail-warm-study.svg` },
       frameIds: [accentFrame],

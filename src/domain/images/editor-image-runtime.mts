@@ -42,7 +42,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   const entries = new Map<string, RuntimeImage>();
   const listeners = new Set<() => void>();
   const uploadListeners = new Set<() => void>();
-  const saveReferences = new Map<string, number>();
+  const originalLeases = new Map<string, number>();
   let references = new Set<string>();
   let historyReferences = new Set<string>();
   let latestUpload = initialUpload;
@@ -71,7 +71,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     let pixels = dimensions.width * dimensions.height;
     for (const entry of entries.values()) {
       if (entry.status === "ready") pixels += entry.dimensions.width * entry.dimensions.height;
-      if (references.has(entry.id) || saveReferences.has(entry.id)) bytes += entry.blob.size;
+      if (references.has(entry.id) || originalLeases.has(entry.id)) bytes += entry.blob.size;
     }
     if (pixels > MAX_LIVE_PIXELS || bytes > MAX_SESSION_BYTES) {
       throw new Error("This session has reached its image memory limit. Remove a layer or use a smaller PNG.");
@@ -81,7 +81,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   const policy: HistoryAssetPolicy = {
     maxEncodedBytes: MAX_SESSION_BYTES,
     sizeOf: (id) => entries.get(id)?.blob.size,
-    pinnedIds: () => saveReferences.keys(),
+    pinnedIds: () => originalLeases.keys(),
     checkRestore(project) {
       let pixels = 0;
       for (const id of new Set(project.images.map(({ assetId }) => assetId))) {
@@ -94,7 +94,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   };
 
   function prune() {
-    const retained = [...entries.values()].filter(({ id }) => !references.has(id) && !historyReferences.has(id) && !saveReferences.has(id));
+    const retained = [...entries.values()].filter(({ id }) => !references.has(id) && !historyReferences.has(id) && !originalLeases.has(id));
     let bytes = retained.reduce((sum, entry) => sum + entry.blob.size, 0);
     let total = [...entries.values()].reduce((sum, entry) => sum + entry.blob.size, 0);
     let count = retained.length;
@@ -145,7 +145,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
       } else {
         const { id } = entry;
         if (entry.status === "ready") entry.resource.release();
-        if (previouslyPinned.has(id) && !pinned.has(id) && !saveReferences.has(id)) entries.delete(id);
+        if (previouslyPinned.has(id) && !pinned.has(id) && !originalLeases.has(id)) entries.delete(id);
         else if (entry.status !== "retained") entries.set(id, retainedOriginal(entry));
       }
     }
@@ -153,21 +153,24 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     publishImages();
   }
 
-  function acquireSave(project: EditorState) {
+  function acquireOriginals(project: EditorState) {
     const assets = [...new Set(project.images.map(({ assetId }) => assetId))].map((id) => {
       const asset = entries.get(id);
       if (!asset) throw new Error("A player image original is unavailable. Remove or re-add that layer, then retry.");
       return originalOf(asset);
     });
-    for (const { id } of assets) saveReferences.set(id, (saveReferences.get(id) ?? 0) + 1);
+    for (const { id } of assets) originalLeases.set(id, (originalLeases.get(id) ?? 0) + 1);
+    let released = false;
     return {
       assets,
       release() {
+        if (released) return;
+        released = true;
         for (const { id } of assets) {
-          const count = saveReferences.get(id) ?? 0;
-          if (count > 1) saveReferences.set(id, count - 1);
+          const count = originalLeases.get(id) ?? 0;
+          if (count > 1) originalLeases.set(id, count - 1);
           else {
-            saveReferences.delete(id);
+            originalLeases.delete(id);
             if (!store.getState().project.images.some((image) => image.assetId === id) && !historyReferences.has(id)) entries.delete(id);
           }
         }
@@ -319,7 +322,8 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
   return {
     connect,
     upload,
-    acquireSave,
+    acquireOriginals,
+    acquireSave: acquireOriginals,
     restoreSavedProject,
     retry(id: string) {
       const entry = entries.get(id);

@@ -70,8 +70,8 @@ export function PreviewWorkspace() {
         <div role="region" aria-label="Card workspace" tabIndex={0} className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-3">
           <div className="grid min-h-full w-max min-w-full place-items-center" style={{ padding: WORKSPACE_PADDING }}>
             {template && frame && dimensions && scale > 0 ? (
-              <div className="relative overflow-hidden rounded-xl bg-surface shadow-[0_18px_45px_-15px_#0008]"
-                style={{ width: dimensions.width * scale, height: dimensions.height * scale }}>
+              <div className="relative overflow-hidden bg-surface shadow-[0_18px_45px_-15px_#0008]"
+                style={{ width: dimensions.width * scale, height: dimensions.height * scale, borderRadius: (template.cornerRadius ?? 0) * scale }}>
                 <CardCanvas template={template} frame={frame} scale={scale} previewStatus={previewStatus} />
               </div>
             ) : (

@@ -33,5 +33,6 @@ export const cardDimensionsSchema = z.strictObject({
 });
 export type CardDimensions = z.infer<typeof cardDimensionsSchema>;
 
-export const exportScaleSchema = z.literal([1, 2, 3]);
+export const EXPORT_SCALES = [1, 2, 3] as const;
+export const exportScaleSchema = z.literal(EXPORT_SCALES);
 export type ExportScale = z.infer<typeof exportScaleSchema>;

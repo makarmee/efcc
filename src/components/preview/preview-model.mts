@@ -67,7 +67,7 @@ type AssetLayer = {
   width: number;
   height: number;
 };
-type TextLayer = {
+export type TextLayer = {
   kind: "text";
   id: keyof TemplateTypography;
   value: string;
@@ -76,7 +76,7 @@ type TextLayer = {
 };
 type DeferredLayer = { kind: "deferred"; id: "player-images" };
 type TeamLayer = { kind: "team"; id: "team"; layout: TeamMarkLayout };
-type PreviewLayer = AssetLayer | TextLayer | DeferredLayer | TeamLayer;
+export type PreviewLayer = AssetLayer | TextLayer | DeferredLayer | TeamLayer;
 
 export function getPreviewLayers(
   template: CardTemplate,
