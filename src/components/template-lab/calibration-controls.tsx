@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
+import { suppliedFontFaces } from "../../domain/cards/supplied-artwork-catalog.mts";
 import type { CardTemplate, ContainedArtwork, RenderingLayer, TextLayout, TemplateTypography } from "../../domain/cards/template.mts";
 import { moveCalibrationLayer } from "./calibration-model.mts";
 
@@ -33,26 +34,28 @@ function Choice<Value extends string>({ label, value, options, update }: {
   </select></Field>;
 }
 
-function Dimensions({ value, update }: { value: CardDimensions; update: (value: CardDimensions) => void }) {
+function Dimensions({ value, update, whole = true, prefix = "" }: {
+  value: CardDimensions; update: (value: CardDimensions) => void; whole?: boolean; prefix?: string;
+}) {
   return <div className="grid grid-cols-2 gap-3">
-    <NumberField label="Width" value={value.width} whole update={(width) => update({ ...value, width })} />
-    <NumberField label="Height" value={value.height} whole update={(height) => update({ ...value, height })} />
+    <NumberField label={prefix + "Width"} value={value.width} whole={whole} update={(width) => update({ ...value, width })} />
+    <NumberField label={prefix + "Height"} value={value.height} whole={whole} update={(height) => update({ ...value, height })} />
   </div>;
 }
 
-function Point({ x, y, update }: { x: number; y: number; update: (point: { x: number; y: number }) => void }) {
+function Point({ x, y, update, prefix = "" }: { x: number; y: number; update: (point: { x: number; y: number }) => void; prefix?: string }) {
   return <div className="grid grid-cols-2 gap-3">
-    <NumberField label="X" value={x} update={(next) => update({ x: next, y })} />
-    <NumberField label="Y" value={y} update={(next) => update({ x, y: next })} />
+    <NumberField label={prefix + "X"} value={x} update={(next) => update({ x: next, y })} />
+    <NumberField label={prefix + "Y"} value={y} update={(next) => update({ x, y: next })} />
   </div>;
 }
 
-function Rectangle<Box extends { x: number; y: number } & CardDimensions>({ value, update }: {
-  value: Box; update: (value: Box) => void;
+function Rectangle<Box extends { x: number; y: number } & CardDimensions>({ value, update, whole, prefix }: {
+  value: Box; update: (value: Box) => void; whole?: boolean; prefix?: string;
 }) {
   return <>
-    <Point {...value} update={(point) => update({ ...value, ...point })} />
-    <Dimensions value={value} update={(size) => update({ ...value, ...size })} />
+    <Point {...value} prefix={prefix} update={(point) => update({ ...value, ...point })} />
+    <Dimensions value={value} whole={whole} prefix={prefix} update={(size) => update({ ...value, ...size })} />
   </>;
 }
 
@@ -68,8 +71,25 @@ function FitOptions({ value, update }: { value: ContainedArtwork; update: (value
 type TextStyle = TemplateTypography["name"];
 type Face = Pick<TextStyle, "fontFamily" | "fontWeight" | "fontAsset">;
 
+function OutlineControls({ label, value, color, width, update }: {
+  label: string; value?: TextStyle["stroke"]; color: string; width: number; update: (value?: TextStyle["stroke"]) => void;
+}) {
+  return <fieldset className="grid min-w-0 gap-2">
+    <legend className="sr-only">{label}</legend>
+    <label className="flex min-h-9 items-center gap-2 text-sm">
+      <input type="checkbox" checked={Boolean(value)} onChange={(event) =>
+        update(event.target.checked ? { color, width } : undefined)} />{label}
+    </label>
+    {value && <div className="grid grid-cols-2 gap-3">
+      <Field label={label + " color"}><input className={labInput} value={value.color}
+        onChange={(event) => update({ ...value, color: event.target.value })} /></Field>
+      <NumberField label={label + " width"} value={value.width} update={(width) => update({ ...value, width })} />
+    </div>}
+  </fieldset>;
+}
+
 export function calibrationFaces(templates: readonly CardTemplate[]): Face[] {
-  const faces = new Map<string, Face>();
+  const faces = new Map<string, Face>(suppliedFontFaces.map((face) => [`${face.fontFamily}-${face.fontWeight}`, face]));
   for (const { typography } of templates) {
     for (const style of Object.values(typography)) {
       if (!style?.fontAsset) continue;
@@ -81,7 +101,7 @@ export function calibrationFaces(templates: readonly CardTemplate[]): Face[] {
 }
 
 function TextControls({ style, faces, update }: { style: TextStyle; faces: readonly Face[]; update: (style: TextStyle) => void }) {
-  const { layout, fontSize } = style;
+  const { layout, fontSize, shadow } = style;
   const family = style.fontAsset ? style.fontFamily : "system-ui";
   const weights = faces.filter((face) => face.fontFamily === family);
   const updateLayout = (layout: TextLayout) => update({ ...style, layout });
@@ -109,6 +129,26 @@ function TextControls({ style, faces, update }: { style: TextStyle; faces: reado
     </div>
     <Field label="Text color"><input className={labInput} value={style.color}
       onChange={(event) => update({ ...style, color: event.target.value })} /></Field>
+    <OutlineControls label="Text stroke" value={style.stroke} color="#151515" width={1}
+      update={(stroke) => update({ ...style, stroke })} />
+    <label className="flex min-h-9 items-center gap-2 text-sm">
+      <input type="checkbox" checked={Boolean(shadow)} onChange={(event) => update({ ...style, shadow: event.target.checked
+        ? { color: "#151515", opacity: 0.5, blur: 2, offsetX: 0, offsetY: 1 } : undefined })} />Text shadow
+    </label>
+    {shadow && <>
+      <Field label="Shadow color"><input className={labInput} value={shadow.color}
+        onChange={(event) => update({ ...style, shadow: { ...shadow, color: event.target.value } })} /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <NumberField label="Shadow opacity (0–1)" value={shadow.opacity}
+          update={(opacity) => update({ ...style, shadow: { ...shadow, opacity } })} />
+        <NumberField label="Shadow blur" value={shadow.blur}
+          update={(blur) => update({ ...style, shadow: { ...shadow, blur } })} />
+        <NumberField label="Shadow offset X" value={shadow.offsetX}
+          update={(offsetX) => update({ ...style, shadow: { ...shadow, offsetX } })} />
+        <NumberField label="Shadow offset Y" value={shadow.offsetY}
+          update={(offsetY) => update({ ...style, shadow: { ...shadow, offsetY } })} />
+      </div>
+    </>}
     <div className="grid grid-cols-2 gap-3">
       <Choice label="Orientation" value={layout.orientation} options={["horizontal", "rotated"]}
         update={(orientation) => updateLayout(orientation === "horizontal"
@@ -131,6 +171,7 @@ export function CalibrationControls({ draft, target, faces, update }: {
   draft: CardTemplate; target: CalibrationTarget; faces: readonly Face[]; update: (draft: CardTemplate) => void;
 }) {
   const { layout, dimensions, stars, typography, renderOrder } = draft;
+  const clip = layout.contentClip;
   const updateLayout = (patch: Partial<CardTemplate["layout"]>) => update({ ...draft, layout: { ...layout, ...patch } });
 
   switch (target) {
@@ -138,6 +179,14 @@ export function CalibrationControls({ draft, target, faces, update }: {
       return <>
         <Dimensions value={dimensions} update={(dimensions) => update({ ...draft, dimensions })} />
         <NumberField label="Corner radius" value={draft.cornerRadius} optional update={(cornerRadius) => update({ ...draft, cornerRadius })} />
+        <Choice label="Artwork clipping" value={clip?.mode ?? "none"} options={["none", "frame", "bounds"]}
+          update={(mode) => updateLayout({ contentClip: mode === "none" ? undefined : mode === "frame"
+            ? { mode } : { mode, x: 0, y: 0, ...dimensions } })} />
+        {clip?.mode === "bounds" && <>
+          <Rectangle value={clip} whole={false} prefix="Mask " update={(contentClip) => updateLayout({ contentClip })} />
+          <NumberField label="Mask corner radius" value={clip.radius} optional
+            update={(radius) => updateLayout({ contentClip: { ...clip, radius } })} />
+        </>}
       </>;
     case "background":
     case "frame": {
@@ -172,6 +221,10 @@ export function CalibrationControls({ draft, target, faces, update }: {
         <FitOptions value={layout.teamMark} update={(teamMark) => updateLayout({ teamMark: { ...layout.teamMark, ...teamMark } })} />
         <NumberField label="Rotation (degrees)" value={layout.teamMark.rotation ?? 0}
           update={(rotation) => updateLayout({ teamMark: { ...layout.teamMark, rotation } })} />
+        <OutlineControls label="Flag border" value={layout.teamMark.flagBorder} color="#ffffff" width={2.5}
+          update={(flagBorder) => updateLayout({ teamMark: { ...layout.teamMark, flagBorder } })} />
+        <OutlineControls label="Crest border" value={layout.teamMark.crestBorder} color="#ffffff" width={2.5}
+          update={(crestBorder) => updateLayout({ teamMark: { ...layout.teamMark, crestBorder } })} />
       </>;
     case "stars":
       return stars.mode === "fixed" && <Rectangle value={stars.layout} update={(layout) => update({ ...draft, stars: { ...stars, layout } })} />;

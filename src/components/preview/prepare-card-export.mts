@@ -71,7 +71,7 @@ export async function prepareCardExport(plan: ExportPlan, runtime: EditorImageRu
     prepareCardFonts(layers),
   ]));
   return {
-    layers, artwork: Object.fromEntries(sources), teamArtwork,
+    layers, artwork: Object.fromEntries(sources), teamArtwork, teamKind: project.team?.kind,
     players: players.map(({ layer, asset }) => ({ layer, dimensions: asset.dimensions, image: asset.resource.image })),
   };
 }

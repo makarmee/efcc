@@ -3,13 +3,14 @@ import { test } from "node:test";
 import {
   calibrationPlayers, createCalibration, moveCalibrationLayer, serializeCalibration, updateCalibration, validateCalibration,
 } from "../src/components/template-lab/calibration-model.mts";
-import { getPreviewLayers } from "../src/components/preview/preview-model.mts";
+import { getContentClip, getPreviewLayers, getTeamBorder } from "../src/components/preview/preview-model.mts";
+import type { TemplateCatalog } from "../src/domain/cards/catalog.mts";
 import { mainCardCatalog, suppliedArtworkCatalog } from "../src/domain/cards/supplied-artwork-catalog.mts";
 import { cardTemplateSchema } from "../src/domain/cards/template.mts";
 import { getPngOutput } from "../src/domain/export/export-model.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 
-const catalog = mainCardCatalog;
+const catalog: TemplateCatalog = mainCardCatalog;
 const epic = suppliedArtworkCatalog.templates[0];
 
 test("every supplied template validates and serializes the actual configuration at all three output scales", () => {
@@ -105,4 +106,45 @@ test("calibration state stays separate from the main draft and respects portrait
   assert.equal(pair[0].transform.crop.width, 0.88);
   const highlight = catalog.templates.find(({ id }) => id === "supplied-highlight-1")!;
   assert.equal(calibrationPlayers(highlight, catalog, true).length, 1);
+});
+
+test("supplied card art clips to the displayed frame at both ratios while legacy fixtures retain their defaults", () => {
+  const nativeFrame = { width: 1452, height: 2048 };
+  for (const template of suppliedArtworkCatalog.templates) {
+    const clip = getContentClip(template, nativeFrame)!;
+    assert.equal(clip.x, 0);
+    assert.equal(clip.width, 480);
+    const frameHeight = 480 * nativeFrame.height / nativeFrame.width;
+    assert.equal(clip.height, frameHeight);
+    assert.equal(clip.y, template.dimensions.height - frameHeight);
+  }
+  const legacy = catalog.templates.find(({ provisional }) => !provisional)!;
+  assert.equal(getContentClip(legacy, nativeFrame), undefined);
+  assert.equal(getTeamBorder(legacy.layout.teamMark, "nation"), undefined);
+  assert.equal(legacy.typography.name.stroke, undefined);
+  assert.equal(legacy.typography.name.shadow, undefined);
+});
+
+test("calibration serializes optional effects and rejects invalid styling and rounded masks", () => {
+  const draft = createCalibration(epic).draft;
+  const name = draft.typography.name;
+  name.stroke = { color: "#222222", width: 1.5 };
+  name.shadow = { color: "#080808", opacity: 0.6, blur: 2.5, offsetX: -1, offsetY: 2 };
+  draft.layout.contentClip = { mode: "bounds", x: 3.5, y: 5, width: 470, height: 668, radius: 13 };
+  draft.layout.teamMark.flagBorder = { color: "#ffffff", width: 2.5 };
+  const { template, issues } = validateCalibration(epic, draft, catalog);
+  assert.deepEqual(issues, []);
+  assert.deepEqual(JSON.parse(serializeCalibration(template!)).typography.name.stroke, name.stroke);
+  assert.deepEqual(template?.typography.name.shadow, name.shadow);
+  assert.deepEqual(getContentClip(template!), draft.layout.contentClip);
+  assert.deepEqual(getTeamBorder(template!.layout.teamMark, "nation"), draft.layout.teamMark.flagBorder);
+  assert.equal(getTeamBorder(template!.layout.teamMark, "club"), undefined);
+  assert.equal(getTeamBorder({ ...template!.layout.teamMark, flagBorder: { color: "#ffffff", width: 0 } }, "nation"), undefined);
+  assert.deepEqual(getTeamBorder({ ...template!.layout.teamMark, crestBorder: { color: "#112233", width: 1 } }, "club"),
+    { color: "#112233", width: 1 });
+  for (const edit of [
+    { ...draft, layout: { ...draft.layout, contentClip: { ...draft.layout.contentClip, radius: 400 } } },
+    { ...draft, typography: { ...draft.typography, name: { ...name, stroke: { color: "white", width: 1 } } } },
+    { ...draft, typography: { ...draft.typography, name: { ...name, shadow: { ...name.shadow, opacity: 2 } } } },
+  ]) assert.equal(cardTemplateSchema.safeParse(edit).success, false);
 });

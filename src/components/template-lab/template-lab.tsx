@@ -69,7 +69,7 @@ export default function TemplateLab() {
   const { draft, preview, issues } = current;
   const frames = useMemo(() => listCompatibleFrames(catalog, original.id), [original]);
   const frame = frames.find(({ id }) => id === (frameIds[templateId] ?? original.defaultFrameId))!;
-  const team = sampleTeams.find(({ id }) => id === teamId)?.asset.path;
+  const team = sampleTeams.find(({ id }) => id === teamId);
   const player = useMemo<PlayerInfo>(() => ({ name, rating: 108, position: "CF", date: "2026-06-25" }), [name]);
   const playerLayers = useMemo(() => calibrationPlayers(preview, catalog, pair), [preview, pair]);
   const supportsPair = calibrationPlayers(original, catalog, true).length > 1;

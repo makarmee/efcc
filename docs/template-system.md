@@ -34,9 +34,11 @@ The [development catalog](../src/domain/cards/fixtures/development-catalog.mts) 
 
 A template defines a fixed background, compatible frames, card dimensions, and image limits. It also defines typography, the team mark location, the image fit rectangle size, and the rendering order. A thumbnail is optional.
 
-The `teamMark` rectangle specifies `x`, `y`, `width`, and `height`. It can also specify `align`, `verticalAlign`, and `rotation`. Contain fitting defaults to center alignment on both axes. Rotation uses degrees around the rectangle origin.
+The `teamMark` rectangle specifies `x`, `y`, `width`, and `height`. It can also specify `align`, `verticalAlign`, and `rotation`. Contain fitting defaults to center alignment on both axes. Rotation uses degrees around the rectangle origin. Optional `flagBorder` and `crestBorder` settings specify independent hex colors and widths in logical pixels. An omitted or zero-width border is hidden.
 
-Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Horizontal text has a rotation of zero. Rotated text uses degrees. Only the font size is editable. A Big Time template also defines date typography.
+Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Optional `stroke` specifies a color and width. Optional `shadow` specifies a color, opacity, blur and offsets. Horizontal text has a rotation of zero. Rotated text uses degrees. The editor exposes the font size. A Big Time template also defines date typography.
+
+`backgroundFit` and `frameFit` place artwork proportionally inside a configured box. `contentClip` can follow the actual fitted frame rectangle or use explicit bounds and an optional corner radius. It clips the background and player artwork. The outer card bounds and `cornerRadius` apply to the entire composition. Fixtures that omit the new fields retain their existing defaults. [Rendering geometry and styling](visual-fidelity.md)
 
 ### Example development template
 

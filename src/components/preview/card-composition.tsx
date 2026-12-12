@@ -1,27 +1,31 @@
 import type { ReactNode } from "react";
 import type { SceneContext } from "konva/lib/Context";
-import { Group, Image as KonvaImage, Text } from "react-konva";
+import { Group, Image as KonvaImage, Rect, Text } from "react-konva";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { CardTemplate } from "../../domain/cards/template.mts";
-import { fitTeamMark, getPreviewTextPlacement, type PreviewLayer, type TextLayer } from "./preview-model.mts";
+import { fitTeamMark, getContentClip, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
 import { cardFontFamily } from "./rendering-assets.mts";
 
 let textContext: CanvasRenderingContext2D | null | undefined;
 
-export function getCardClip({ dimensions: { width, height }, cornerRadius }: CardTemplate) {
-  if (!cornerRadius) return { clipWidth: width, clipHeight: height };
+function rectangleClip({ x, y, width, height, radius = 0 }: CardDimensions & { x: number; y: number; radius?: number }) {
+  if (!radius) return { clipX: x, clipY: y, clipWidth: width, clipHeight: height };
+  const right = x + width;
+  const bottom = y + height;
   return {
-    clipWidth: width,
-    clipHeight: height,
     clipFunc(context: SceneContext) {
-      context.moveTo(cornerRadius, 0);
-      context.arcTo(width, 0, width, height, cornerRadius);
-      context.arcTo(width, height, 0, height, cornerRadius);
-      context.arcTo(0, height, 0, 0, cornerRadius);
-      context.arcTo(0, 0, width, 0, cornerRadius);
+      context.moveTo(x + radius, y);
+      context.arcTo(right, y, right, bottom, radius);
+      context.arcTo(right, bottom, x, bottom, radius);
+      context.arcTo(x, bottom, x, y, radius);
+      context.arcTo(x, y, right, y, radius);
       context.closePath();
     },
   };
+}
+
+export function getCardClip({ dimensions, cornerRadius }: CardTemplate) {
+  return rectangleClip({ x: 0, y: 0, ...dimensions, radius: cornerRadius });
 }
 
 function measureText(layer: TextLayer, fontFamily: string) {
@@ -41,34 +45,47 @@ export function getCardScene(layers: readonly PreviewLayer[], card: CardDimensio
   });
 }
 
-export function CardComposition({ scene, artwork, teamArtwork, players, fontsResolved }: {
+export function CardComposition({ template, scene, artwork, teamArtwork, teamKind, players, fontsResolved }: {
+  template: CardTemplate;
   scene: ReturnType<typeof getCardScene>;
   artwork: Partial<Record<"background" | "frame" | "stars", HTMLImageElement>>;
   teamArtwork?: HTMLImageElement;
+  teamKind?: "nation" | "club";
   players: ReactNode;
   fontsResolved: boolean;
 }) {
+  const frame = artwork.frame;
+  const bounds = getContentClip(template, frame && { width: frame.naturalWidth, height: frame.naturalHeight });
+  const clip = bounds && rectangleClip(bounds);
   return scene.map((layer) => {
     switch (layer.kind) {
       case "asset": {
         const image = artwork[layer.id];
         const box = layer.contain;
         const fit = image && box && fitTeamMark(box, { width: image.naturalWidth, height: image.naturalHeight });
-        return <KonvaImage key={layer.id} id={layer.id} image={image} listening={false}
+        const node = <KonvaImage key={layer.id} id={layer.id} image={image} listening={false}
           x={fit ? box.x + fit.x : layer.x} y={fit ? box.y + fit.y : layer.y}
           width={fit?.width ?? layer.width} height={fit?.height ?? layer.height} />;
+        return layer.id === "background" && clip
+          ? <Group key={layer.id} {...clip} listening={false}>{node}</Group>
+          : node;
       }
       case "team": {
         const { x, y, rotation } = layer.layout;
+        const fit = teamArtwork && fitTeamMark(layer.layout, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight });
+        const border = getTeamBorder(layer.layout, teamKind);
         return (
           <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>
-            {teamArtwork && <KonvaImage id="team-mark" image={teamArtwork}
-              {...fitTeamMark(layer.layout, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight })} />}
+            {fit && border && <Rect id="team-border" x={fit.x - border.width / 2} y={fit.y - border.width / 2}
+              width={fit.width + border.width} height={fit.height + border.width}
+              stroke={border.color} strokeWidth={border.width} />}
+            {fit && <KonvaImage id="team-mark" image={teamArtwork} {...fit} />}
           </Group>
         );
       }
       case "text": {
         const { x, y, align, width, height, rotation } = layer.style.layout;
+        const { stroke, shadow } = layer.style;
         const { measured, placement } = layer;
         const clip = width === undefined && height === undefined ? {} : {
           clipX: width === undefined ? -layer.size : 0,
@@ -80,12 +97,15 @@ export function CardComposition({ scene, artwork, teamArtwork, players, fontsRes
           <Group key={layer.id} x={x} y={y} rotation={rotation} listening={false} {...clip}>
             <Text key={String(fontsResolved)} id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
               text={layer.value} fontFamily={layer.fontFamily} fontStyle={String(layer.style.fontWeight)} fontSize={layer.size}
+              stroke={stroke?.color} strokeWidth={stroke?.width} fillAfterStrokeEnabled={Boolean(stroke)}
+              shadowColor={shadow?.color} shadowOpacity={shadow?.opacity} shadowBlur={shadow?.blur}
+              shadowOffsetX={shadow?.offsetX} shadowOffsetY={shadow?.offsetY} shadowForStrokeEnabled={false}
               fill={layer.style.color} wrap="none" />
           </Group>
         );
       }
       case "deferred":
-        return <Group key={layer.id} id={layer.id}>{players}</Group>;
+        return <Group key={layer.id} id={layer.id} {...clip}>{players}</Group>;
     }
   });
 }

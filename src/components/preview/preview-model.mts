@@ -32,6 +32,22 @@ export function fitTeamMark(layout: TeamMarkLayout, image: CardDimensions) {
   };
 }
 
+export function getTeamBorder(layout: TeamMarkLayout, kind?: "nation" | "club") {
+  const border = kind === "nation" ? layout.flagBorder : kind === "club" ? layout.crestBorder : undefined;
+  return border && border.width > 0 ? border : undefined;
+}
+
+export function getContentClip(template: CardTemplate, frame?: CardDimensions) {
+  const { contentClip, frameFit } = template.layout;
+  if (!contentClip) return;
+  if (contentClip.mode === "bounds") return contentClip;
+  if (frameFit && frame) {
+    const fit = fitTeamMark(frameFit, frame);
+    return { ...fit, x: frameFit.x + fit.x, y: frameFit.y + fit.y, radius: 0 };
+  }
+  return { x: 0, y: 0, ...template.dimensions, radius: 0 };
+}
+
 export function getPreviewTextPlacement(layout: TextLayout, measured: CardDimensions, card: CardDimensions) {
   const { width, height, align, rotation, x, y } = layout;
   const anchor = textAnchors[align];

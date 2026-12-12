@@ -117,7 +117,7 @@ test("local font faces are configured per field and warn when code points need f
     }
   }
   assert.deepEqual(Object.values(bigTime.typography).map(({ fontFamily, fontWeight }) => [fontFamily, fontWeight]), [
-    ["eFootball Sans", 400], ["eFootball Stencil", 400], ["eFootball Sans", 700], ["eFootball Sans", 300],
+    ["eFootball Sans", 700], ["eFootball Stencil", 400], ["eFootball Sans", 700], ["eFootball Sans", 700],
   ]);
 
   const player = createEditorStore(catalog).getState().project.player;
@@ -187,4 +187,36 @@ test("template transitions keep compatible frame IDs and legacy persisted projec
     assert.deepEqual(decodeProjectRecord(saved, store.parseProject), saved);
   }
   for (const frame of fixtures.frames) assert.deepEqual(catalog.frames.find(({ id }) => id === frame.id), frame);
+});
+
+test("refined Show Time and Big Time layouts preserve stored portrait transforms and retain their own text styles", () => {
+  const showcase = createEditorStore(catalog, teamCatalog);
+  const actions = showcase.getState().actions;
+  assert.equal(actions.requestSelection({ kind: "card-type", cardType: "big-time" }).status, "applied");
+  const transform = { x: 213, y: 355, scale: 0.8, rotation: -12, flipped: true,
+    crop: { x: 0.1, y: 0.2, width: 0.85, height: 0.72 } };
+  assert.equal(actions.addImageLayer({ id: "existing", assetId: "existing-image", transform }).status, "applied");
+  const record = { id: ACTIVE_PROJECT, version: RECORD_VERSION, revision: 14, commitId: "previous",
+    savedAt: 1, snapshot: showcase.getState().project };
+  assert.deepEqual(decodeProjectRecord(record, showcase.parseProject), record);
+  assert.deepEqual(record.snapshot.images[0].transform, transform);
+
+  const showTime = templates.find(({ id }) => id === "supplied-show-time-22")!;
+  const highlight = templates.find(({ id }) => id === "supplied-highlight-1")!;
+  assert.equal(showTime.typography.name.layout.rotation, -90);
+  assert.equal(showTime.typography.date, undefined);
+  assert.equal(bigTime.typography.name.layout.orientation, "horizontal");
+  assert.equal(bigTime.typography.date?.layout.orientation, "horizontal");
+  assert.ok(bigTime.typography.date!.layout.y < bigTime.typography.name.layout.y);
+  assert.ok(bigTime.typography.date!.fontSize.default < bigTime.typography.name.fontSize.default);
+  for (const template of [showTime, bigTime]) {
+    assert.equal(template.typography.rating.fontAsset?.path, "/eFootballStencil-Regular.woff2");
+    assert.equal(template.typography.position.stroke?.width, 1);
+    assert.equal(template.typography.name.shadow?.opacity, 0.55);
+    assert.deepEqual(template.layout.teamMark.flagBorder, { color: "#ffffff", width: 2.5 });
+    assert.equal(template.layout.teamMark.crestBorder, undefined);
+    assert.ok(template.layout.imageFit.height > epic.layout.imageFit.height);
+  }
+  assert.equal(highlight.typography.name.stroke, undefined);
+  assert.deepEqual(highlight.layout.imageFit, epic.layout.imageFit);
 });

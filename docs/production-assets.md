@@ -41,16 +41,16 @@ The Epic 24/25, Big Time 26/27, and Big Time/Show Time World Cup pairs have iden
 
 All 19 supplied templates list all four frame IDs as **provisional local pairings**, with Blue as the default. The labels identify the replaceable files. Each thumbnail loads its own frame and shows transparency on a checkerboard. The four originals are temporarily byte-identical at 1452 × 2048. Each has five embedded stars and a lower plaque with cyan and gray booster-like emblems. Templates use embedded star mode and leave boosters in the frame artwork.
 
-The frame fits proportionally inside a template-configured box and aligns to the bottom. The current frame draws at approximately 480 × 677 logical px, leaving about 3 px of uncovered background at the top of short templates and 11 px on tall templates. The order is background, player images, frame, team mark, rating, position, name, and date where applicable. A frame can override its position relative to player images when a reference calls for it. Separately rendered five-star artwork remains supported by the fixture templates and can be configured for future frame sets with zero embedded stars. [Frame detail](../build/phase-12.1.1/frame-detail.png) · [Layer model](../src/components/preview/preview-model.mts)
+The frame fits proportionally inside a template-configured box and aligns to the bottom. The frame draws at approximately 480 × 677 logical px. The artwork clip follows that fitted rectangle, leaving a transparent inset of about 3 px on short templates and 11 px on tall templates. The order is background, player images, frame, team mark, rating, position, name, and date where applicable. A frame can override its position relative to player images. Fixture templates also support separate five-star art with frames that carry zero embedded stars. [Frame detail](../build/phase-12.1.1/frame-detail.png) · [Measured clipping](visual-fidelity.md#measured-overflow-and-clipping)
 
 ## Fonts and typography
 
 | Field | Internal family | Face and weight | Provisional default and range |
 |---|---|---|---|
-| Player name | eFootball Sans | Upright Regular 400 | 36 px, 16–50 px |
+| Player name | eFootball Sans | Upright Regular 400 or Big Time Bold 700 | 36 px, 16–50 px |
 | Overall rating | eFootball Stencil | Upright Regular 400 | 64 px, 24–80 px |
 | Position | eFootball Sans | Upright Bold 700 | 28 px, 12–40 px |
-| Big Time date | eFootball Sans | Upright Light 300 | 22 px, 12–32 px |
+| Big Time date | eFootball Sans | Upright Bold 700 | 22 px, 12–32 px |
 
 Each face uses its unchanged file at the root of `public/`. The four stems are `eFootballSans-Regular`, `eFootballStencil-Regular`, `eFootballSans-Bold`, and `eFootballSans-Light`. Each uses `.woff2` first, then `.woff`, then `.ttf`. The four EOT originals and the supplied `stylesheet.css` remain present. The canvas loader supplies its own URLs and shares each loaded face between templates, preview and export. The browser only needs to load a fallback format if a preferred source is unavailable or unsupported. [Font specimens and source formats](../build/phase-12.1.1/report.md#5-font-inventory)
 
@@ -58,7 +58,7 @@ The measured face coverage includes Latin, Greek and Cyrillic. Names with other 
 
 ### Epic 27 reference configuration
 
-Epic 27 is the default for a new or reset draft. The logical canvas is **480 × 680**, the player uses a 332 × 356 fit box and starts at anchor `(240, 338)`, and the crest or flag fits inside the 58 × 58 box at `(385, 42)`. The rating starts at `(34, 34)` and the position at `(40, 112)`, both left aligned. The name is centered in a 420 px box starting at `(30, 525)`. The three fields use `#fff8e9`. Epic uses the foreground frame and five embedded stars. The image limits remain those of the selected card type. Big Time adds a centered, quarter-turned date at `(423, 478)` with a 165 px text box. All templates can override the shared settings. The shorter fit clears the name box at default portrait placement. [Per-template calibration](template-calibration.md#evidence-and-calibration-status)
+Epic 27 is the default for a new or reset draft. The logical canvas is **480 × 680**, the player uses a 332 × 356 fit box and starts at anchor `(240, 338)`, and the crest or flag fits inside the 58 × 58 box at `(385, 42)`. The rating starts at `(34, 34)` and the position at `(40, 112)`, both left aligned. The name is centered in a 420 px box starting at `(30, 525)`. The three fields use `#fff8e9`. Epic uses the foreground frame and five embedded stars. The shorter fit clears the name box at default portrait placement. Show Time and Big Time have separate provisional name orientation, text effects, flag border and portrait fit. [Phase 13.1 coordinates and styling](visual-fidelity.md#provisional-show-time-and-big-time-layout)
 
 ## Existing projects and development fixtures
 
@@ -74,7 +74,7 @@ The main editor uses the combined catalog. Development series, templates, frame 
 
 ## Calibration and public release
 
-- The narrow top gap is intentional for the current frame fit. It is more visible on 480 × 688 cards. The frame rim, lower plaque, typography, and player and team positions need calibration against approved references. Bright backgrounds and embedded Show Time or Highlight lettering can compete with a light player name or with the player image. Portraits can obscure background lettering.
+- The transparent top inset follows the fitted frame and is larger on 480 × 688 cards. The frame rim, lower plaque, typography, and player and team positions need calibration against approved references. Bright backgrounds and embedded Show Time or Highlight lettering can compete with a light player name or with the player image. Portraits can obscure background lettering.
 - Every supplied template currently displays the frame plaque with stylized e-like booster emblems. The two World Cup backgrounds also show a prominent stylized mark. The [SRS](srs.md#46-efootball-logo) excludes the eFootball logo. The owner must confirm whether these marks fall under that rule and provide an approved replacement where applicable. The original images were preserved.
 - The supplied set has no verified redistribution grant in the inspection records. Confirm permissions for public hosting of card graphics and fonts and for distribution of generated cards, including applicable branding permissions. Files in `public/` are served directly by the host, even where a catalog entry is absent. Keep this provisional integration local until the release blockers are resolved. [Inspection rights findings](../build/phase-12.1.1/report.md)
 - Team artwork includes 34 imported flags alongside the fictional club and national team fixtures. Real club crests await asset-specific permission. Confirm the card classifications and frame pairings, replacement variants, and intended artwork references before calibration. [Team asset coverage and rights](team-assets.md)

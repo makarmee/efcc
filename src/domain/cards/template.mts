@@ -80,11 +80,20 @@ const fontSizesSchema = z.strictObject({
     path: ["default"], message: "The default font size must be within the allowed range.",
   });
 
+const hexColor = z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color.");
+const outlineSchema = z.strictObject({ color: hexColor, width: z.number().nonnegative() });
+const shadowSchema = z.strictObject({
+  color: hexColor, opacity: z.number().min(0).max(1), blur: z.number().nonnegative(),
+  offsetX: z.number(), offsetY: z.number(),
+});
+
 const textStyleSchema = z.strictObject({
   fontFamily: z.string().trim().min(1),
   fontAsset: fontAssetSchema.optional(),
   fontWeight: z.number().int().min(1).max(1000),
-  color: z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color."),
+  color: hexColor,
+  stroke: outlineSchema.optional(),
+  shadow: shadowSchema.optional(),
   fontSize: fontSizesSchema,
   layout: textLayoutSchema,
 });
@@ -114,8 +123,22 @@ export type ContainedArtwork = z.infer<typeof containedArtworkSchema>;
 
 const teamMarkLayoutSchema = containedArtworkSchema.extend({
   rotation: z.number().optional(),
+  flagBorder: outlineSchema.optional(),
+  crestBorder: outlineSchema.optional(),
 });
 export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
+
+const contentClipSchema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal("frame") }),
+  pointSchema.extend({
+    mode: z.literal("bounds"),
+    width: z.number().positive(),
+    height: z.number().positive(),
+    radius: z.number().nonnegative().optional(),
+  }),
+]).refine((clip) => clip.mode !== "bounds" || (clip.radius ?? 0) <= Math.min(clip.width, clip.height) / 2, {
+  path: ["radius"], message: "The mask radius cannot exceed half the shorter bound.",
+});
 
 export const templateLayoutSchema = z.strictObject({
   teamMark: teamMarkLayoutSchema,
@@ -123,6 +146,7 @@ export const templateLayoutSchema = z.strictObject({
   imageAnchor: pointSchema.optional(),
   backgroundFit: containedArtworkSchema.optional(),
   frameFit: containedArtworkSchema.optional(),
+  contentClip: contentClipSchema.optional(),
 });
 export type TemplateLayout = z.infer<typeof templateLayoutSchema>;
 

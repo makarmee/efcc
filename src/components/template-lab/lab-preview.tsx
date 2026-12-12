@@ -5,12 +5,13 @@ import type { CardDimensions, ExportScale } from "../../domain/cards/card-rules.
 import { EXPORT_SCALES } from "../../domain/cards/card-rules.mts";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
 import type { PlayerInfo } from "../../domain/cards/player.mts";
+import type { TeamEntry } from "../../domain/cards/team-catalog.mts";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { getPngOutput } from "../../domain/export/export-model.mts";
 import { downloadPng } from "../../domain/export/file-actions.mts";
 import { CardComposition, getCardClip, getCardScene } from "../preview/card-composition";
 import { StaticPlayerImage, type CompositionPlayer } from "../preview/player-image-art";
-import { getPreviewLayers } from "../preview/preview-model.mts";
+import { getContentClip, getPreviewLayers } from "../preview/preview-model.mts";
 import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, prepareCardFonts, usesCardFontFallback } from "../preview/rendering-assets.mts";
 import { labButton, labInput, layerLabels, type CalibrationTarget } from "./calibration-controls";
 import amberPlayer from "./amber-player.png";
@@ -65,11 +66,12 @@ function guideBoxes(template: CardTemplate, scene: ReturnType<typeof getCardScen
   });
 }
 
-function GuideOverlay({ dimensions, guides, boxes, target }: {
-  dimensions: CardDimensions; guides: Guides; boxes: GuideBox[]; target: CalibrationTarget;
+function GuideOverlay({ template, frame, guides, boxes, target }: {
+  template: CardTemplate; frame: HTMLImageElement; guides: Guides; boxes: GuideBox[]; target: CalibrationTarget;
 }) {
   const grid = useId();
-  const { width, height } = dimensions;
+  const { width, height } = template.dimensions;
+  const clip = getContentClip(template, { width: frame.naturalWidth, height: frame.naturalHeight });
   const selected = (id: CalibrationTarget) => guides.selection && id === target;
   return <svg aria-hidden="true" data-lab-guides className="pointer-events-none absolute inset-0 size-full"
     viewBox={`0 0 ${width} ${height}`}>
@@ -79,8 +81,10 @@ function GuideOverlay({ dimensions, guides, boxes, target }: {
     {guides.grid && <rect width={width} height={height} fill={`url(#${grid})`} />}
     {guides.center && <path d={`M ${width / 2} 0 V ${height} M 0 ${height / 2} H ${width}`} fill="none"
       stroke="#67e8f9" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />}
-    {(guides.boundary || selected("canvas")) && <rect x="1" y="1" width={Math.max(0, width - 2)} height={Math.max(0, height - 2)}
+    {(guides.boundary || selected("canvas")) && <rect x="0.5" y="0.5" width={width - 1} height={height - 1} rx={template.cornerRadius}
       fill="none" stroke={selected("canvas") ? "#facc15" : "#67e8f9"} vectorEffect="non-scaling-stroke" />}
+    {(guides.boundary || selected("canvas")) && clip && <rect data-lab-clip x={clip.x} y={clip.y} width={clip.width} height={clip.height}
+      rx={clip.radius} fill="none" stroke="#f472b6" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
     {boxes.filter(({ id }) => guides.bounds || selected(id)).map(({ id, x, y, width, height, rotation }) => (
       <rect key={id} x={x} y={y} width={width} height={height}
         transform={rotation ? `rotate(${rotation} ${x} ${y})` : undefined} fill={selected(id) ? "#facc1518" : "none"}
@@ -91,7 +95,7 @@ function GuideOverlay({ dimensions, guides, boxes, target }: {
 }
 
 export function LabPreview({ template, frame, player, playerLayers, team, reference, guides, target, valid }: {
-  template: CardTemplate; frame: CardFrame; player: PlayerInfo; playerLayers: PlayerImage[]; team?: string;
+  template: CardTemplate; frame: CardFrame; player: PlayerInfo; playerLayers: PlayerImage[]; team?: TeamEntry;
   reference?: Reference; guides: Guides; target: CalibrationTarget; valid: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -104,7 +108,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
   const { width, height } = template.dimensions;
   const layers = useMemo(() => getPreviewLayers(template, frame, player, noSizes), [template, frame, player]);
   const resources = useAssets(template.background.path, frame.asset.path,
-    template.stars.mode === "fixed" ? template.stars.asset.path : undefined, team);
+    template.stars.mode === "fixed" ? template.stars.asset.path : undefined, team?.asset.path);
   const [fontResult, setFontResult] = useState<{ layers: typeof layers; error?: string }>();
   const fontsResolved = fontResult?.layers === layers;
   const fontsError = fontsResolved ? fontResult.error : undefined;
@@ -132,7 +136,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
     return () => { active = false; };
   }, [layers]);
 
-  useEffect(() => () => { activeExport.current?.abort(); }, [template, layers, players]);
+  useEffect(() => () => { activeExport.current?.abort(); }, [template, layers, players, team]);
 
   let output: ReturnType<typeof getPngOutput>;
   let outputError: string | undefined;
@@ -148,7 +152,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
     try {
       const { renderCardPng } = await import("../preview/render-card-png");
       const png = await renderCardPng({ template, output }, {
-        layers, artwork: artwork.artwork, teamArtwork: artwork.teamArtwork, players,
+        layers, artwork: artwork.artwork, teamArtwork: artwork.teamArtwork, teamKind: team?.kind, players,
       }, controller.signal);
       controller.signal.throwIfAborted();
       downloadPng(png, `${template.id}-lab-${ratio}x.png`);
@@ -194,7 +198,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
               <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
                 <Stage width={width} height={height}>
                   <Layer id="card-composition" {...getCardClip(template)} listening={false}>
-                    <CardComposition scene={scene} artwork={artwork.artwork} teamArtwork={artwork.teamArtwork}
+                    <CardComposition template={template} scene={scene} artwork={artwork.artwork} teamArtwork={artwork.teamArtwork} teamKind={team?.kind}
                       fontsResolved={fontsResolved} players={players.map((player) =>
                         <StaticPlayerImage key={player.layer.id} {...player} fit={template.layout.imageFit} />)} />
                   </Layer>
@@ -202,7 +206,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
               </div>
               {reference && <Image data-lab-reference src={reference.url} alt="" fill unoptimized
                 className="pointer-events-none object-contain" style={{ opacity: reference.opacity }} />}
-              <GuideOverlay dimensions={template.dimensions} guides={guides} boxes={guideBoxes(template, scene)} target={target} />
+              <GuideOverlay template={template} frame={artwork.artwork.frame} guides={guides} boxes={guideBoxes(template, scene)} target={target} />
             </div>
           )}
           {!resources && <p className="py-16 text-sm text-muted" role="status">Loading artwork…</p>}

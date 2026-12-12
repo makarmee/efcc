@@ -2,6 +2,8 @@
 
 **12 December 2026**
 
+Phase 13.1 adds browser pixel checks for frame-bound artwork clipping, text effects and flag borders, and validates expanded Show Time and Big Time portrait fits with saved-project data. The results and their evidence limits are in the [visual fidelity report](visual-fidelity.md).
+
 Phase 13 fixed a reproducible PNG upload defect and verified all four card types, 19 supplied templates, four independent frames, local fonts and 34 imported flags. The [SRS traceability matrix](requirements-traceability.md) reviews 100 requirements. [Release readiness](release-readiness.md) records the remaining evidence gaps and release blockers.
 
 ## Test strategy and environment

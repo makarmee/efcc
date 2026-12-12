@@ -108,7 +108,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
           if (event.target === event.target.getStage()) store.getState().actions.selectImage(null);
         }}>
           <Layer id="card-composition" {...getCardClip(template)}>
-            <CardComposition scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined}
+            <CardComposition template={template} scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined} teamKind={team?.kind}
               fontsResolved={!managedFonts || fonts?.layers === layers}
               players={playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
                 <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}

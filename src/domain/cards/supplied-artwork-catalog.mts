@@ -38,6 +38,7 @@ const sansRegular = localFace("eFootball Sans", "eFootballSans-Regular", 400);
 const sansBold = localFace("eFootball Sans", "eFootballSans-Bold", 700);
 const sansLight = localFace("eFootball Sans", "eFootballSans-Light", 300);
 const stencilRegular = localFace("eFootball Stencil", "eFootballStencil-Regular", 400);
+export const suppliedFontFaces = [sansRegular, sansBold, sansLight, stencilRegular];
 
 const lightText = "#fff8e9";
 const typography = {
@@ -55,10 +56,32 @@ const typography = {
   },
 } satisfies TemplateTypography;
 
-const dateStyle = {
-  ...sansLight, color: lightText, fontSize: { min: 12, default: 22, max: 32 },
-  layout: { x: 423, y: 478, width: 165, align: "center", orientation: "rotated", rotation: -90 },
-} satisfies NonNullable<TemplateTypography["date"]>;
+function outlinedText<Style extends TemplateTypography["name"]>(style: Style, width: number) {
+  return {
+    ...style, color: "#ffffff", stroke: { color: "#151515", width },
+    shadow: { color: "#101010", opacity: 0.55, blur: 2.5, offsetX: 0, offsetY: 1.5 },
+  };
+}
+
+// Initial placement follows the written Show Time and Big Time layout brief.
+const showTimeTypography = {
+  name: outlinedText({
+    ...typography.name,
+    layout: { x: 30, y: 550, width: 360, align: "center", orientation: "rotated", rotation: -90 },
+  }, 1.25),
+  rating: outlinedText(typography.rating, 1.5),
+  position: outlinedText({ ...typography.position, layout: { ...typography.position.layout, x: typography.rating.layout.x } }, 1),
+} satisfies TemplateTypography;
+
+const bigTimeTypography = {
+  name: outlinedText({ ...typography.name, ...sansBold }, 1.25),
+  rating: showTimeTypography.rating,
+  position: showTimeTypography.position,
+  date: outlinedText({
+    ...sansBold, color: lightText, fontSize: { min: 12, default: 22, max: 32 },
+    layout: { x: 30, y: 489, width: 420, align: "center", orientation: "horizontal", rotation: 0 },
+  }, 1),
+} satisfies TemplateTypography;
 
 const foregroundFrame = [
   "background", "player-images", "frame", "team", "rating", "position", "name",
@@ -76,7 +99,10 @@ type TemplateEntry = {
 
 function suppliedTemplate(entry: TemplateEntry): CardTemplate {
   const { height, overrides } = entry;
-  const isBigTime = series[entry.series].cardType === "big-time";
+  const { cardType } = series[entry.series];
+  const isBigTime = cardType === "big-time";
+  const isShowTime = cardType === "show-time";
+  const hasOutlinedLayout = isBigTime || isShowTime;
   return {
     id: entry.id,
     name: entry.name,
@@ -90,11 +116,15 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
     stars: { mode: "embedded" },
     layout: {
       frameFit: { x: 0, y: 0, width: 480, height, verticalAlign: "bottom" },
-      imageFit: { width: 332, height: 356 },
+      contentClip: { mode: "frame" },
+      imageFit: hasOutlinedLayout ? { width: 405, height: 490 } : { width: 332, height: 356 },
       imageAnchor: { x: 240, y: 338 },
-      teamMark: { x: 385, y: 42, width: 58, height: 58 },
+      teamMark: {
+        x: 385, y: 42, width: 58, height: 58,
+        ...(hasOutlinedLayout ? { flagBorder: { color: "#ffffff", width: 2.5 } } : {}),
+      },
     },
-    typography: isBigTime ? { ...typography, date: dateStyle } : typography,
+    typography: isBigTime ? bigTimeTypography : isShowTime ? showTimeTypography : typography,
     renderOrder: isBigTime ? [...foregroundFrame, "date"] : foregroundFrame,
     ...overrides,
   };
