@@ -11,17 +11,22 @@ const genericFonts = new Set([
   "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
 ]);
 
-export function observeCardArtwork(path: string, listener: (image: HTMLImageElement | null) => void) {
+export type ArtworkRetention = "recent" | "observed";
+
+export function observeCardArtwork(path: string, listener: (image: HTMLImageElement | null) => void, retention: ArtworkRetention = "recent") {
   const listeners = artworkListeners.get(path) ?? new Set();
   artworkListeners.set(path, listeners);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) artworkListeners.delete(path);
+    if (listeners.size === 0) {
+      artworkListeners.delete(path);
+      if (retention === "observed") artwork.delete(path);
+    }
   };
 }
 
-export function loadCardArtwork(path: string): Promise<HTMLImageElement> {
+export function loadCardArtwork(path: string, retention: ArtworkRetention = "recent"): Promise<HTMLImageElement> {
   const cached = artwork.get(path);
   if (cached) return cached;
   const pending = new Promise<HTMLImageElement>((resolve, reject) => {
@@ -42,6 +47,7 @@ export function loadCardArtwork(path: string): Promise<HTMLImageElement> {
     image.src = path;
   }).then(
     (image) => {
+      if (retention === "observed" && !artworkListeners.has(path) && artwork.get(path) === pending) artwork.delete(path);
       for (const listener of artworkListeners.get(path) ?? []) listener(image);
       return image;
     },

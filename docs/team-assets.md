@@ -1,5 +1,20 @@
 # EFCC team assets
 
+## Current coverage
+
+The main editor offers **34 real football association flag choices**, three original national team fixtures, and seven original club fixtures. The imported set uses 640 × 480 SVGs from flag-icons v7.8.0 at commit `02abcfbeab8f666ff7ba9080adcfb799f56f66a8`. The import used direct HTTPS file requests for the selected SVGs and the upstream notice. The country index supplied filename and ISO metadata. The [source and rights manifest](team-asset-sources.json) lists all paths, association codes, variants, hashes, provenance, and locale coverage. [flag-icons release (2026/12)](https://github.com/lipis/flag-icons/releases/tag/v7.8.0) · [Flag-icons license (2026/12)](https://github.com/lipis/flag-icons/blob/v7.8.0/LICENSE)
+
+| Region | National choices |
+| --- | --- |
+| Africa | Côte d'Ivoire, Egypt, Morocco, Senegal |
+| Asia | Afghanistan, China PR, Japan, Korea Republic |
+| Europe | Belgium, Croatia, Denmark, England, France, Germany, Italy, Netherlands, Northern Ireland, Norway, Portugal, Republic of Ireland, Scotland, Spain, Sweden, Switzerland, Wales |
+| North America | Canada, Mexico, United States |
+| South America | Argentina, Brazil, Colombia, Uruguay |
+| Oceania | Australia, New Zealand |
+
+The region labels follow the source country index. Football confederations use their own membership categories. The club sources yielded **zero cleared club crests**, so this phase adds no real club or league coverage. Real Madrid, Barcelona, Bayern, Manchester United and PSG searches therefore return no matching clubs. The club list keeps its fictional fixture names, league labels and aliases. [Source and rights manifest](team-asset-sources.json) · [FIFA Member Associations (2026/12)](https://inside.fifa.com/about-fifa/associations)
+
 ## Source review
 
 The review checked the candidate sources in December 2026. Publication dates appear when a source supplies one. Other dates identify the review month.
@@ -12,23 +27,23 @@ The review checked the candidate sources in December 2026. Publication dates app
 
 ## Production recommendation
 
-For club and federation crests, obtain an approved file and written permission from the organization or another authorized licensor. Use FootyLogos for provenance research and crest versions. Use the GitHub directory as a coverage aid. The review established no approval to ship third-party club marks. [FootyLogos rights statement (2026/08)](https://www.footylogos.com/logo-usage-right) · [WIPO Trademarks (2026/12)](https://www.wipo.int/en/web/trademarks)
+For club and federation crests, obtain an approved file and written permission from the organization or another authorized licensor. Use FootyLogos for provenance research and crest versions. Use the GitHub directory as a coverage aid. Its observed HEAD was `5ab11fed47427b3003f4b276554491fe683387b1`. The review established no approval to ship third-party club marks. FootyLogos coverage and rights information came from indexed first-party text and existing source notes because the live rights page could not be opened in the research tool. Acquisition from FootyLogos was omitted. [FootyLogos rights statement (2026/08)](https://www.footylogos.com/logo-usage-right) · [GitHub repository (2026/12)](https://github.com/JoseArroyave/football-logos) · [WIPO Trademarks (2026/12)](https://www.wipo.int/en/web/trademarks)
 
 For flags, start with a pinned revision of flag-icons. Retain the MIT notices for approved files. Article 6ter addresses specified uses of state flags and emblems as trademarks or trademark elements. Review the intended use under the laws of each distribution market. [Flag-icons license (2026/12)](https://github.com/lipis/flag-icons/blob/main/LICENSE) · [WIPO Article 6ter (2026/12), paragraph 1](https://www.wipo.int/en/web/article-6ter/legal_texts/article_6ter)
 
-Map football associations explicitly. FIFA lists England, Scotland, Wales, and the Faroe Islands as separate associations. The product catalog accepts association codes independently of ISO country codes and upstream filename conventions. [FIFA Member Associations (2026/12)](https://inside.fifa.com/en/about-fifa/associations) · [Flag-icons country metadata (2026/12)](https://github.com/lipis/flag-icons/blob/main/country.json)
+The four UK association mappings are explicit. England uses `eng` → `gb-eng.svg`, Northern Ireland uses `nir` → `gb-nir.svg`, Scotland uses `sco` → `gb-sct.svg`, and Wales uses `wal` → `gb-wls.svg`. Their catalog entries omit ISO alpha-2. Northern Ireland uses the upstream Ulster Banner sporting variant, which the selector identifies by name. Afghanistan uses the upstream Afghan tricolour, which the selector also identifies by name. This represents the chosen artwork variant. The release review should confirm these choices for the intended audience. [FIFA Member Associations (2026/12)](https://inside.fifa.com/about-fifa/associations) · [Flag-icons country metadata (2026/12)](https://github.com/lipis/flag-icons/blob/main/country.json) · [UK Parliament on the Ulster Banner (1993/05)](https://hansard.parliament.uk/Commons/1993-05-13/debates/f8dbb0e2-e55f-4b51-988d-3ff5e403d756/NorthernIrelandFlag) · [Afghanistan flag representations (2026/12)](https://flags.hksapientia.org/flags/afghanistan)
 
 ## Catalog and development files
 
-[The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of club and national team entries. Every entry has a kind, an ID, a display name, a named association with a code, and a local SVG or PNG reference. Club entries can include a league. Both kinds accept aliases and optional source URL, attribution, rights holder, and license metadata.
+[The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of club and national team entries. Every entry has a kind, an ID, a display name, a named association with a code, and a local SVG or PNG reference. Club entries can include a league. National entries can include an ISO alpha-2 code and a flag-variant label. Both kinds accept aliases and optional source URL, attribution, rights holder, and license metadata. The imported flags keep the full acquisition and rights details in the manifest.
 
-Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. IDs are unique across both kinds. Display names can repeat. The selector shows the association to distinguish such entries. Association codes follow the same syntax and can represent non-ISO jurisdictions. The project stores only the chosen kind and ID.
+Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Imported national IDs are `nation-<football-association-code>`, such as `nation-arg` and `nation-nir`. A future club entry can use `club-<association>-<stable-club-key>`. Confirm that key against a reviewed club mapping before adding it. IDs are unique across both kinds and independent of display names, paths and image bytes. Display names can repeat. The selector shows association context for disambiguation. The project stores only the chosen kind and ID.
 
-[The development catalog](../src/domain/cards/fixtures/development-teams.mts) includes seven fictional clubs and three fictional national teams. It covers accented names, aliases, similar names, two clubs named Harbor United, and varied image proportions. The original SVGs are under `public/assets/clubs/fixtures/` and `public/assets/flags/fixtures/`. These files are approved for development testing of EFCC. Production club and country coverage still needs owner approval.
+[The development catalog](../src/domain/cards/fixtures/development-teams.mts) includes seven fictional clubs and three fictional national teams. It covers accented names, aliases, similar names, two clubs named Harbor United, and varied image proportions. The original SVGs are under `public/assets/clubs/fixtures/` and `public/assets/flags/fixtures/`. [The combined catalog](../src/domain/cards/production-teams.mts) keeps these IDs alongside the imported flags under `public/assets/flags/production/`. Version 1 IndexedDB projects resolve the exact previous kind and ID. Existing fixture selections stay on their fixtures. Search, mode changes, failed lookups and unchanged selections leave history untouched. Selecting, replacing and clearing a team use the existing undoable project changes. [Project persistence](project-persistence.md)
 
 [The registry](../src/domain/cards/team-registry.mts) builds ID lookups and normalized search fields when the editor store starts. Search matches names, aliases, and association names or codes. It ignores case, accents, and extra whitespace. Exact matches precede prefix and partial matches. Ties use normalized names, associations, and stable IDs. The selector renders six results at first and can reveal six more at a time. Thumbnails load as rendered results approach the viewport.
 
-The schema checks local paths and kinds. File availability is a separate check. A missing catalog entry fails project validation. A registered entry with an unavailable image remains structurally valid, and the preview shows an artwork status. Browser tests simulate failures without including a broken reference in the development catalog.
+The schema checks local paths and kinds. File availability is a separate check. A missing catalog entry fails project validation. For an unavailable file, Live Preview shows the missing artwork and offers **Retry team artwork**. Export waits for the actual selected image and fails if it cannot decode it. Team images share in-flight loading with export and leave the decoded-image cache when the preview stops observing that path. Thumbnails use native image loading. The canvas renderer still uses the template's configured team slot, contain fitting, rotation and layer order. Images are served from the application's local origin in editing and export. Full offline application startup is outside this implementation. [Export behavior](card-export.md)
 
 ## Production import workflow
 
@@ -39,4 +54,14 @@ The schema checks local paths and kinds. File availability is a separate check. 
 5. Save approved files under `public/assets/clubs/` or `public/assets/flags/` with stable filenames. Retain all required license notices. Map the file to a stable EFCC ID.
 6. Validate the catalog and asset existence. Check dimensions, transparency, and Canvas pixel access in the browser before release.
 
-The current fixture tests check a restricted set of static geometric SVG elements and attributes. That check is scoped to the original fixtures. Public files can also be opened as documents, where image-context restrictions do not apply. Review imported files before placing them under `public`. [MDN SVG as an image (2026/12), restrictions](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
+For this import, the [verification script](../scripts/verify-team-flags.ps1) uses a DTD-disabled XML parser and a static allowlist. It verifies a positive 4:3 view box, allowed SVG geometry and paint attributes, and same-document references to defined IDs. It rejects processing instructions, scripts, event handlers, styles, animation, external resource URLs and foreign elements. All 34 files also decoded at 640 × 480 with the installed image decoder. Six contain non-opaque rasterized edge pixels, as recorded in the manifest. Preserve the source files byte-for-byte and keep their notice alongside them. The tests check the catalog paths and digests. [Source and rights manifest](team-asset-sources.json) · [MDN SVG as an image (2026/12), restrictions](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
+
+To replace a flag, preserve the association ID and, where practical, the local filename. Validate the replacement's shape, dimensions and origin before copying it. Update the manifest source path, revision, dimensions, hash and rights information. Preserve the applicable notice and compare preview and PNG output. A change in shape may need separate slot calibration. Keep uncleared graphics outside `public/` and outside packaging outputs. This phase includes no restricted crest pack.
+
+## Source register
+
+- [flag-icons, 2026/12] Panayiotis Lipiridis and contributors. *Flag-icons v7.8.0*. [Release and repository](https://github.com/lipis/flag-icons/releases/tag/v7.8.0)
+- [Football Logos, 2026/12] Jose Arroyave. *Football Logos Repository*. [README and repository license](https://github.com/JoseArroyave/football-logos)
+- [FootyLogos, 2026/08] FootyLogos. *Football logo usage and rights*. [Rights statement](https://www.footylogos.com/logo-usage-right)
+- [Member Associations, 2026/12] FIFA. *Member Associations*. [Association directory](https://inside.fifa.com/about-fifa/associations)
+- [Article 6ter, 2026/12] WIPO. *Article 6ter of the Paris Convention*. [Treaty text](https://www.wipo.int/en/web/article-6ter/legal_texts/article_6ter)

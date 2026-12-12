@@ -49,7 +49,12 @@ export function TeamSelector() {
             <CompactAssetThumbnail asset={selected.asset} />
             <div className="min-w-0">
               <p className="wrap-break-word text-sm font-semibold">{selected.name}</p>
-              <p className="wrap-break-word text-xs text-muted">{selected.kind === "club" ? "Club" : "National team"} · {selected.association.name}</p>
+              <p className="wrap-break-word text-xs text-muted">
+                {selected.kind === "club" ? "Club" : "National team"}
+                {selected.association.name !== selected.name && ` · ${selected.association.name}`}
+              </p>
+              {selected.kind === "nation" && selected.flagVariant
+                && <p className="wrap-break-word text-xs text-muted">{selected.flagVariant}</p>}
             </div>
           </div>
         ) : <p className="text-sm text-muted">{selection ? "Team selection unavailable" : "No team selected"}</p>}
@@ -161,6 +166,9 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
         {visible.map((entry) => {
           const isSelected = entry.id === selected?.id;
           const isActive = entry.id === activeId;
+          const detail = entry.kind === "club"
+            ? [entry.association.name, entry.league].filter(Boolean).join(" · ")
+            : entry.flagVariant ?? (entry.association.name !== entry.name ? entry.association.name : undefined);
           return (
             <li key={entry.id} id={resultId(entry.id)} role="option" aria-selected={isSelected}
               onClick={() => choose(entry)}
@@ -169,9 +177,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
               <CompactAssetThumbnail asset={entry.asset} />
               <span className="min-w-0 flex-1">
                 <span className="block wrap-break-word text-sm font-semibold">{entry.name}</span>
-                <span className="block wrap-break-word text-xs text-muted">
-                  {entry.association.name}{entry.kind === "club" && entry.league && ` · ${entry.league}`}
-                </span>
+                {detail && <span className="block wrap-break-word text-xs text-muted">{detail}</span>}
               </span>
               {isSelected && <Check aria-hidden="true" size={17} className="shrink-0 text-primary" />}
             </li>

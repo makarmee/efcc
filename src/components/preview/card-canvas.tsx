@@ -8,28 +8,29 @@ import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
 import { getPreviewLayers } from "./preview-model.mts";
-import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback } from "./rendering-assets.mts";
+import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback, type ArtworkRetention } from "./rendering-assets.mts";
 
-type LoadedAsset = { path: string; image: HTMLImageElement | null };
-
-function useCardAsset(path?: string) {
-  const [loaded, setLoaded] = useState<LoadedAsset>();
+function useCardAsset(path?: string, retention: ArtworkRetention = "recent", attempt = 0) {
+  const [loaded, setLoaded] = useState<{ path?: string; attempt: number; image?: HTMLImageElement | null }>({ path, attempt });
+  const matchesRequest = loaded.path === path && loaded.attempt === attempt;
+  if (!matchesRequest) setLoaded({ path, attempt });
 
   useEffect(() => {
     if (!path) return;
     let current = true;
     const update = (image: HTMLImageElement | null) => {
-      if (current) setLoaded((before) => before?.path === path && before.image === image ? before : { path, image });
+      if (current) setLoaded((before) => before.path === path && before.attempt === attempt && before.image !== image
+        ? { ...before, image } : before);
     };
-    const unsubscribe = observeCardArtwork(path, update);
-    void loadCardArtwork(path).then(
+    const unsubscribe = observeCardArtwork(path, update, retention);
+    void loadCardArtwork(path, retention).then(
       update,
       () => update(null),
     );
     return () => { current = false; unsubscribe(); };
-  }, [path]);
+  }, [path, retention, attempt]);
 
-  return loaded?.path === path ? loaded : undefined;
+  return matchesRequest && loaded.image !== undefined ? loaded : undefined;
 }
 
 export default function CardCanvas({ template, frame, scale, previewStatus }: {
@@ -45,7 +46,8 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const registry = useLiveImageRegistry();
   const sizes = useEditorStore((state, select) => select.typography(state));
   const team = useEditorStore((state, select) => select.teamEntry(state));
-  const teamArtwork = useCardAsset(team?.asset.path);
+  const [teamAttempt, setTeamAttempt] = useState(0);
+  const teamArtwork = useCardAsset(team?.asset.path, "observed", teamAttempt);
   const background = useCardAsset(template.background.path);
   const border = useCardAsset(frame.asset.path);
   const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;
@@ -84,9 +86,8 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
   const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.assetId) }));
   const activeAsset = activeImage && registry.get(activeImage.assetId);
-  const teamNotice = team && !teamArtwork?.image
-    ? teamArtwork ? `Artwork unavailable for ${team.name}.` : `Loading artwork for ${team.name}…`
-    : undefined;
+  const teamFailed = teamArtwork?.image === null;
+  const teamNotice = team && !teamArtwork ? `Loading artwork for ${team.name}…` : undefined;
   const missingImages = playerImages.filter(({ asset }) => !asset || asset.status === "error");
   const loadingImages = playerImages.some(({ asset }) => asset?.status === "loading" || asset?.status === "retained");
   const notices = [
@@ -118,8 +119,17 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
             previewScale={scale} templateId={template.id} />
         </Stage>
       </div>
-      {previewStatus && notices.length > 0 && createPortal(
+      {previewStatus && (notices.length > 0 || teamFailed) && createPortal(
         <div className="grid justify-items-center gap-1">
+          {teamFailed && (
+            <div className="flex flex-wrap items-center justify-center gap-x-2 rounded-control border border-border/70 bg-surface px-3 py-1 text-xs font-medium text-foreground shadow-sm">
+              <p>Artwork unavailable for {team?.name}.</p>
+              <button type="button" onClick={() => setTeamAttempt((attempt) => attempt + 1)}
+                className="pointer-events-auto min-h-11 rounded-control px-2 font-semibold text-primary hover:underline">
+                Retry team artwork
+              </button>
+            </div>
+          )}
           {notices.map((notice) => (
             <p key={notice} className="flex items-start gap-2 rounded-control border border-border/70 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-sm">
               <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-primary" /> {notice}

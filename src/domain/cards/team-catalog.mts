@@ -45,6 +45,8 @@ export const clubEntrySchema = z.strictObject({
 });
 export const nationalTeamEntrySchema = z.strictObject({
   ...teamEntry, kind: z.literal("nation"), asset: teamAsset("national-flag"),
+  isoAlpha2: z.string().regex(/^[A-Z]{2}$/).optional(),
+  flagVariant: displayText.optional(),
 });
 export const teamEntrySchema = z.discriminatedUnion("kind", [clubEntrySchema, nationalTeamEntrySchema]);
 export type ClubEntry = z.infer<typeof clubEntrySchema>;

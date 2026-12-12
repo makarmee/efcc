@@ -66,7 +66,7 @@ export async function prepareCardExport(plan: ExportPlan, runtime: EditorImageRu
   const art = layers.filter((layer) => layer.kind === "asset");
   const [sources, teamArtwork, players] = await abortable(signal, Promise.all([
     Promise.all(art.map(async ({ id, path }) => [id, await loadCardArtwork(path)] as const)),
-    loadCardArtwork(plan.teamArtwork),
+    loadCardArtwork(plan.teamArtwork, "observed"),
     waitForPlayers(project, runtime, signal),
     prepareCardFonts(layers),
   ]));
