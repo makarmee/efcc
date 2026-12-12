@@ -99,7 +99,8 @@ export function getPreviewLayers(
   for (const id of order) {
     switch (id) {
       case "background":
-        layers.push({ kind: "asset", id, path: template.background.path, ...card });
+        layers.push({ kind: "asset", id, path: template.background.path, ...card,
+          ...(template.layout.backgroundFit && { contain: template.layout.backgroundFit }) });
         break;
       case "frame":
         layers.push({ kind: "asset", id, path: frame.asset.path, ...card,

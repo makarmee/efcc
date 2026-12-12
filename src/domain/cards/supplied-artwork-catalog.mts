@@ -90,7 +90,7 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
     stars: { mode: "embedded" },
     layout: {
       frameFit: { x: 0, y: 0, width: 480, height, verticalAlign: "bottom" },
-      imageFit: { width: 332, height: 438 },
+      imageFit: { width: 332, height: 356 },
       imageAnchor: { x: 240, y: 338 },
       teamMark: { x: 385, y: 42, width: 58, height: 58 },
     },

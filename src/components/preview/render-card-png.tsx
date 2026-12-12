@@ -2,10 +2,18 @@ import type { Layer as KonvaLayer } from "konva/lib/Layer";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Layer, Stage } from "react-konva";
-import type { ExportPlan } from "../../domain/export/export-model.mts";
+import type { CardTemplate } from "../../domain/cards/template.mts";
+import type { PngOutput } from "../../domain/export/export-model.mts";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
-import { StaticPlayerImage } from "./player-image-art";
-import type { ExportArtwork } from "./prepare-card-export.mts";
+import { StaticPlayerImage, type CompositionPlayer } from "./player-image-art";
+import type { PreviewLayer } from "./preview-model.mts";
+
+export type CompositionArtwork = {
+  layers: readonly PreviewLayer[];
+  artwork: React.ComponentProps<typeof CardComposition>["artwork"];
+  teamArtwork?: HTMLImageElement;
+  players: readonly CompositionPlayer[];
+};
 
 function encodePng(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
@@ -23,7 +31,7 @@ function encodePng(canvas: HTMLCanvasElement) {
   });
 }
 
-export async function renderCardPng(plan: ExportPlan, assets: ExportArtwork, signal: AbortSignal) {
+export async function renderCardPng(plan: { template: CardTemplate; output: PngOutput }, assets: CompositionArtwork, signal: AbortSignal) {
   signal.throwIfAborted();
   const { template, output } = plan;
   const { width, height } = template.dimensions;
@@ -38,9 +46,8 @@ export async function renderCardPng(plan: ExportPlan, assets: ExportArtwork, sig
       <Stage width={0} height={0}>
         <Layer ref={(node) => { layer = node; }} {...getCardClip(template)} listening={false}>
           <CardComposition scene={scene} artwork={assets.artwork} teamArtwork={assets.teamArtwork} fontsResolved
-            players={assets.players.map(({ layer, asset }) => (
-              <StaticPlayerImage key={layer.id} layer={layer} dimensions={asset.dimensions}
-                image={asset.resource.image} fit={template.layout.imageFit} />
+            players={assets.players.map((player) => (
+              <StaticPlayerImage key={player.layer.id} {...player} fit={template.layout.imageFit} />
             ))} />
         </Layer>
       </Stage>,

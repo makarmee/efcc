@@ -70,7 +70,8 @@ export async function prepareCardExport(plan: ExportPlan, runtime: EditorImageRu
     waitForPlayers(project, runtime, signal),
     prepareCardFonts(layers),
   ]));
-  return { layers, artwork: Object.fromEntries(sources), teamArtwork, players };
+  return {
+    layers, artwork: Object.fromEntries(sources), teamArtwork,
+    players: players.map(({ layer, asset }) => ({ layer, dimensions: asset.dimensions, image: asset.resource.image })),
+  };
 }
-
-export type ExportArtwork = Awaited<ReturnType<typeof prepareCardExport>>;

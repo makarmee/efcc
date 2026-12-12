@@ -4,6 +4,12 @@ import type { PlayerImage } from "../../domain/cards/player-image.mts";
 import type { ImageResource } from "../../domain/images/browser-png.mts";
 import { fitPlayerImage, getPlayerImageGeometry } from "../../domain/images/image-geometry.mts";
 
+export type CompositionPlayer = {
+  layer: PlayerImage;
+  dimensions: CardDimensions;
+  image: ImageResource["image"];
+};
+
 export function getPlayerPlacement(layer: PlayerImage, base: CardDimensions) {
   const { x, y, scale, rotation } = layer.transform;
   if (![x, y, base.width * scale, base.height * scale, rotation].every(Number.isFinite)) return undefined;
@@ -17,9 +23,7 @@ export function PlayerImageArt({ image, geometry }: {
   return <KonvaImage image={image} {...geometry} listening={false} />;
 }
 
-export function StaticPlayerImage({ layer, dimensions, image, fit }: {
-  layer: PlayerImage; dimensions: CardDimensions; image: ImageResource["image"]; fit: CardDimensions;
-}) {
+export function StaticPlayerImage({ layer, dimensions, image, fit }: CompositionPlayer & { fit: CardDimensions }) {
   const base = fitPlayerImage(dimensions, fit);
   const placement = getPlayerPlacement(layer, base);
   if (!placement) throw new Error("A player image transform is too large to draw. Reduce its scale and try again.");

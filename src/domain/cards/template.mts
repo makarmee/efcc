@@ -121,6 +121,7 @@ export const templateLayoutSchema = z.strictObject({
   teamMark: teamMarkLayoutSchema,
   imageFit: cardDimensionsSchema,
   imageAnchor: pointSchema.optional(),
+  backgroundFit: containedArtworkSchema.optional(),
   frameFit: containedArtworkSchema.optional(),
 });
 export type TemplateLayout = z.infer<typeof templateLayoutSchema>;
