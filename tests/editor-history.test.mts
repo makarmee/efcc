@@ -113,6 +113,27 @@ test("capacity is shared by undo and redo, with oldest past entries evicted", ()
   assert.equal(project().player.name, "Player 4");
 });
 
+test("the default history retains exactly 50 valid edits across a rapid 75-edit sequence", () => {
+  const { store, state, actions, project, undoCount, redoCount } = setup();
+  for (let i = 1; i <= 75; i++) {
+    actions.setPlayerName(`Player ${i}`);
+    assert.equal(store.selectors.draftValidation(state()).success, true);
+  }
+  assert.deepEqual([undoCount(), redoCount()], [50, 0]);
+  for (let i = 74; i >= 25; i--) {
+    assert.equal(actions.undo().status, "applied");
+    assert.equal(project().player.name, `Player ${i}`);
+    assert.equal(store.selectors.draftValidation(state()).success, true);
+  }
+  assert.equal(actions.undo().status, "noop");
+  for (let i = 26; i <= 75; i++) {
+    assert.equal(actions.redo().status, "applied");
+    assert.equal(project().player.name, `Player ${i}`);
+    assert.equal(store.selectors.draftValidation(state()).success, true);
+  }
+  assert.equal(actions.redo().status, "noop");
+});
+
 test("snapshots are immutable, serializable, and isolated per editor", () => {
   const first = setup();
   const second = setup();

@@ -1,0 +1,33 @@
+# EFCC Phase 13 release readiness
+
+**Public release remains blocked.** The tested local editor and production build meet the verified technical checks, and the PNG fallback defect is fixed. Artwork and font redistribution, embedded branding, and approved original club crests remain unresolved. The [QA report](testing-and-optimization.md) records the supported observations. The [SRS matrix](requirements-traceability.md) records coverage requirement by requirement.
+
+## Verified locally
+
+- [x] The editor opened all four supported card types. All 19 supplied templates and four frame IDs rendered in the development Lab. Stable identifiers and recorded asset hashes were preserved.
+- [x] Production Edge downloaded PNGs for all four types. Epic and Big Time matched preview pixels at 1×, 2× and 3× for both production ratios. The prototype remained available.
+- [x] The original malformed PNG regression was rejected on both Edge upload paths. Transparent input still uploaded. Firefox verified the default transparent input, persistence and reload path.
+- [x] Automation covered 75 history edits, conflict and replacement cases, IndexedDB retry and revision behavior, invalid records and immutable export snapshots.
+- [x] The default production Lab returned HTTP 404. Development calibration left the main project and saved record intact and kept guides and references out of exported pixels.
+- [x] All 162 tests, typecheck, lint, production build and diff whitespace check passed. The registry audit returned zero advisories at the time of the check.
+- [x] No critical technical defect was confirmed in the exercised scope.
+
+## Open issues and release checklist
+
+| Severity | Open issue | Evidence and impact | Next action |
+| --- | --- | --- | --- |
+| High | Card artwork and font redistribution | The local intake contains no verified rights grant for public hosting or distribution of affected output. Individual files under `public/` can be retrieved directly from the host. | Obtain written clearance for each relevant artwork and font use, or replace affected assets with approved material before a public release. |
+| High | Embedded branding and the SRS logo exclusion | The frame plaque has stylized e-like booster marks and the two World Cup backgrounds have a prominent mark. The SRS logo exclusion remains unresolved. | Have the owner identify the marks against the rule and approve compatible alternate artwork where required. |
+| Medium | Original clubs | The catalog offers fictional club fixtures. FR-031 and FR-036 remain blocked, and the club part of AC-009 has partial evidence. | Obtain authorized original club artwork and permission. Verify provenance and stable IDs before import. |
+| Medium | Provisional card composition | The supplied set has no authoritative finished-card references. Current frame pairings, typography, portrait clearance, badges and source-card fidelity are provisional. | Obtain approved references and calibrate individual templates while preserving IDs and stored transforms. |
+| Medium | Physical devices and browser breadth | Edge and Firefox coverage is confined to the documented Windows runs. Chrome, Safari, physical touch, virtual keyboards and OS Web Share targets were unavailable. | Run the export, touch, file picker, viewport, and native share checks on desktop Chrome, macOS Safari, Android Chrome and iOS Safari. |
+| Medium | Accessibility coverage | Keyboard and sampled contrast passed where exercised. Screen reader announcements, full focus obscuration, browser zoom and contrast/target coverage are incomplete. | Run the full WCAG 2.2 AA review and manual VoiceOver/NVDA checks on representative editor flows. |
+| Medium | Browser-side PNG compatibility and resource limits | Shared raster checks resolve the specific decoder discrepancy. Older browser engines without the inflater cannot accept uploads. Unused final IDAT padding is rejected. Ancillary decoding and actual process memory peaks remain unmeasured. | Benchmark near-limit files on lower-memory devices and cover metadata/color-profile edge cases. Evaluate a bounded validator for any specifically supported older engines if required. |
+| Medium | Abrupt termination and storage failures | Unit tests covered quota and access failure. Browser reload, Firefox process restart and a live two-tab conflict/replacement worked. Abrupt termination can lose uncommitted edits. OS restart during an active save remains open. | Run real profiles through interrupted transactions and quota. Verify that the last committed revision and recovery messaging survive. |
+| Low | National flag permissions and usage | The 34 SVGs match audited upstream files and the retained MIT notice. Flag/emblem presentation and any usage restrictions for intended publication remain a release decision. | Keep the upstream notice and review intended display context and applicable flag use before publishing. |
+| Low | Historical Turbopack `instant` errors | The symptoms were recorded historically and did not recur in the main development and production QA runs. | Keep framework settings enabled. Capture the nested cause, reproduction and build identity if the error recurs. |
+| Low | Performance attribution | Startup samples had different machine load. Script transfer grew 510 B in the observed first capture. Heavy supplied-card process memory and export timings lack a clean comparison. | Repeat on an idle host and a constrained mobile device with fixed projects before optimizing. |
+
+[Production artwork review](production-assets.md) · [Flag and club provenance](team-assets.md) · [Template visual status](template-calibration.md)
+
+The current intake preserves supplied artwork and leaves Ballon d’Or and World Class unclassified. Phase 13 ended with local verification and documentation.

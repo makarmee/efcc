@@ -38,4 +38,4 @@ The header exposes the current Undo and Redo availability. Use Ctrl+Z or Cmd+Z t
 
 ## Known limitations
 
-History ends when the editor session closes or reloads. The last committed card can still restore from IndexedDB. A same-tab navigation can keep the editor cached. While it is hidden, the runtime closes decoded resources and retains the bounded originals that the editor will need on return. The entry limit remains provisional. The image-element fallback can accept a malformed PNG stream that the bitmap decoder rejects. Broader cross-browser PNG validation is deferred to Phase 13.
+History ends when the editor session closes or reloads. The last committed card can still restore from IndexedDB. A same-tab navigation can keep the editor cached. While it is hidden, the runtime closes decoded resources and retains the bounded originals that the editor will need on return. The entry limit remains provisional. Restoration from IndexedDB validates originals before either browser decoder runs. [PNG validation and limits](image-editor.md#upload-and-validation)

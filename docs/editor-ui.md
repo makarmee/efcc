@@ -113,7 +113,7 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Undo and Redo | Available in the header for retained edits |
 | Export | Download a PNG from the header at 1×, 2×, or 3× template resolution |
 | Player information and font sizes | Available in Player Information and Typography |
-| Club or national team | Search and select from the development team catalog |
+| Club or national team | Search and select imported national flags or fictional club fixtures. [Team asset catalog](team-assets.md) |
 | Image editing | Upload, order, transform, and crop transparent PNG layers |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 

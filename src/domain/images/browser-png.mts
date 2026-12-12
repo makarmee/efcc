@@ -1,5 +1,5 @@
 import type { CardDimensions } from "../cards/card-rules.mts";
-import { hasTransparentPixel, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngSize, type PngLimits } from "./png.mts";
+import { hasTransparentPixel, PLAYER_PNG_LIMITS, validatePngRaster, validatePngSize, type PngLimits } from "./png.mts";
 
 export type ImageHitMask = { width: number; height: number; runs: readonly (readonly [number, number, number])[] };
 type DecodedPng = {
@@ -10,13 +10,6 @@ export type ImageResource = DecodedPng & {
   thumbnailUrl: string;
   mask: ImageHitMask;
 };
-
-async function inspectPng(file: Blob, limits?: PngLimits) {
-  validatePngSize(file.size);
-  const dimensions = readPngDimensions(await file.slice(0, 33).arrayBuffer(), limits);
-  validatePngChunks(await file.arrayBuffer(), limits !== undefined);
-  return dimensions;
-}
 
 async function decodeElement(blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -82,7 +75,7 @@ async function decodePng(blob: Blob, dimensions: CardDimensions, checkAlpha: boo
 }
 
 export async function loadTransparentPng(file: File) {
-  return decodePng(file, await inspectPng(file), true);
+  return decodePng(file, await inspectPlayerPng(file), true);
 }
 
 async function smallPreview(image: CanvasImageSource, dimensions: CardDimensions) {
@@ -135,8 +128,9 @@ export async function decodeImageResource(blob: Blob, dimensions: CardDimensions
   }
 }
 
-export function inspectPlayerPng(blob: Blob, limits = PLAYER_PNG_LIMITS) {
-  return inspectPng(blob, limits);
+export async function inspectPlayerPng(blob: Blob, limits: PngLimits = PLAYER_PNG_LIMITS) {
+  validatePngSize(blob.size);
+  return validatePngRaster(await blob.arrayBuffer(), limits);
 }
 
 export async function preparePlayerPng(file: File, beforeDecode: (dimensions: CardDimensions) => void, limits = PLAYER_PNG_LIMITS) {

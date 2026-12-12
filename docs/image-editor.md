@@ -4,9 +4,9 @@
 
 Player Images accepts files from the native chooser or the drop area. The chooser supports multiple files for templates with more than one slot. The editor processes one batch at a time, in file order. It reports the result for each rejected file. Each valid file takes the next available slot. The editor adds the new layer at the front and selects it.
 
-The main editor and the prototype share the PNG validator and decoder. The file limit is 10 MiB (10 × 1024 × 1024 bytes), the existing 10 MB convention. The validator reads the PNG signature and IHDR before it reads the remaining bytes. It checks chunk boundaries, order, and CRCs. The browser decodes the image, and the validator compares its dimensions with IHDR. It then reads pixels in tiles of up to 512 × 512. The PNG must have at least one pixel with an alpha value below 255. The filename and MIME type do not determine acceptance. [W3C PNG specification](https://www.w3.org/TR/png-3/)
+The main editor and the prototype share the PNG validator and decoder. The file limit is 10 MiB (10 × 1024 × 1024 bytes), the existing 10 MB convention. The validator checks the signature, IHDR, dimensions, chunk boundaries, critical chunk order and CRCs. It then streams the combined IDAT raster through the browser's zlib inflater. It checks the expected scanline lengths and filter bytes, including interlaced images, and stops when the data exceeds the raster dimensions. The browser decodes the validated image, and the validator compares its dimensions with IHDR. It reads pixels in tiles of up to 512 × 512 and requires at least one pixel with alpha below 255. The filename and MIME type do not determine acceptance. [W3C PNG specification](https://www.w3.org/TR/png-3/)
 
-The main editor accepts still PNGs. It rejects APNG animation chunks before decode to keep the allocation tied to one image. All processing occurs in the browser. The registry retains the original bytes.
+Both upload surfaces accept still PNGs and reject APNG animation chunks before decode. Strict zlib validation also rejects unused bytes after the compressed raster, even if a viewer tolerates padding in the final IDAT chunk. All processing occurs in the browser. The registry retains the original bytes. [Compression Standard](https://compression.spec.whatwg.org/#supported-formats)
 
 ### Development size limits
 
@@ -23,7 +23,7 @@ The image limit applies before decode. At four bytes per pixel, 8 million pixels
 
 ## Runtime assets
 
-Each editor owns an [image registry](../src/domain/images/editor-image-runtime.mts). The registry holds the original Blob, filename, PNG MIME type, dimensions, and stable asset ID. A ready entry holds a decoded bitmap and a small thumbnail URL. The decoder uses `createImageBitmap` when available. In Edge, it rejects malformed image data that the image element accepted. Browsers without `createImageBitmap` use the image element decoder. The project stores layer IDs, asset IDs, and transformations.
+Each editor owns an [image registry](../src/domain/images/editor-image-runtime.mts). The registry holds the original Blob, filename, PNG MIME type, dimensions, and stable asset ID. A ready entry holds a decoded image and a small thumbnail URL. The decoder uses `createImageBitmap` when available and the image element decoder otherwise. Both branches run after shared validation. Upload and original revalidation during draft restoration require `DecompressionStream` support. The project stores layer IDs, asset IDs, and transformations. [Browser availability for DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream)
 
 Multiple layers can reference one asset. When its last current layer disappears, the registry releases the decoded resource and revokes the thumbnail URL. Undo, Redo, and active transaction references pin the original within the shared session budget. An original can decode again if a later composition references it.
 
@@ -59,4 +59,4 @@ A conflict dialog can identify real uploaded layers by filename and thumbnail. C
 
 See [editor history](editor-history.md) for pinning, byte-budget eviction, and restore behavior. [IndexedDB persistence](project-persistence.md) saves original Blobs and metadata by asset ID. Saves and PNG exports hold their original images until the operation finishes. The preview and export share the same card composition.
 
-The image-element fallback accepted a malformed stream that Edge's bitmap decoder rejected. Cross-browser decoder validation is deferred to Phase 13.
+Phase 13 reproduced the image-element discrepancy in Edge and verified rejection through both application upload paths. The raster check bounds image data. The browser decoder still interprets ancillary metadata and color profiles. [Phase 13 PNG findings](testing-and-optimization.md#png-validation-and-image-resources)

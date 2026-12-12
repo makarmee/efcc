@@ -9,7 +9,7 @@ import { createEditorImageRuntime } from "../src/domain/images/editor-image-runt
 import {
   cropFromEdges, fitPlayerImage, getCropEdges, getPlayerImageGeometry, getVisibleHitRects, parseTransformNumber,
 } from "../src/domain/images/image-geometry.mts";
-import { hasTransparentPixel, MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngSize } from "../src/domain/images/png.mts";
+import { hasTransparentPixel, MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngRaster, validatePngSize } from "../src/domain/images/png.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
@@ -54,6 +54,50 @@ test("file bytes and decoded PNG dimensions have independent limits", () => {
   assert.throws(() => readPngDimensions(png(3_000, 3_000), PLAYER_PNG_LIMITS), /8,000,000/);
   assert.throws(() => readPngDimensions(png(0, 1), PLAYER_PNG_LIMITS), /invalid image header/);
   assert.deepEqual(readPngDimensions(png(4_096, 1_600), PLAYER_PNG_LIMITS), { width: 4096, height: 1600 });
+});
+
+test("CRC-valid IDAT chunks still need one complete zlib raster with valid filters", async () => {
+  const header = Buffer.from(png().slice(0, 33));
+  const compressed = deflateSync(Buffer.alloc(5));
+  const badAdler = Buffer.from(compressed);
+  badAdler[badAdler.length - 1] ^= 1;
+  for (const payload of [
+    Buffer.from([0, 1, 2, 3, 4]),
+    badAdler,
+    compressed.subarray(0, -1),
+    deflateSync(Buffer.alloc(4)),
+    deflateSync(Buffer.alloc(5, 5)),
+    deflateSync(Buffer.alloc(4 * 1024 * 1024)),
+  ]) {
+    const file = Uint8Array.from(Buffer.concat([header, chunk("IDAT", payload), chunk("IEND")])).buffer;
+    assert.doesNotThrow(() => validatePngChunks(file));
+    await assert.rejects(validatePngRaster(file), /corrupted/);
+  }
+  const split = Uint8Array.from(Buffer.concat([
+    header, chunk("IDAT"), chunk("IDAT", compressed.subarray(0, 1)),
+    chunk("IDAT"), chunk("IDAT", compressed.subarray(1)), chunk("IEND"),
+  ])).buffer;
+  assert.deepEqual(await validatePngRaster(split), { width: 1, height: 1 });
+});
+
+test("raster validation accounts for packed scanlines, 16-bit samples, and Adam7 passes", async () => {
+  for (const [width, height, depth, color, interlace, rasterBytes] of [
+    [9, 2, 1, 0, 0, 6],
+    [2, 2, 16, 6, 0, 34],
+    [3, 3, 8, 6, 1, 42],
+  ]) {
+    const prefix = Buffer.from(png().slice(0, 8));
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width);
+    header.writeUInt32BE(height, 4);
+    header[8] = depth;
+    header[9] = color;
+    header[12] = interlace;
+    const file = Uint8Array.from(Buffer.concat([
+      prefix, chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.alloc(rasterBytes))), chunk("IEND"),
+    ])).buffer;
+    assert.deepEqual(await validatePngRaster(file), { width, height });
+  }
 });
 
 test("transparency requires at least one pixel with alpha below 255", () => {

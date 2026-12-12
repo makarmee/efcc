@@ -28,7 +28,7 @@ When the document becomes hidden, on `pagehide`, and when the editor is detached
 
 Projects and uploaded image bytes remain in the current browser profile and origin. The save path uses no network storage or image processing. The theme keeps its existing Local Storage settings. Browser storage can be cleared or evicted. `navigator.storage.estimate()` reports an origin-wide estimate whose available space can change. EFCC uses actual transaction results for quota handling and leaves browser persistence permissions to the user. [Storage estimates](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate) · [Browser quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
-Restoration uses the existing PNG checks. The image-element fallback can accept malformed streams that the bitmap decoder rejects. Broader decoder compatibility testing remains scheduled for Phase 13.
+Restoration checks each stored original's PNG structure and raster before either browser decoder runs. A validation or decoder failure uses the existing recovery path, which retains the saved record. [PNG validation and browser coverage](testing-and-optimization.md#png-validation-and-image-resources)
 
 ## Performance findings
 
