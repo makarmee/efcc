@@ -6,6 +6,8 @@ import { completedCardIssues, DEFAULT_EXPORT_SCALE, defaultPngName, getPngOutput
 import { canSharePng, downloadPng, sharePng } from "../../domain/export/file-actions.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { playerImageIssues, prepareCardExport } from "../preview/prepare-card-export.mts";
+import { getPreviewLayers } from "../preview/preview-model.mts";
+import { CARD_FONT_FALLBACK_NOTICE, usesCardFontFallback } from "../preview/rendering-assets.mts";
 import { useLiveImageRegistry } from "./image-assets-provider";
 import { textInputClass } from "./use-field-input";
 
@@ -46,6 +48,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
   const filename = sanitizePngName(name ?? defaultName, defaultName);
   const issues = completedCardIssues(store, store.getState());
   const playerIssues = playerImageIssues(project, runtime.get);
+  const usesFallback = template && frame && usesCardFontFallback(getPreviewLayers(template, frame, project.player, project.typography));
   let dimensionIssue: string | undefined;
   if (template) {
     try { getPngOutput(template.dimensions, scale); } catch (error) { dimensionIssue = describe(error); }
@@ -131,6 +134,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
                 {playerIssues.map((issue) => <li key={issue}>{issue}</li>)}
               </ul>
             )}
+            {usesFallback && <p className="text-sm text-muted">{CARD_FONT_FALLBACK_NOTICE}</p>}
             <fieldset className="space-y-2" disabled={status.busy || sharing} aria-describedby={`${id}-size`}>
               <legend className="text-sm font-medium">Resolution</legend>
               <div className="grid grid-cols-3 gap-2">

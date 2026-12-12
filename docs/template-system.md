@@ -26,7 +26,7 @@ A series identifies its card type. A template identifies its series and lists co
 
 Epic and Big Time support multiple images. Show Time and Highlight use exactly one image in a completed card. A template can set a stricter image range.
 
-An `AssetReference` has a kind and a local path under `/assets/`. The path maps to a file under `public/assets/`. Asset kinds cover backgrounds, frames, both thumbnail types, fonts, club logos, national flags, and fixed decorations. Frames can include a descriptive booster label. The frame artwork contains the boosters.
+An `AssetReference` has a kind and a local public path. The general schema uses `/assets/`. Template backgrounds and frames can also reference the original raster paths under `/backgrounds/`, and template fonts can reference the supplied root-level font paths. Supplied backgrounds and frame assets carry stable IDs independent of their paths and catalog display names. Frames can include a descriptive booster label. The frame artwork contains the boosters. [Supplied artwork mappings](production-assets.md)
 
 The [development catalog](../src/domain/cards/fixtures/development-catalog.mts) uses original placeholder graphics from `public/assets/template-fixtures/`. Production catalog entries require approved assets. Catalog schema validation checks path format and asset kind. The fixture tests check that the referenced files exist.
 
@@ -70,7 +70,7 @@ The Show Time fixture rotates its player name and puts its frame below the image
 | Transform order | Crop in source coordinates, map to the base fit, flip, scale, rotate, then translate to the card position. The original image remains intact. |
 | Image order | The first image is at the back. The last image is at the front within the `player-images` layer. |
 
-The template lists layers from back to front. The background comes first. The other layers can move within the order, including the frame and player images. A fixed star element specifies exactly five stars and requires frames with zero embedded stars. An embedded star configuration requires five stars in each compatible frame and omits the separate star layer. Only Big Time includes the date layer.
+The template lists layers from back to front. The background comes first. The other layers can move within the order, including the frame and player images. A frame can override its position relative to player images. When the template supplies `layout.frameFit`, the renderer fits the frame proportionally inside that box. Templates can set an `imageAnchor` for initial player placement and image transform resets. A fixed star element specifies exactly five stars and requires frames with zero embedded stars. An embedded star configuration requires five stars in each compatible frame and omits the separate star layer. Only Big Time includes the date layer.
 
 ## Draft and completed-card validation
 

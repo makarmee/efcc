@@ -388,7 +388,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         if (!parsed.success) return invalid(parsed.error);
         const { id, assetId, transform, select } = parsed.data;
         const template = currentTemplate();
-        const initialTransform = transform ?? (template && createDefaultImageTransform(template.dimensions));
+        const initialTransform = transform ?? (template && createDefaultImageTransform(template.dimensions, template.layout.imageAnchor));
         if (!initialTransform) return missing("templateId", "Choose a template to use the default image transform.");
         const { project } = get();
         const image = { id, assetId, transform: initialTransform };
@@ -435,7 +435,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       resetImageTransform(id) {
         const template = currentTemplate();
         return template
-          ? changeTransform(id, () => createDefaultImageTransform(template.dimensions))
+          ? changeTransform(id, () => createDefaultImageTransform(template.dimensions, template.layout.imageAnchor))
           : missing("templateId", "Choose a template to reset the image transform.");
       },
       setFontSize(field, size, group) {

@@ -1,0 +1,190 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { test } from "node:test";
+import { getPreviewLayers, fitTeamMark } from "../src/components/preview/preview-model.mts";
+import { cardFontFamily, prepareCardFonts, usesCardFontFallback } from "../src/components/preview/rendering-assets.mts";
+import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
+import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
+import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
+import { listCompatibleFrames, resolveDefaultFrame } from "../src/domain/cards/registry.mts";
+import { mainCardCatalog, suppliedArtworkCatalog } from "../src/domain/cards/supplied-artwork-catalog.mts";
+import { cardTemplateSchema } from "../src/domain/cards/template.mts";
+import { getPngOutput } from "../src/domain/export/export-model.mts";
+import { ACTIVE_PROJECT, decodeProjectRecord, RECORD_VERSION } from "../src/domain/persistence/records.mts";
+import { createEditorStore } from "../src/stores/editor-store.mts";
+
+const catalog = templateCatalogSchema.parse(mainCardCatalog);
+const { frames, templates } = templateCatalogSchema.parse(suppliedArtworkCatalog);
+const epic = templates.find(({ id }) => id === "supplied-epic-27")!;
+const bigTime = templates.find(({ id }) => id === "supplied-big-time-24")!;
+const teamCatalog = developmentTeams;
+const publicFile = (url: string) => new URL(`../public${url}`, import.meta.url);
+
+test("the supplied catalog validates across all four types and preserves independent frame and background identities", () => {
+  assert.equal(templates.length, 19);
+  assert.deepEqual(suppliedArtworkCatalog.series.map(({ cardType }) => cardType).filter((type, i, types) => types.indexOf(type) === i),
+    ["epic", "big-time", "show-time", "highlight"]);
+  assert.deepEqual(frames.map(({ id, asset }) => [id, asset.id, asset.path]), [
+    ["supplied-frame-blue", "frame-art-blue", "/backgrounds/frameblue.webp"],
+    ["supplied-frame-blue-blue", "frame-art-blue-blue", "/backgrounds/frameblueblue.webp"],
+    ["supplied-frame-blue-gold", "frame-art-blue-gold", "/backgrounds/framebluegold.webp"],
+    ["supplied-frame-blue-orange", "frame-art-blue-orange", "/backgrounds/frameblueorange.webp"],
+  ]);
+  const backgrounds = templates.map(({ background }) => background);
+  assert.equal(new Set(backgrounds.map(({ id }) => id)).size, templates.length);
+  assert.equal(new Set(backgrounds.map(({ path }) => path)).size, templates.length);
+  const registered = new Set(backgrounds.map(({ path }) => path));
+  for (const file of ["epic24", "epic25", "bigtime26", "bigtime27", "bigtimeworldcup26", "showtimeworldcup26"]) {
+    assert.ok(registered.has(`/backgrounds/${file}.webp`));
+  }
+  for (const { path } of [...backgrounds, ...frames.map(({ asset }) => asset)]) {
+    assert.ok(existsSync(publicFile(path)), path);
+  }
+});
+
+test("supplied paths stay local and asset identity can survive a file-reference change", () => {
+  assert.equal(epic.background.id, "background-epic-27");
+  assert.equal(epic.background.path, "/backgrounds/epic27.webp");
+  for (const path of ["https://example.test/epic.webp", "//example.test/epic.webp", "/backgrounds/../epic.webp", "/backgrounds/%2e%2e/epic.webp"]) {
+    assert.equal(cardTemplateSchema.safeParse({ ...epic, background: { ...epic.background, path } }).success, false);
+  }
+
+  const store = createEditorStore(catalog, teamCatalog);
+  const snapshot = store.getState().project;
+  const replacement = templateCatalogSchema.parse({
+    ...catalog,
+    templates: catalog.templates.map((item) => item.id === epic.id
+      ? { ...item, background: { ...epic.background, path: "/backgrounds/replacement.webp" } }
+      : item),
+  });
+  const newStore = createEditorStore(replacement, teamCatalog);
+  const restored = newStore.parseProject(snapshot);
+  assert.deepEqual(restored, snapshot);
+  assert.equal(replacement.templates.find(({ id }) => id === restored.selection.templateId)?.background.id, epic.background.id);
+});
+
+test("both artwork aspect ratios and template export sizes stay exact through all scales", () => {
+  const tallFiles = new Set([
+    "epic24.webp", "epic25.webp", "epic26.webp",
+    "bigtime24.webp", "bigtime25.webp", "bigtime26.webp", "bigtime27.webp",
+    "showtime23.webp", "showtime24.webp", "showtime26.webp",
+  ]);
+  for (const template of templates) {
+    const file = template.background.path.split("/").at(-1)!;
+    assert.deepEqual(template.dimensions, { width: 480, height: tallFiles.has(file) ? 688 : 680 }, template.id);
+  }
+  assert.deepEqual([1, 2, 3].map((scale) => getPngOutput(epic.dimensions, scale)), [
+    { width: 480, height: 680, pixelRatio: 1 }, { width: 960, height: 1360, pixelRatio: 2 }, { width: 1440, height: 2040, pixelRatio: 3 },
+  ]);
+  assert.deepEqual([1, 2, 3].map((scale) => getPngOutput(bigTime.dimensions, scale)), [
+    { width: 480, height: 688, pixelRatio: 1 }, { width: 960, height: 1376, pixelRatio: 2 }, { width: 1440, height: 2064, pixelRatio: 3 },
+  ]);
+});
+
+test("provisional combinations use only supplied frames, keep embedded stars, and contain frame artwork", () => {
+  const player = createEditorStore(catalog, teamCatalog).getState().project.player;
+  for (const template of templates) {
+    assert.equal(template.provisional, true);
+    assert.deepEqual(listCompatibleFrames(catalog, template.id).map(({ id }) => id), frames.map(({ id }) => id));
+    assert.equal(resolveDefaultFrame(catalog, template.id)?.id, "supplied-frame-blue");
+    for (const frame of frames) {
+      assert.equal(frame.embeddedStars, 5);
+      assert.deepEqual(template.stars, { mode: "embedded" });
+      const layers = getPreviewLayers(template, frame, player, {});
+      assert.equal(layers.some(({ id }) => id === "stars"), false);
+      assert.ok(layers.findIndex(({ id }) => id === "frame") > layers.findIndex(({ id }) => id === "player-images"));
+      const layer = layers.find(({ id }) => id === "frame");
+      assert.equal(layer?.kind, "asset");
+      if (layer?.kind !== "asset" || !layer.contain) assert.fail("The supplied frame needs a contain box");
+      const box = layer.contain;
+      const result = fitTeamMark(box, { width: 1452, height: 2048 });
+      assert.equal(result.width / result.height, 1452 / 2048);
+      assert.equal(box.y + result.y + result.height, template.dimensions.height);
+    }
+  }
+  const under = getPreviewLayers(epic, { ...frames[0], playerOrder: "below" }, player, {});
+  assert.ok(under.findIndex(({ id }) => id === "frame") < under.findIndex(({ id }) => id === "player-images"));
+});
+
+test("local font faces are configured per field and warn when code points need fallback", async (context) => {
+  for (const template of templates) {
+    for (const style of Object.values(template.typography)) {
+      assert.ok(style?.fontAsset);
+      const { path, fallbackPaths, unicodeRange } = style.fontAsset;
+      assert.deepEqual([path, ...fallbackPaths].map((source) => source.split(".").at(-1)), ["woff2", "woff", "ttf"]);
+      assert.ok(unicodeRange);
+      for (const source of [path, ...fallbackPaths]) assert.ok(existsSync(publicFile(source)), source);
+    }
+  }
+  assert.deepEqual(Object.values(bigTime.typography).map(({ fontFamily, fontWeight }) => [fontFamily, fontWeight]), [
+    ["eFootball Sans", 400], ["eFootball Stencil", 400], ["eFootball Sans", 700], ["eFootball Sans", 300],
+  ]);
+
+  const player = createEditorStore(catalog).getState().project.player;
+  const sample = getPreviewLayers(epic, frames[0], { ...player, name: "João Félix" }, {});
+  const unsupported = getPreviewLayers(epic, frames[0], { ...player, name: "山田" }, {});
+  assert.equal(usesCardFontFallback(sample), false);
+  assert.equal(usesCardFontFallback(unsupported), true);
+  const node = sample.find((layer) => layer.kind === "text" && layer.id === "name");
+  if (node?.kind !== "text") assert.fail("A name layer is required");
+  assert.match(cardFontFamily(node), /, system-ui, sans-serif$/);
+
+  const sourceFiles: string[] = [];
+  let fail = true;
+  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const oldFontFace = Object.getOwnPropertyDescriptor(globalThis, "FontFace");
+  context.after(() => {
+    if (oldDocument) Object.defineProperty(globalThis, "document", oldDocument);
+    else Reflect.deleteProperty(globalThis, "document");
+    if (oldFontFace) Object.defineProperty(globalThis, "FontFace", oldFontFace);
+    else Reflect.deleteProperty(globalThis, "FontFace");
+  });
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { fonts: { add() {} } } });
+  Object.defineProperty(globalThis, "FontFace", { configurable: true, value: class {
+    constructor(_family: string, sources: string, descriptors: FontFaceDescriptors) {
+      sourceFiles.push(sources);
+      assert.equal(descriptors.weight, "400");
+      assert.match(descriptors.unicodeRange, /^U\+/);
+    }
+    async load() {
+      if (fail) throw new Error("mock font failed");
+      return this;
+    }
+  } });
+  await assert.rejects(prepareCardFonts(sample), /eFootball Sans.*could not be loaded/);
+  fail = false;
+  await prepareCardFonts(sample);
+  await prepareCardFonts(unsupported);
+  assert.equal(sourceFiles.length, 2);
+  assert.match(sourceFiles[0], /Regular\.woff2.*Regular\.woff".*Regular\.ttf/);
+});
+
+test("template transitions keep compatible frame IDs and legacy persisted projects restore without conversion", () => {
+  const store = createEditorStore(catalog, teamCatalog);
+  const actions = store.getState().actions;
+  assert.equal(store.getState().project.selection.templateId, epic.id);
+  assert.equal(actions.requestSelection({ kind: "frame", frameId: frames[3].id }).status, "applied");
+  assert.equal(actions.requestSelection({ kind: "template", templateId: "supplied-epic-24" }).status, "applied");
+  assert.equal(store.getState().project.selection.frameId, frames[3].id);
+  assert.equal(actions.addImageLayer({ id: "image-1", assetId: "source-1" }).status, "applied");
+  assert.deepEqual(store.getState().project.images[0].transform, {
+    x: 240, y: 338, scale: 1, rotation: 0, flipped: false, crop: { x: 0, y: 0, width: 1, height: 1 },
+  });
+  assert.equal(actions.requestSelection({ kind: "series", seriesId: "fixture-epic-series" }).status, "applied");
+  assert.equal(store.getState().project.selection.frameId, "fixture-frame-plain");
+
+  const fixtures = templateCatalogSchema.parse(developmentCatalog);
+  for (const template of fixtures.templates) {
+    assert.deepEqual(catalog.templates.find(({ id }) => id === template.id), template);
+    const legacy = createEditorStore(fixtures, teamCatalog);
+    const series = fixtures.series.find(({ id }) => id === template.seriesId)!;
+    legacy.getState().actions.requestSelection({ kind: "card-type", cardType: series.cardType });
+    legacy.getState().actions.requestSelection({ kind: "series", seriesId: template.seriesId });
+    legacy.getState().actions.requestSelection({ kind: "template", templateId: template.id });
+    const existing = legacy.getState().project;
+    assert.equal(existing.selection.templateId, template.id);
+    const saved = { id: ACTIVE_PROJECT, version: RECORD_VERSION, revision: 7, commitId: "legacy", savedAt: 1, snapshot: existing };
+    assert.deepEqual(decodeProjectRecord(saved, store.parseProject), saved);
+  }
+  for (const frame of fixtures.frames) assert.deepEqual(catalog.frames.find(({ id }) => id === frame.id), frame);
+});

@@ -41,7 +41,9 @@ export function PreviewWorkspace() {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border/40 px-4 py-3 sm:px-6 lg:px-7">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <h2 id="preview-heading" className="text-base font-semibold tracking-tight">Live Preview</h2>
-          <span className="rounded-full border border-border/45 bg-surface px-2 py-0.5 text-xs font-medium text-muted">Development fixtures</span>
+          {template && <span className="text-xs text-muted">
+            {template.provisional ? "Provisional artwork" : "Development fixtures"}
+          </span>}
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <div role="group" aria-label="Preview zoom" className="flex items-center rounded-control border border-border/60 bg-surface">

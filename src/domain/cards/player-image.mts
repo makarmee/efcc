@@ -32,10 +32,10 @@ export const playerImageSchema = z.strictObject({
 });
 export type PlayerImage = z.infer<typeof playerImageSchema>;
 
-export function createDefaultImageTransform({ width, height }: CardDimensions): ImageTransform {
+export function createDefaultImageTransform({ width, height }: CardDimensions, anchor?: { x: number; y: number }): ImageTransform {
   return {
-    x: width / 2,
-    y: height / 2,
+    x: anchor?.x ?? width / 2,
+    y: anchor?.y ?? height / 2,
     scale: 1,
     rotation: 0,
     flipped: false,

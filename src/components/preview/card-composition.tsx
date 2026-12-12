@@ -41,18 +41,23 @@ export function getCardScene(layers: readonly PreviewLayer[], card: CardDimensio
   });
 }
 
-export function CardComposition({ scene, artwork, teamArtwork, players, fontsReady }: {
+export function CardComposition({ scene, artwork, teamArtwork, players, fontsResolved }: {
   scene: ReturnType<typeof getCardScene>;
   artwork: Partial<Record<"background" | "frame" | "stars", HTMLImageElement>>;
   teamArtwork?: HTMLImageElement;
   players: ReactNode;
-  fontsReady: boolean;
+  fontsResolved: boolean;
 }) {
   return scene.map((layer) => {
     switch (layer.kind) {
-      case "asset":
-        return <KonvaImage key={layer.id} id={layer.id} image={artwork[layer.id]} listening={false}
-          x={layer.x} y={layer.y} width={layer.width} height={layer.height} />;
+      case "asset": {
+        const image = artwork[layer.id];
+        const box = layer.contain;
+        const fit = image && box && fitTeamMark(box, { width: image.naturalWidth, height: image.naturalHeight });
+        return <KonvaImage key={layer.id} id={layer.id} image={image} listening={false}
+          x={fit ? box.x + fit.x : layer.x} y={fit ? box.y + fit.y : layer.y}
+          width={fit?.width ?? layer.width} height={fit?.height ?? layer.height} />;
+      }
       case "team": {
         const { x, y, rotation } = layer.layout;
         return (
@@ -73,7 +78,7 @@ export function CardComposition({ scene, artwork, teamArtwork, players, fontsRea
         };
         return (
           <Group key={layer.id} x={x} y={y} rotation={rotation} listening={false} {...clip}>
-            <Text key={String(fontsReady)} id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
+            <Text key={String(fontsResolved)} id={layer.id} x={placement.offset} width={placement.textWidth} align={align}
               text={layer.value} fontFamily={layer.fontFamily} fontStyle={String(layer.style.fontWeight)} fontSize={layer.size}
               fill={layer.style.color} wrap="none" />
           </Group>

@@ -5,18 +5,33 @@ const assetKindSchema = z.enum([
   "background", "frame", "template-thumbnail", "frame-thumbnail", "font", "club-logo",
   "national-flag", "decoration",
 ]);
+const publicAssetPath = /^\/assets\/(?:[a-zA-Z0-9][a-zA-Z0-9._-]*\/)*[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 export const assetReferenceSchema = z.strictObject({
   kind: assetKindSchema,
-  path: z.string().regex(
-    /^\/assets\/(?:[a-zA-Z0-9][a-zA-Z0-9._-]*\/)*[a-zA-Z0-9][a-zA-Z0-9._-]*$/,
-    "Use a local public path under /assets/.",
-  ),
+  path: z.string().regex(publicAssetPath, "Use a local public path under /assets/."),
 });
 export type AssetReference = z.infer<typeof assetReferenceSchema>;
 
 function assetOf<Kind extends AssetReference["kind"]>(kind: Kind) {
   return assetReferenceSchema.extend({ kind: z.literal(kind) });
 }
+
+const suppliedArtworkPath = /^\/backgrounds\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:webp|png)$/;
+const suppliedFontPath = /^\/eFootball(?:Sans|Stencil)-[a-zA-Z]+\.(?:woff2?|ttf)$/;
+const localFontPath = z.string().regex(new RegExp(`${publicAssetPath.source}|${suppliedFontPath.source}`));
+
+function cardArtwork<Kind extends "background" | "frame">(kind: Kind) {
+  return assetOf(kind).extend({
+    id: idSchema.optional(),
+    path: z.string().regex(new RegExp(`${publicAssetPath.source}|${suppliedArtworkPath.source}`)),
+  });
+}
+
+const fontAssetSchema = assetOf("font").extend({
+  path: localFontPath,
+  fallbackPaths: z.array(localFontPath).readonly().optional(),
+  unicodeRange: z.string().regex(/^U\+[0-9A-F]{1,6}(?:-[0-9A-F]{1,6})?(?:, U\+[0-9A-F]{1,6}(?:-[0-9A-F]{1,6})?)*$/).optional(),
+});
 
 export const cardSeriesSchema = z.strictObject({
   id: idSchema,
@@ -28,10 +43,11 @@ export type CardSeries = z.infer<typeof cardSeriesSchema>;
 export const cardFrameSchema = z.strictObject({
   id: idSchema,
   name: z.string().trim().min(1),
-  asset: assetOf("frame"),
+  asset: cardArtwork("frame"),
   thumbnail: assetOf("frame-thumbnail").optional(),
   embeddedStars: z.literal([0, 5]),
   boosterLabel: z.string().trim().min(1).optional(),
+  playerOrder: z.enum(["above", "below"]).optional(),
 });
 export type CardFrame = z.infer<typeof cardFrameSchema>;
 
@@ -66,7 +82,7 @@ const fontSizesSchema = z.strictObject({
 
 const textStyleSchema = z.strictObject({
   fontFamily: z.string().trim().min(1),
-  fontAsset: assetOf("font").optional(),
+  fontAsset: fontAssetSchema.optional(),
   fontWeight: z.number().int().min(1).max(1000),
   color: z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color."),
   fontSize: fontSizesSchema,
@@ -90,9 +106,13 @@ export const typographySettingsSchema = z.strictObject({
 });
 export type TypographySettings = z.infer<typeof typographySettingsSchema>;
 
-const teamMarkLayoutSchema = rectangleSchema.extend({
+const containedArtworkSchema = rectangleSchema.extend({
   align: z.enum(["left", "center", "right"]).optional(),
   verticalAlign: z.enum(["top", "center", "bottom"]).optional(),
+});
+export type ContainedArtwork = z.infer<typeof containedArtworkSchema>;
+
+const teamMarkLayoutSchema = containedArtworkSchema.extend({
   rotation: z.number().optional(),
 });
 export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
@@ -100,6 +120,8 @@ export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
 export const templateLayoutSchema = z.strictObject({
   teamMark: teamMarkLayoutSchema,
   imageFit: cardDimensionsSchema,
+  imageAnchor: pointSchema.optional(),
+  frameFit: containedArtworkSchema.optional(),
 });
 export type TemplateLayout = z.infer<typeof templateLayoutSchema>;
 
@@ -130,7 +152,8 @@ export const cardTemplateSchema = z.strictObject({
   seriesId: idSchema,
   dimensions: cardDimensionsSchema,
   cornerRadius: z.number().nonnegative().optional(),
-  background: assetOf("background"),
+  background: cardArtwork("background"),
+  provisional: z.literal(true).optional(),
   frameIds: z.array(idSchema).min(1).readonly(),
   defaultFrameId: idSchema,
   imageConstraints: imageConstraintsSchema,

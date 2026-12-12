@@ -3,6 +3,8 @@ import type { PreviewLayer, TextLayer } from "./preview-model.mts";
 const artwork = new Map<string, Promise<HTMLImageElement>>();
 const artworkListeners = new Map<string, Set<(image: HTMLImageElement | null) => void>>();
 const fontFaces = new Map<string, Promise<FontFace>>();
+const localFontNames = new Map<string, string>();
+const fontRanges = new Map<string, [number, number][]>();
 const MAX_CACHED_ARTWORK = 12;
 const genericFonts = new Set([
   "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif",
@@ -56,11 +58,42 @@ export function loadCardArtwork(path: string): Promise<HTMLImageElement> {
   return pending;
 }
 
-export function cardFontFamily({ style }: TextLayer) {
-  if (!style.fontAsset) return style.fontFamily;
-  // A local source and weight identify the exact face across templates.
-  const key = Array.from(style.fontAsset.path, (character) => character.charCodeAt(0).toString(16).padStart(2, "0")).join("");
-  return `efcc-${key}-${style.fontWeight}`;
+export const CARD_FONT_FALLBACK_NOTICE = "Some characters use a system fallback font.";
+
+function localFontFamily({ style }: TextLayer) {
+  const { path, fallbackPaths, unicodeRange } = style.fontAsset!;
+  // A source list, coverage and weight identify the exact face across templates.
+  const source = JSON.stringify([path, fallbackPaths, unicodeRange, style.fontWeight]);
+  let family = localFontNames.get(source);
+  if (!family) {
+    family = `efcc-local-${localFontNames.size}`;
+    localFontNames.set(source, family);
+  }
+  return family;
+}
+
+export function cardFontFamily(layer: TextLayer) {
+  return layer.style.fontAsset ? `${localFontFamily(layer)}, system-ui, sans-serif` : layer.style.fontFamily;
+}
+
+export function usesCardFontFallback(layers: readonly PreviewLayer[]) {
+  return layers.some((layer) => {
+    const range = layer.kind === "text" && layer.style.fontAsset?.unicodeRange;
+    if (layer.kind !== "text" || !range) return false;
+    let ranges = fontRanges.get(range);
+    if (!ranges) {
+      ranges = range.split(", ").map((entry) => {
+        const [start, end = start] = entry.slice(2).split("-").map((hex) => Number.parseInt(hex, 16));
+        return [start, end];
+      });
+      fontRanges.set(range, ranges);
+    }
+    return Array.from(layer.value).some((character) => {
+      if (/^[\s\p{Cf}]$/u.test(character)) return false;
+      const codePoint = character.codePointAt(0)!;
+      return !ranges.some(([start, end]) => codePoint >= start && codePoint <= end);
+    });
+  });
 }
 
 function primaryFont(family: string) {
@@ -74,12 +107,14 @@ export function needsFontPreparation(layer: PreviewLayer) {
 
 async function readyFont(layer: TextLayer, fonts: FontFaceSet) {
   const { style } = layer;
-  const family = cardFontFamily(layer);
   const error = () => new Error(`The configured font "${style.fontFamily}" could not be loaded for export.`);
   if (style.fontAsset) {
+    const family = localFontFamily(layer);
     let pending = fontFaces.get(family);
     if (!pending) {
-      const face = new FontFace(family, `url("${style.fontAsset.path}")`, { weight: String(style.fontWeight) });
+      const { path, fallbackPaths = [], unicodeRange } = style.fontAsset;
+      const sources = [path, ...fallbackPaths].map((src) => `url("${src}")`).join(", ");
+      const face = new FontFace(family, sources, { weight: String(style.fontWeight), unicodeRange });
       pending = face.load().then((loaded) => {
         fonts.add(loaded);
         return loaded;
@@ -92,6 +127,7 @@ async function readyFont(layer: TextLayer, fonts: FontFaceSet) {
     await pending;
     return;
   }
+  const family = cardFontFamily(layer);
   const firstFamily = primaryFont(family);
   const faces = await fonts.load(`${style.fontWeight} ${layer.size}px ${family}`, layer.value).catch(() => { throw error(); });
   if (!genericFonts.has(firstFamily.toLowerCase()) && !faces.some((face) => face.status === "loaded"
@@ -101,5 +137,7 @@ async function readyFont(layer: TextLayer, fonts: FontFaceSet) {
 export async function prepareCardFonts(layers: readonly PreviewLayer[]) {
   const text = layers.filter((layer): layer is TextLayer => layer.kind === "text" && needsFontPreparation(layer));
   if (text.length && !document.fonts) throw new Error("This browser could not check the card fonts.");
-  await Promise.all(text.map((layer) => readyFont(layer, document.fonts)));
+  const attempts = await Promise.allSettled(text.map((layer) => readyFont(layer, document.fonts)));
+  const failure = attempts.find((attempt) => attempt.status === "rejected");
+  if (failure) throw failure.reason;
 }

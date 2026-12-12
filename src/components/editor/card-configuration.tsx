@@ -67,7 +67,7 @@ export function CardConfiguration() {
         )}
       </fieldset>
       <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">Compatible frames</legend>
+        <legend className="mb-2 text-sm font-medium">{template?.provisional ? "Provisional frame choices" : "Compatible frames"}</legend>
         {!template || frames.length === 0 ? <p className="text-sm text-muted">
           {template ? "This template has no compatible frames." : "Choose a template to see its frames."}
         </p> : (

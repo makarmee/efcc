@@ -1,6 +1,6 @@
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import { formatCardDate, type PlayerInfo } from "../../domain/cards/player.mts";
-import type { CardFrame, CardTemplate, TeamMarkLayout, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
+import type { CardFrame, CardTemplate, ContainedArtwork, TeamMarkLayout, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
 
 export const FIT_ZOOM = 1;
 export const MIN_ZOOM = 0.25;
@@ -66,6 +66,7 @@ type AssetLayer = {
   y: number;
   width: number;
   height: number;
+  contain?: ContainedArtwork;
 };
 export type TextLayer = {
   kind: "text";
@@ -86,14 +87,23 @@ export function getPreviewLayers(
 ): PreviewLayer[] {
   const card = { x: 0, y: 0, ...template.dimensions };
   const layers: PreviewLayer[] = [];
+  const order = [...template.renderOrder];
+  const frameIndex = order.indexOf("frame");
+  const playerIndex = order.indexOf("player-images");
+  if ((frame.playerOrder === "above" && frameIndex < playerIndex)
+    || (frame.playerOrder === "below" && frameIndex > playerIndex)) {
+    order.splice(frameIndex, 1);
+    order.splice(playerIndex, 0, "frame");
+  }
 
-  for (const id of template.renderOrder) {
+  for (const id of order) {
     switch (id) {
       case "background":
         layers.push({ kind: "asset", id, path: template.background.path, ...card });
         break;
       case "frame":
-        layers.push({ kind: "asset", id, path: frame.asset.path, ...card });
+        layers.push({ kind: "asset", id, path: frame.asset.path, ...card,
+          ...(template.layout.frameFit && { contain: template.layout.frameFit }) });
         break;
       case "stars":
         if (template.stars.mode === "fixed") {

@@ -22,7 +22,7 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   const asset = useImageAsset(layer.assetId);
   const trigger = useRef<HTMLButtonElement>(null);
   const [cropOpen, setCropOpen] = useState(false);
-  const defaults = template && createDefaultImageTransform(template.dimensions);
+  const defaults = template && createDefaultImageTransform(template.dimensions, template.layout.imageAnchor);
 
   return (
     <div className="grid min-w-0 gap-3 border-t border-border/50 pt-4">

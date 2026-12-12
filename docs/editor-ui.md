@@ -2,7 +2,7 @@
 
 ## Component structure
 
-The homepage renders the editor session. The root layout remains a Server Component and supplies the theme provider. `EditorSession` creates one Zustand store from the validated development catalog. Its provider covers the header, configuration panel, and preview workspace.
+The homepage renders the editor session. The root layout supplies the theme provider. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at Epic 27. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
 
 ## Card Configuration
 
@@ -82,7 +82,7 @@ See the [image editor guide](image-editor.md) for validation, image retention, c
 
 The preview draws the original text at its chosen size. The canvas clips text at defined template bounds and at the card edges. A warning above the card identifies overflow. The preview keeps the card dimensions stable and preserves the original text and size in the project.
 
-The development catalog uses system fonts. To register a future card font, its template can reference a local `font` asset under `/assets/`. A future font loader will register the asset with `FontFace` before the preview measures and draws text. That loader must keep a fallback for asset errors and discard results for obsolete templates. Local card font verification is pending.
+Development fixtures use system fonts. Supplied templates use local `FontFace` sources and redraw the canvas text once the fonts load. The preview reports fonts that fail to load and characters that use system fallback. The PNG renderer waits for the configured faces. [Font assignments](production-assets.md#fonts-and-typography)
 
 Zoom ranges from 25% to 200% of the responsive fit size in 25 percentage-point steps. When template dimensions change, the workspace recalculates the fit and retains the zoom percentage. Fit resets zoom to 100% of the current fit size. If the card fits, the workspace centers it. If the enlarged card exceeds the workspace bounds, the workspace scrolls.
 
@@ -106,7 +106,7 @@ The save status beneath the header shows restoration, pending changes, saving, a
 
 | Control | Availability |
 | --- | --- |
-| Card type, series, template, frame | Available with the development catalog |
+| Card type, series, template, frame | Supplied artwork and development fixture choices |
 | Light, Dark, System | Available through the existing theme provider |
 | Zoom and Fit | Available in the preview |
 | Reset All | Available with confirmation |
@@ -117,6 +117,6 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Image editing | Upload, order, transform, and crop transparent PNG layers |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 
-The Export dialog shows any missing card requirements and defaults to 2×. You can edit the filename before downloading. The dialog offers direct file sharing when the browser supports it. PNGs preserve the card artwork, player image edits, and transparency shown in the preview.
+The Export dialog shows any missing card requirements and defaults to 2×. You can edit the filename before downloading. The dialog offers direct file sharing when the browser supports it. PNGs preserve the card artwork, player image edits, and transparency shown in the preview. [PNG export](card-export.md)
 
 The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments.

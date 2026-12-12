@@ -35,7 +35,7 @@ Uploads check the project epoch, card selection, pending transition, and availab
 
 The project stores layers from back to front. The list shows the front layer first. Move Forward and Move Backward update the same project order. After removal, the editor selects a surviving neighbor if one is available.
 
-The original image fits inside the template's `imageFit` rectangle with equal horizontal and vertical scaling. The initial factor is the smaller of fit width divided by source width and fit height divided by source height. The initial `Scale` value of 1 uses that fitted size. The center of the uncropped image starts at the center of the card. A compatible template change retains logical coordinates and recomputes the fit from the target template.
+The original image fits inside the template's `imageFit` rectangle with equal horizontal and vertical scaling. The initial factor is the smaller of fit width divided by source width and fit height divided by source height. The initial `Scale` value of 1 uses that fitted size. The center of the uncropped image starts at the template's `imageAnchor`, which defaults to the card center. A compatible template change retains logical coordinates and recomputes the fit from the target template.
 
 The template places its player image layer before or after the frame. The composition clips at the card edges. The Transformer lives on a separate editor layer. The image hit mask approximates alpha with a sample up to 128 px on the longest side. A fully transparent region can pass selection through to an image below it. Decorative elements do not take image selection.
 
@@ -49,7 +49,7 @@ Crop edits percentages of the original image from its four edges. The editor con
 
 The crop applies in the original unflipped source coordinates. The visible portion stays in its original position relative to the uncropped center. Horizontal flip mirrors that portion around the same center. Uniform scaling and rotation then operate around that center. The crop dialog shows the original orientation for repeated edits.
 
-Each position field, scale, rotation, flip, and crop has a reset. Reset image transformations restores the selected image to the card center, scale 1, zero rotation, the original orientation, and the full crop. Other layers keep their transformations.
+Each position field, scale, rotation, flip, and crop has a reset. Reset image transformations restores the selected image to the template's default anchor, scale 1, zero rotation, the original orientation, and the full crop. Other layers keep their transformations.
 
 ## History and storage boundaries
 

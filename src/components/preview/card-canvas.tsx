@@ -8,7 +8,7 @@ import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
 import { getPreviewLayers } from "./preview-model.mts";
-import { loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts } from "./rendering-assets.mts";
+import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback } from "./rendering-assets.mts";
 
 type LoadedAsset = { path: string; image: HTMLImageElement | null };
 
@@ -94,6 +94,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
     missingImages.length ? `${missingImages.length === 1 ? "A player image is" : "Some player images are"} unavailable.` : undefined,
     loadingImages ? "Loading player images…" : undefined,
     fonts?.layers === layers && !fonts.ready ? "A configured card font is unavailable." : undefined,
+    usesCardFontFallback(layers) ? CARD_FONT_FALLBACK_NOTICE : undefined,
     textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined,
   ].filter(Boolean);
 
@@ -107,7 +108,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
         }}>
           <Layer id="card-composition" {...getCardClip(template)}>
             <CardComposition scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined}
-              fontsReady={!managedFonts || (fonts?.layers === layers && fonts.ready)}
+              fontsResolved={!managedFonts || fonts?.layers === layers}
               players={playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
                 <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}
                   fit={template.layout.imageFit} previewScale={scale} store={store} />

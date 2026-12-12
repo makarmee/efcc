@@ -37,7 +37,7 @@ export async function renderCardPng(plan: ExportPlan, assets: ExportArtwork, sig
     flushSync(() => root.render(
       <Stage width={0} height={0}>
         <Layer ref={(node) => { layer = node; }} {...getCardClip(template)} listening={false}>
-          <CardComposition scene={scene} artwork={assets.artwork} teamArtwork={assets.teamArtwork} fontsReady
+          <CardComposition scene={scene} artwork={assets.artwork} teamArtwork={assets.teamArtwork} fontsResolved
             players={assets.players.map(({ layer, asset }) => (
               <StaticPlayerImage key={layer.id} layer={layer} dimensions={asset.dimensions}
                 image={asset.resource.image} fit={template.layout.imageFit} />
