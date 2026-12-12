@@ -67,7 +67,7 @@ function outlinedText<Style extends TemplateTypography["name"]>(style: Style, wi
 const showTimeTypography = {
   name: outlinedText({
     ...typography.name,
-    layout: { x: 30, y: 550, width: 360, align: "center", orientation: "rotated", rotation: -90 },
+    layout: { x: 30, y: 565, width: 286, align: "center", orientation: "rotated", rotation: -90 },
   }, 1.25),
   rating: outlinedText(typography.rating, 1.5),
   position: outlinedText({ ...typography.position, layout: { ...typography.position.layout, x: typography.rating.layout.x } }, 1),
@@ -103,12 +103,14 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
   const isBigTime = cardType === "big-time";
   const isShowTime = cardType === "show-time";
   const hasOutlinedLayout = isBigTime || isShowTime;
+  const width = 480;
+  const teamSize = width * 88 / 480;
   return {
     id: entry.id,
     name: entry.name,
     seriesId: series[entry.series].id,
     provisional: true,
-    dimensions: { width: 480, height },
+    dimensions: { width, height },
     background: { kind: "background", id: entry.backgroundId, path: `/backgrounds/${entry.file}` },
     frameIds: provisionalFrameIds,
     defaultFrameId: "supplied-frame-blue",
@@ -120,8 +122,11 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
       imageFit: hasOutlinedLayout ? { width: 405, height: 490 } : { width: 332, height: 356 },
       imageAnchor: { x: 240, y: 338 },
       teamMark: {
-        x: 385, y: 42, width: 58, height: 58,
-        ...(hasOutlinedLayout ? { flagBorder: { color: "#ffffff", width: 2.5 } } : {}),
+        x: width * 87 / 480 - teamSize / 2,
+        y: Math.round(height * 180 / 678),
+        width: teamSize,
+        height: teamSize,
+        flagBorder: { color: "#ffffff", width: 1.5 },
       },
     },
     typography: isBigTime ? bigTimeTypography : isShowTime ? showTimeTypography : typography,

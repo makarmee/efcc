@@ -2,7 +2,7 @@
 
 ## Current coverage
 
-The main editor offers **34 real football association flag choices**, three original national team fixtures, and seven original club fixtures. The imported set uses 640 × 480 SVGs from flag-icons v7.8.0 at commit `02abcfbeab8f666ff7ba9080adcfb799f56f66a8`. The import used direct HTTPS file requests for the selected SVGs and the upstream notice. The country index supplied filename and ISO metadata. The [source and rights manifest](team-asset-sources.json) lists all paths, association codes, variants, hashes, provenance, and locale coverage. [flag-icons release (2026/12)](https://github.com/lipis/flag-icons/releases/tag/v7.8.0) · [Flag-icons license (2026/12)](https://github.com/lipis/flag-icons/blob/v7.8.0/LICENSE)
+The main editor offers **34 real football association flag choices**, three national fixtures and seven club fixtures. Phase 13.1.2 supersedes the square requirement. The active assets use the selected original proportions from country-flags commit `c09927e63705529bbf59ca6684cd9b23225dddad`, with 11 distinct ratios. The original 640 × 480 and 512 × 512 flag-icons files preserve their paths, hashes and MIT notice. [Pinned SVGs](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad/svg) · [Source rights statement](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/README.md) · [Source and rights manifest](team-asset-sources.json)
 
 | Region | National choices |
 | --- | --- |
@@ -35,7 +35,7 @@ The four UK association mappings are explicit. England uses `eng` → `gb-eng.sv
 
 ## Catalog and development files
 
-[The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of club and national team entries. Every entry has a kind, an ID, a display name, a named association with a code, and a local SVG or PNG reference. Club entries can include a league. National entries can include an ISO alpha-2 code and a flag-variant label. Both kinds accept aliases and optional source URL, attribution, rights holder, and license metadata. The imported flags keep the full acquisition and rights details in the manifest.
+[The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of team entries. A national entry can register an active `nativeAsset` alongside its original `asset` and archived `squareAsset`. The selector, preview, Lab and export share the same resolver and prefer `nativeAsset`, falling back to `asset` for fixtures. Clubs keep a single crest asset. Existing team IDs are stable and saved cards reopen with the active flag without a migration.
 
 Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Imported national IDs are `nation-<football-association-code>`, such as `nation-arg` and `nation-nir`. A future club entry can use `club-<association>-<stable-club-key>`. Confirm that key against a reviewed club mapping before adding it. IDs are unique across both kinds and independent of display names, paths and image bytes. Display names can repeat. The selector shows association context for disambiguation. The project stores only the chosen kind and ID.
 
@@ -54,9 +54,50 @@ The schema checks local paths and kinds. File availability is a separate check. 
 5. Save approved files under `public/assets/clubs/` or `public/assets/flags/` with stable filenames. Retain all required license notices. Map the file to a stable EFCC ID.
 6. Validate the catalog and asset existence. Check dimensions, transparency, and Canvas pixel access in the browser before release.
 
-For this import, the [verification script](../scripts/verify-team-flags.ps1) uses a DTD-disabled XML parser and a static allowlist. It verifies a positive 4:3 view box, allowed SVG geometry and paint attributes, and same-document references to defined IDs. It rejects processing instructions, scripts, event handlers, styles, animation, external resource URLs and foreign elements. All 34 files also decoded at 640 × 480 with the installed image decoder. Six contain non-opaque rasterized edge pixels, as recorded in the manifest. Preserve the source files byte-for-byte and keep their notice alongside them. The tests check the catalog paths and digests. [Source and rights manifest](team-asset-sources.json) · [MDN SVG as an image (2026/12), restrictions](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image)
+The [static verifier](../scripts/verify-team-flags.ps1) uses a DTD-disabled XML parser and a static allowlist. Verify `production/` with the default setting, `production-square/` with `-AspectRatio 1x1`, and `production-native/` with `-AspectRatio native`. Each active SVG adds explicit intrinsic dimensions proportional to its viewBox. The manifest records absent source width and height attributes, local dimensions, ratios, viewBoxes, decoded artwork bounds and source and local digests. The 34 active SVGs decoded with full artwork bounds and zero fully transparent pixels. The Wales SVG had two partially transparent outer edge pixels. [Source and rights manifest](team-asset-sources.json)
 
-To replace a flag, preserve the association ID and, where practical, the local filename. Validate the replacement's shape, dimensions and origin before copying it. Update the manifest source path, revision, dimensions, hash and rights information. Preserve the applicable notice and compare preview and PNG output. A change in shape may need separate slot calibration. Keep uncleared graphics outside `public/` and outside packaging outputs. This phase includes no restricted crest pack.
+To replace a flag, preserve the association ID and verify the native proportions, dimensions, bounds, and approved source before copying it. Keep the legacy files registered separately. Update the matching manifest entry with the revision, dimensions, digests and rights information. Retain notices and compare preview with the PNG export. The renderer contain-fits the image and draws a 1.5 logical px default stroke over its edge. The outer stroke bounds coincide with the fitted rectangle.
+
+## Active native proportions
+
+Ratios use width:height. Where an association has multiple variants, these are the proportions of the pinned source artwork used by EFCC. Northern Ireland retains the Ulster Banner sporting variant.
+
+| Flag | Ratio | SVG source |
+| --- | ---: | --- |
+| Afghanistan | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/af.svg) |
+| Argentina | 8:5 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ar.svg) |
+| Australia | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/au.svg) |
+| Belgium | 15:13 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/be.svg) |
+| Brazil | 10:7 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/br.svg) |
+| Canada | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ca.svg) |
+| Switzerland | 1:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ch.svg) |
+| Côte d'Ivoire | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ci.svg) |
+| China PR | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/cn.svg) |
+| Colombia | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/co.svg) |
+| Germany | 5:3 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/de.svg) |
+| Denmark | 37:28 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/dk.svg) |
+| Egypt | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/eg.svg) |
+| Spain | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/es.svg) |
+| France | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/fr.svg) |
+| England | 5:3 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/gb-eng.svg) |
+| Northern Ireland | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/gb-nir.svg) |
+| Scotland | 5:3 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/gb-sct.svg) |
+| Wales | 5:3 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/gb-wls.svg) |
+| Croatia | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/hr.svg) |
+| Republic of Ireland | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ie.svg) |
+| Italy | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/it.svg) |
+| Japan | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/jp.svg) |
+| Korea Republic | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/kr.svg) |
+| Morocco | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/ma.svg) |
+| Mexico | 7:4 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/mx.svg) |
+| Netherlands | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/nl.svg) |
+| Norway | 11:8 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/no.svg) |
+| New Zealand | 2:1 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/nz.svg) |
+| Portugal | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/pt.svg) |
+| Sweden | 8:5 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/se.svg) |
+| Senegal | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/sn.svg) |
+| United States | 19:10 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/us.svg) |
+| Uruguay | 3:2 | [Pinned SVG](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/svg/uy.svg) |
 
 ## Source register
 

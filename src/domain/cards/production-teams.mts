@@ -49,6 +49,8 @@ export const productionTeams = {
     ...(aliases && { aliases }),
     ...(flagVariant && { flagVariant }),
     asset: { kind: "national-flag", path: `/assets/flags/production/${flag}.svg` },
+    squareAsset: { kind: "national-flag", path: `/assets/flags/production-square/${flag}.svg` },
+    nativeAsset: { kind: "national-flag", path: `/assets/flags/production-native/${flag}.svg` },
   })),
 } satisfies TeamCatalog;
 

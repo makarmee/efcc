@@ -8,10 +8,12 @@ import { developmentCatalog } from "../src/domain/cards/fixtures/development-cat
 import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
 import { mainTeamCatalog, productionTeams } from "../src/domain/cards/production-teams.mts";
 import { mainCardCatalog } from "../src/domain/cards/supplied-artwork-catalog.mts";
-import { teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
+import { getTeamArtwork, teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
 import { createTeamRegistry } from "../src/domain/cards/team-registry.mts";
 import { ACTIVE_PROJECT, decodeProjectRecord, RECORD_VERSION } from "../src/domain/persistence/records.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
+import { captureExportPlan } from "../src/domain/export/export-model.mts";
+import { fitTeamMark, getFlagBorderRect, getTeamBorder } from "../src/components/preview/preview-model.mts";
 
 const catalog = teamCatalogSchema.parse(mainTeamCatalog);
 const teams = createTeamRegistry(catalog);
@@ -42,6 +44,99 @@ test("published national flags match audited paths and hashes with the upstream 
   const files = readdirSync(folder);
   assert.deepEqual(files.sort(), [...paths, "LICENSE.txt"].sort());
   assert.equal(sha256(readFileSync(new URL("LICENSE.txt", folder))), manifest.flagSource.noticeSha256);
+});
+
+test("archived square flags retain the matching legacy IDs, validated local files and paths", () => {
+  const square = manifest.importedSquareFlags;
+  assert.deepEqual(square.map(({ id }) => id), manifest.importedNationalTeams.map(({ id }) => id));
+  for (const variant of square) {
+    const resolved = teams.resolveNationalTeam(variant.id)!;
+    const selected = resolved.squareAsset!;
+    assert.equal(`public${selected.path}`, variant.localPath);
+    assert.equal(selected.path.split("/").at(-1), resolved.asset.path.split("/").at(-1));
+    const bytes = readFileSync(new URL(`../${variant.localPath}`, import.meta.url));
+    assert.equal(sha256(bytes), variant.sha256);
+    assert.equal(bytes.length, variant.bytes);
+    assert.match(bytes.toString("utf8"), /viewBox="0 0 512 512"/);
+    assert.deepEqual([variant.width,variant.height],[512,512]);
+    assert.match(variant.sourceUrl, new RegExp(`/${manifest.flagSource.revision}/flags/1x1/`));
+  }
+  const fixture = teams.resolveNationalTeam("fixture-nation")!;
+  assert.equal(getTeamArtwork(fixture), fixture.asset);
+  const invalid = { ...teams.resolveNationalTeam("nation-bra")!, squareAsset: { kind: "national-flag", path: "https://example.invalid/br.svg" } };
+  assert.equal(teamCatalogSchema.safeParse({ entries: [invalid] }).success, false);
+});
+
+test("active natural-proportion flags use verified viewBoxes and exact intrinsic dimensions", () => {
+  const native = manifest.importedNativeFlags;
+  assert.deepEqual(native.map(({ id }) => id), manifest.importedNationalTeams.map(({ id }) => id));
+  const ratios = new Map(native.map((asset) => [asset.id, asset.ratio]));
+  for (const [code, ratio] of [["bra","10:7"],["por","3:2"],["esp","3:2"],["bel","15:13"],["arg","8:5"],["eng","5:3"],["sui","1:1"]]) {
+    assert.equal(ratios.get(`nation-${code}`), ratio);
+  }
+  for (const variant of native) {
+    const entry = teams.resolveNationalTeam(variant.id)!;
+    assert.equal(getTeamArtwork(entry), entry.nativeAsset);
+    assert.equal(`public${entry.nativeAsset!.path}`, variant.localPath);
+    const bytes = readFileSync(new URL(`../${variant.localPath}`, import.meta.url));
+    assert.equal(sha256(bytes),variant.sha256);
+    assert.ok(bytes.toString("utf8").includes(`width="${variant.width}" height="${variant.height}"`));
+    assert.ok(bytes.toString("utf8").includes(`viewBox="${variant.sourceViewBox}"`));
+    const [, , w, h] = variant.sourceViewBox.split(" ").map(Number);
+    assert.equal(variant.width * h, variant.height * w);
+    assert.deepEqual(variant.artworkBounds,[0,0,variant.width,variant.height]);
+    assert.equal(variant.alphaZero,0);
+  }
+});
+
+test("exports use the same native ratio and team slot after restoring a stable saved team ID", () => {
+  const store = createEditorStore(cards,catalog);
+  const { actions } = store.getState();
+  actions.setPlayerName("Team slot");
+  actions.setOverallRating(108);
+  actions.setPlayerPosition("CF");
+  actions.addImageLayer({ id: "image", assetId: "original" });
+  for (const id of ["nation-bra","nation-por","nation-esp","nation-bel"]) {
+    actions.selectNation(id);
+    const snapshot = store.getState().project;
+    const record = { id: ACTIVE_PROJECT, version: RECORD_VERSION, revision: 3, commitId: "before-square", savedAt: 1, snapshot };
+    assert.deepEqual(decodeProjectRecord(record, store.parseProject), record);
+    const entry = teams.resolveNationalTeam(id)!;
+    for (const scale of [1,2,3]) {
+      const plan = captureExportPlan(store,scale);
+      assert.equal(plan.teamArtwork,getTeamArtwork(entry).path);
+      const { width, height } = manifest.importedNativeFlags.find((variant) => variant.id === id)!;
+      const fitted = fitTeamMark(plan.template.layout.teamMark, {width,height}, "nation");
+      assert.ok(Math.abs(fitted.width / fitted.height - width / height) < 1e-9);
+      assert.ok(Math.abs(fitted.width - 88) < 1e-9);
+      assert.ok(Math.abs(fitted.y * 2 + fitted.height - 88) < 1e-9);
+    }
+  }
+  actions.selectClub("fixture-club");
+  const crest = captureExportPlan(store,2);
+  const mark = crest.template.layout.teamMark;
+  assert.equal(crest.teamArtwork,teams.resolveClub("fixture-club")?.asset.path);
+  assert.equal(getTeamBorder(mark,"club"),undefined);
+  assert.deepEqual(fitTeamMark(mark,{width:40,height:80},"club"),{x:22,y:0,width:44,height:88});
+  assert.deepEqual(fitTeamMark({...mark,crestAlignment:{align:"right"}},{width:40,height:80},"club"),
+    {x:44,y:0,width:44,height:88});
+});
+
+test("the inset flag stroke meets the image on all four edges at fractional coordinates", () => {
+  for (const bounds of [
+    { x: 0, y: 13.2, width: 88, height: 61.6 },
+    { x: 0, y: 5.866666666666666, width: 88, height: 76.26666666666667 },
+    { x: 8.75, y: 0, width: 72.5, height: 72.5 },
+  ]) {
+    const {x,y,width,height,strokeWidth} = getFlagBorderRect(bounds,1.5);
+    assert.equal(strokeWidth,1.5);
+    const inset=strokeWidth/2;
+    assert.ok(Math.abs(x-inset-bounds.x)<1e-10);
+    assert.ok(Math.abs(y-inset-bounds.y)<1e-10);
+    assert.ok(Math.abs(x+width+inset-bounds.x-bounds.width)<1e-10);
+    assert.ok(Math.abs(y+height+inset-bounds.y-bounds.height)<1e-10);
+    assert.ok(x+inset>bounds.x&&y+inset>bounds.y);
+  }
 });
 
 test("unverified crests stay outside the catalog and all fixture IDs remain available", () => {

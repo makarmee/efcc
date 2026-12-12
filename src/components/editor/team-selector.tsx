@@ -1,6 +1,6 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import type { TeamEntry } from "../../domain/cards/team-catalog.mts";
+import { getTeamArtwork, type TeamEntry } from "../../domain/cards/team-catalog.mts";
 import type { TeamRegistry } from "../../domain/cards/team-registry.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { CompactAssetThumbnail } from "./asset-thumbnail";
@@ -46,7 +46,7 @@ export function TeamSelector() {
       <div role="status" aria-label="Current team" className="min-w-0">
         {selected ? (
           <div className="flex min-w-0 items-center gap-2.5 rounded-control border border-border/50 bg-background p-2.5">
-            <CompactAssetThumbnail asset={selected.asset} />
+            <CompactAssetThumbnail asset={getTeamArtwork(selected)} />
             <div className="min-w-0">
               <p className="wrap-break-word text-sm font-semibold">{selected.name}</p>
               <p className="wrap-break-word text-xs text-muted">
@@ -174,7 +174,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
               onClick={() => choose(entry)}
               className={`flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-control border px-1.5 py-1.5 hover:border-primary
                 ${isActive ? "border-primary bg-primary/10" : "border-border/45 bg-surface"}`}>
-              <CompactAssetThumbnail asset={entry.asset} />
+                <CompactAssetThumbnail asset={getTeamArtwork(entry)} />
               <span className="min-w-0 flex-1">
                 <span className="block wrap-break-word text-sm font-semibold">{entry.name}</span>
                 {detail && <span className="block wrap-break-word text-xs text-muted">{detail}</span>}

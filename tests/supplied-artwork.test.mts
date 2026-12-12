@@ -213,10 +213,24 @@ test("refined Show Time and Big Time layouts preserve stored portrait transforms
     assert.equal(template.typography.rating.fontAsset?.path, "/eFootballStencil-Regular.woff2");
     assert.equal(template.typography.position.stroke?.width, 1);
     assert.equal(template.typography.name.shadow?.opacity, 0.55);
-    assert.deepEqual(template.layout.teamMark.flagBorder, { color: "#ffffff", width: 2.5 });
+    assert.deepEqual(template.layout.teamMark.flagBorder, { color: "#ffffff", width: 1.5 });
     assert.equal(template.layout.teamMark.crestBorder, undefined);
     assert.ok(template.layout.imageFit.height > epic.layout.imageFit.height);
   }
   assert.equal(highlight.typography.name.stroke, undefined);
   assert.deepEqual(highlight.layout.imageFit, epic.layout.imageFit);
+});
+
+test("all supplied slots share the reference center and clear the vertical Show Time name run", () => {
+  for (const template of templates) {
+    const { teamMark } = template.layout;
+    assert.deepEqual([teamMark.x + teamMark.width / 2, teamMark.width, teamMark.height], [87,88,88]);
+    assert.equal(teamMark.y, template.dimensions.height === 680 ? 181 : 183);
+    const { position,name } = template.typography;
+    assert.ok(teamMark.y - 1.5 > position.layout.y + position.fontSize.max);
+    assert.deepEqual(teamMark.flagBorder,{color:"#ffffff",width:1.5});
+    if (name.layout.rotation === -90) {
+      assert.ok(name.layout.y - name.layout.width! > teamMark.y + teamMark.height + 1.5);
+    }
+  }
 });

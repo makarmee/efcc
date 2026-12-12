@@ -5,13 +5,13 @@ import type { CardDimensions, ExportScale } from "../../domain/cards/card-rules.
 import { EXPORT_SCALES } from "../../domain/cards/card-rules.mts";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
 import type { PlayerInfo } from "../../domain/cards/player.mts";
-import type { TeamEntry } from "../../domain/cards/team-catalog.mts";
+import { getTeamArtwork, type TeamEntry } from "../../domain/cards/team-catalog.mts";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { getPngOutput } from "../../domain/export/export-model.mts";
 import { downloadPng } from "../../domain/export/file-actions.mts";
 import { CardComposition, getCardClip, getCardScene } from "../preview/card-composition";
 import { StaticPlayerImage, type CompositionPlayer } from "../preview/player-image-art";
-import { getContentClip, getPreviewLayers } from "../preview/preview-model.mts";
+import { fitTeamMark, getContentClip, getPreviewLayers } from "../preview/preview-model.mts";
 import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, prepareCardFonts, usesCardFontFallback } from "../preview/rendering-assets.mts";
 import { labButton, labInput, layerLabels, type CalibrationTarget } from "./calibration-controls";
 import amberPlayer from "./amber-player.png";
@@ -66,13 +66,16 @@ function guideBoxes(template: CardTemplate, scene: ReturnType<typeof getCardScen
   });
 }
 
-function GuideOverlay({ template, frame, guides, boxes, target }: {
-  template: CardTemplate; frame: HTMLImageElement; guides: Guides; boxes: GuideBox[]; target: CalibrationTarget;
+function GuideOverlay({ template, frame, flag, guides, boxes, target }: {
+  template: CardTemplate; frame: HTMLImageElement; flag?: HTMLImageElement;
+  guides: Guides; boxes: GuideBox[]; target: CalibrationTarget;
 }) {
   const grid = useId();
   const { width, height } = template.dimensions;
   const clip = getContentClip(template, { width: frame.naturalWidth, height: frame.naturalHeight });
   const selected = (id: CalibrationTarget) => guides.selection && id === target;
+  const mark = template.layout.teamMark;
+  const flagBounds = flag && fitTeamMark(mark, { width: flag.naturalWidth, height: flag.naturalHeight }, "nation");
   return <svg aria-hidden="true" data-lab-guides className="pointer-events-none absolute inset-0 size-full"
     viewBox={`0 0 ${width} ${height}`}>
     <defs><pattern id={grid} width="25" height="25" patternUnits="userSpaceOnUse">
@@ -91,6 +94,11 @@ function GuideOverlay({ template, frame, guides, boxes, target }: {
         stroke={selected(id) ? "#facc15" : "#67e8f9"} strokeWidth={selected(id) ? 2 : 1}
         strokeDasharray={selected(id) ? undefined : "4 4"} vectorEffect="non-scaling-stroke" />
     ))}
+    {flagBounds && (guides.bounds || selected("team")) &&
+      <g transform={`translate(${mark.x} ${mark.y}) rotate(${mark.rotation ?? 0})`}>
+        <rect data-lab-flag-bounds {...flagBounds} fill="none" stroke="#86efac"
+          strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
+      </g>}
   </svg>;
 }
 
@@ -108,7 +116,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
   const { width, height } = template.dimensions;
   const layers = useMemo(() => getPreviewLayers(template, frame, player, noSizes), [template, frame, player]);
   const resources = useAssets(template.background.path, frame.asset.path,
-    template.stars.mode === "fixed" ? template.stars.asset.path : undefined, team?.asset.path);
+    template.stars.mode === "fixed" ? template.stars.asset.path : undefined, team && getTeamArtwork(team).path);
   const [fontResult, setFontResult] = useState<{ layers: typeof layers; error?: string }>();
   const fontsResolved = fontResult?.layers === layers;
   const fontsError = fontsResolved ? fontResult.error : undefined;
@@ -206,7 +214,9 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
               </div>
               {reference && <Image data-lab-reference src={reference.url} alt="" fill unoptimized
                 className="pointer-events-none object-contain" style={{ opacity: reference.opacity }} />}
-              <GuideOverlay template={template} frame={artwork.artwork.frame} guides={guides} boxes={guideBoxes(template, scene)} target={target} />
+              <GuideOverlay template={template} frame={artwork.artwork.frame}
+                flag={team?.kind === "nation" ? artwork.teamArtwork : undefined}
+                guides={guides} boxes={guideBoxes(template, scene)} target={target} />
             </div>
           )}
           {!resources && <p className="py-16 text-sm text-muted" role="status">Loading artwork…</p>}
@@ -215,6 +225,8 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
       <div className="grid gap-1 border-t border-border/55 px-4 py-3 text-sm text-muted">
         {guides.coordinates && <output className="tabular-nums">{pointer ? `X ${pointer.x} · Y ${pointer.y}` : "Move over the card for coordinates."}</output>}
         {reference && <p>Reference overlay visible</p>}
+        {team?.kind === "nation" && artwork?.teamArtwork && (guides.bounds || (guides.selection && target === "team"))
+          && <p>Green outline shows the fitted flag. The larger guide shows the team slot.</p>}
         {resources?.error && <p role="alert" className="text-destructive">{resources.error}</p>}
         {fontsError && <p role="alert" className="text-destructive">{fontsError}</p>}
         {outputError && <p role="alert" className="text-destructive">{outputError}</p>}

@@ -115,16 +115,19 @@ export const typographySettingsSchema = z.strictObject({
 });
 export type TypographySettings = z.infer<typeof typographySettingsSchema>;
 
-const containedArtworkSchema = rectangleSchema.extend({
+const artworkAlignmentSchema = z.strictObject({
   align: z.enum(["left", "center", "right"]).optional(),
   verticalAlign: z.enum(["top", "center", "bottom"]).optional(),
 });
+const containedArtworkSchema = rectangleSchema.extend(artworkAlignmentSchema.shape);
 export type ContainedArtwork = z.infer<typeof containedArtworkSchema>;
 
 const teamMarkLayoutSchema = containedArtworkSchema.extend({
   rotation: z.number().optional(),
   flagBorder: outlineSchema.optional(),
   crestBorder: outlineSchema.optional(),
+  flagAlignment: artworkAlignmentSchema.optional(),
+  crestAlignment: artworkAlignmentSchema.optional(),
 });
 export type TeamMarkLayout = z.infer<typeof teamMarkLayoutSchema>;
 

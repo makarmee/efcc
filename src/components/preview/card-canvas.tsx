@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Layer, Stage } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
+import { getTeamArtwork } from "../../domain/cards/team-catalog.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
@@ -47,7 +48,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const sizes = useEditorStore((state, select) => select.typography(state));
   const team = useEditorStore((state, select) => select.teamEntry(state));
   const [teamAttempt, setTeamAttempt] = useState(0);
-  const teamArtwork = useCardAsset(team?.asset.path, "observed", teamAttempt);
+  const teamArtwork = useCardAsset(team && getTeamArtwork(team).path, "observed", teamAttempt);
   const background = useCardAsset(template.background.path);
   const border = useCardAsset(frame.asset.path);
   const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;

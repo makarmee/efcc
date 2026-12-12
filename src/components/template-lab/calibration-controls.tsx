@@ -59,11 +59,13 @@ function Rectangle<Box extends { x: number; y: number } & CardDimensions>({ valu
   </>;
 }
 
-function FitOptions({ value, update }: { value: ContainedArtwork; update: (value: ContainedArtwork) => void }) {
+function FitOptions<Alignment extends Pick<ContainedArtwork, "align" | "verticalAlign">>({ value, update, prefix = "" }: {
+  value: Alignment; update: (value: Alignment) => void; prefix?: string;
+}) {
   return <div className="grid grid-cols-2 gap-3">
-    <Choice label="Horizontal alignment" value={value.align ?? "center"} options={["left", "center", "right"]}
+    <Choice label={prefix + "Horizontal alignment"} value={value.align ?? "center"} options={["left", "center", "right"]}
       update={(align) => update({ ...value, align })} />
-    <Choice label="Vertical alignment" value={value.verticalAlign ?? "center"} options={["top", "center", "bottom"]}
+    <Choice label={prefix + "Vertical alignment"} value={value.verticalAlign ?? "center"} options={["top", "center", "bottom"]}
       update={(verticalAlign) => update({ ...value, verticalAlign })} />
   </div>;
 }
@@ -215,17 +217,23 @@ export function CalibrationControls({ draft, target, faces, update }: {
         <p className="text-xs text-muted">X and Y mark the center of a newly placed portrait.</p>
       </>;
     }
-    case "team":
+    case "team": {
+      const mark = layout.teamMark;
+      const { align, verticalAlign } = mark;
       return <>
-        <Rectangle value={layout.teamMark} update={(teamMark) => updateLayout({ teamMark })} />
-        <FitOptions value={layout.teamMark} update={(teamMark) => updateLayout({ teamMark: { ...layout.teamMark, ...teamMark } })} />
-        <NumberField label="Rotation (degrees)" value={layout.teamMark.rotation ?? 0}
-          update={(rotation) => updateLayout({ teamMark: { ...layout.teamMark, rotation } })} />
-        <OutlineControls label="Flag border" value={layout.teamMark.flagBorder} color="#ffffff" width={2.5}
-          update={(flagBorder) => updateLayout({ teamMark: { ...layout.teamMark, flagBorder } })} />
-        <OutlineControls label="Crest border" value={layout.teamMark.crestBorder} color="#ffffff" width={2.5}
-          update={(crestBorder) => updateLayout({ teamMark: { ...layout.teamMark, crestBorder } })} />
+        <Rectangle value={mark} update={(teamMark) => updateLayout({ teamMark })} />
+        <FitOptions value={{ align, verticalAlign, ...mark.flagAlignment }} prefix="Flag "
+          update={(flagAlignment) => updateLayout({ teamMark: { ...mark, flagAlignment } })} />
+        <FitOptions value={{ align, verticalAlign, ...mark.crestAlignment }} prefix="Crest "
+          update={(crestAlignment) => updateLayout({ teamMark: { ...mark, crestAlignment } })} />
+        <NumberField label="Rotation (degrees)" value={mark.rotation ?? 0}
+          update={(rotation) => updateLayout({ teamMark: { ...mark, rotation } })} />
+        <OutlineControls label="Flag border" value={mark.flagBorder} color="#ffffff" width={1.5}
+          update={(flagBorder) => updateLayout({ teamMark: { ...mark, flagBorder } })} />
+        <OutlineControls label="Crest border" value={mark.crestBorder} color="#ffffff" width={2.5}
+          update={(crestBorder) => updateLayout({ teamMark: { ...mark, crestBorder } })} />
       </>;
+    }
     case "stars":
       return stars.mode === "fixed" && <Rectangle value={stars.layout} update={(layout) => update({ ...draft, stars: { ...stars, layout } })} />;
     case "order":

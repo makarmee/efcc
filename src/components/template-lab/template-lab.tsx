@@ -12,7 +12,7 @@ import { guideLabels, LabPreview, type Guides } from "./lab-preview";
 
 const catalog: TemplateCatalog = mainCardCatalog;
 const faces = calibrationFaces(catalog.templates);
-const sampleTeamIds = ["nation-por", "nation-bra", "fixture-club"];
+const sampleTeamIds = ["nation-por", "nation-bra", "nation-esp", "nation-bel", "fixture-club"];
 const sampleTeams = sampleTeamIds.flatMap((id) => {
   const team = mainTeamCatalog.entries.find((entry) => entry.id === id);
   return team ? [team] : [];

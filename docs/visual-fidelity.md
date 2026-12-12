@@ -1,12 +1,20 @@
-# EFCC Phase 13.1 visual fidelity
+# EFCC visual fidelity
 
 Phase 13.1 corrects a measurable overflow in the supplied artwork and adds provisional Show Time and Big Time layouts from the written brief. It keeps the existing renderer, frame choices, stable identifiers, and saved project schema.
 
 ## Reference evidence
 
-The brief describes five completed Show Time and Big Time cards. Only the text attachment was available in the workspace and attachment folder. The five reference files, their individual measurements, and side-by-side comparisons against them remain pending. The coordinates, type sizes, and effects below are authored logical settings. Exact correspondence to any of the five cards remains unverified. The Phase 13 renders used below show the previous app output. [Original artwork inventory](production-assets.md)
+Phase 13.1.1 received all five reference images. Each JPEG measures **480 × 678 px** and shows its card edge to edge. The marks lie below the position text and share approximately the same horizontal center. Bounds below are visually estimated outer mark edges from the JPEGs. The files were used for inspection and were kept out of the shipped artwork.
 
-For reference calibration, record each finished card's native dimensions and the crop around the illustrated card. Mark the outer and frame boundaries, visible text boxes including date, team mark, portrait silhouette, stars and boosters. Record the glyph orientation and reading direction, styling and visible order. Normalize X and Y relative to the measured card crop and its corresponding 480 × 680 or 480 × 688 logical canvas. Separate pixel measurements from visual estimates such as shadow radius and occluded portrait edges.
+| Reference | Team mark | Estimated bounds (X min–max, Y min–max) |
+| --- | --- | --- |
+| Neymar Jr, Show Time | Brazil flag | X 37–136, Y 178–245 |
+| Bruno Fernandes, Big Time | Club crest | X 36–136, Y 163–261 |
+| Lamine Yamal, Show Time | Spain flag | X 42–131, Y 180–242 |
+| Cristiano Ronaldo, Big Time | Portugal flag | X 42–131, Y 180–242 |
+| Eden Hazard, Big Time | Belgium flag | X 42–131, Y 180–242 |
+
+Phase 13.1.1 uses these references for team placement. The references show rectangular flags. The square shape and 1.5 px outline follow the owner's explicit refinement. The club crest illustrates placement and is excluded from the asset catalog. Epic and Highlight use the reviewed shared team placement provisionally. Full-card comparison with the five references remains outside this team-slot refinement. [Production artwork inventory](production-assets.md)
 
 ## Measured overflow and clipping
 
@@ -29,14 +37,24 @@ Coordinates are the top-left origins of the renderer's logical layout boxes befo
 | --- | --- | --- | --- |
 | Rating | X 34, Y 34, left | Same | eFootball Stencil Regular 400, 64 px, 24–80 px |
 | Position | X 34, Y 112, left | Same | eFootball Sans Bold 700, 28 px, 12–40 px |
-| Name | X 30, Y 550, 360 px run centered and rotated −90°, reading from bottom to top | X 30, Y 525, horizontal, centered in 420 px | Show Time Sans Regular 400 and Big Time Sans Bold 700, 36 px, 16–50 px |
+| Name | X 30, Y 565, 286 px run centered and rotated −90°, reading from bottom to top | X 30, Y 525, horizontal, centered in 420 px | Show Time Sans Regular 400 and Big Time Sans Bold 700, 36 px, 16–50 px |
 | Date | No date | X 30, Y 489, horizontal, centered in 420 px | eFootball Sans Bold 700, 22 px, 12–32 px |
-| Team mark | X 385, Y 42, contained in 58 × 58 px | Same | A 4:3 flag uses X 385, Y 49.25, W 58, H 43.5 before the border. |
+| Team mark | X 43, Y 181 or 183, 88 × 88 px | Same | Native square flag or centered contained crest. |
 | Portrait fit | 405 × 490 px, center X 240, Y 338 | Same, with multiple layers permitted | Fits the source proportionally in the box before stored transforms. |
 
 The foreground is white. A `#151515` outline uses 1.5 px for rating, 1.25 px for name and 1 px for position and date. The `#101010` shadow uses opacity 0.55, blur 2.5 px and offset (0, 1.5). The rating retains the specialized local Stencil face. Sans Light remains available to the Lab. The original dates, formatting, supported card types and manual font ranges are preserved. Very long names can still require manual size adjustment.
 
-The white flag border is 2.5 logical px, applied around the actual fitted image and rotating with its group. The outline leaves the displayed flag pixels and aspect ratio intact. A crest has its own optional border setting. It has no border in the current catalog. The same configured lengths apply to preview and PNG export at 1×, 2× and 3×.
+## Phase 13.1.1 team slot
+
+All 19 supplied templates use a left-edge anchor at X 43 (center X 87 on a 480 px canvas), width 88 and height 88. The brief's Y 180 on a 678 px reference normalizes to Y 181 for 480 × 680 and Y 183 for 480 × 688 after rounding. The position text ends above the slot. The Show Time name box begins at visual Y 279 after rotation, clearing the bottom border, which reaches at most Y 272.5. This is the sole typography layout adjustment in this phase. Big Time's lower text and the Epic and Highlight text layouts retain their previous positions. The fitted frame starts above the slot on both ratios, and portraits may sit behind it as before.
+
+Phase 13.1.1 used square flags with a 1.5 logical px outside stroke. Phase 13.1.2 retains the team slot coordinates and uses the original-proportion flags and inset stroke described below. Crests remain contained with original transparency and no catalog border or backing fill. [Asset variants and workflow](team-assets.md)
+
+Edge 150 on Windows compared preview and PNG pixels for all four supplied card types, both canvas ratios and all three scales. It exercised square Brazil, Portugal, Spain, and Belgium flags, the unbordered fictional crest, and team restoration and history. The development Lab loaded all 19 templates and the four frames and verified the separate flag/crest alignment and valid JSON. The default production Lab returned 404. Firefox 162 produced a 2× Show Time PNG with an 88 × 88 logical flag at (43, 181), a white border pixel and a transparent top inset. Both browsers ran headlessly. No physical-device checks were performed. [Edge production](../build/phase-13.1.1/production-team-slot/editor-regression.log) · [Edge Lab](../build/phase-13.1.1/development-team-slot/editor-regression.log) · [Firefox](../build/phase-13.1.1/firefox.log)
+
+[Team slot before and after](../build/phase-13.1.1/team-slot-before-and-after.png) · [Decoded PNG checks](../build/phase-13.1.1/pixel-checks.json) · [Brazil 1×](../build/phase-13.1.1/production-team-slot/samples/brazil-big-time-1x.png) · [Portugal 3×](../build/phase-13.1.1/production-team-slot/samples/portugal-epic-3x.png) · [Spain 2×](../build/phase-13.1.1/production-team-slot/samples/spain-show-time-2x.png) · [Belgium 3×](../build/phase-13.1.1/production-team-slot/samples/belgium-highlight-3x.png) · [Fictional crest](../build/phase-13.1.1/production-team-slot/samples/fixture-club-epic-1x.png)
+
+All **168 tests** passed, including all 165 prior tests with the intended border expectation updated. TypeScript, lint, production build and whitespace checks passed. All **100 original recorded files** and **34 new square SVGs** matched their hashes. Team IDs, project records, clipping, frame IDs, rectangular SVGs and the SRS were preserved. The five references guide team positioning on Show Time and Big Time. Portrait-specific occlusion and exact team layout for other card families remain provisional. [Automated tests](../build/phase-13.1.1/test.log) · [Production build](../build/phase-13.1.1/build.log) · [Asset preservation](../build/phase-13.1.1/asset-preservation.json)
 
 The larger Show Time and Big Time fit permits a tall portrait to run behind the name or date. Big Time supports overlap between existing independent layers. A saved layer retains its source, position, multiplier, rotation, flip and crop. The shared fit remains the base for its scale multiplier, so existing cards using these 12 templates can show larger portraits after reopening without any stored data change. Epic and Highlight retain the 332 × 356 fit and existing text styles.
 
@@ -53,7 +71,21 @@ All rows use the measured frame mask. References are needed for exact finished-c
 
 Ballon d’Or and World Class remain unclassified. The existing embedded branding and provisional rights status remain release concerns. [Release checklist](release-readiness.md)
 
-## Visual and browser evidence
+## Phase 13.1.2 flag fit and border
+
+The square appearance came from the shared asset resolver preferring the 512 × 512 variants. The renderer preserved the selected image proportions. The previous image and border met exactly at their edges as separate shapes. Subpixel antialiasing or slight alpha at the artwork edge could expose the card at that join. The inset stroke overlaps the edge to remove that seam.
+
+The active native SVGs have 11 distinct ratios. The flag is contain-fitted and centered in the existing 88 × 88 slot. Space above and below a wide flag sits outside the border. For stroke width `s`, its path starts at `(flagX + s/2, flagY + s/2)` and uses size `(flagWidth − s, flagHeight − s)`. Konva centers the stroke on the path. The outer stroke bounds coincide with the flag bounds, and the interior stroke overlaps the edge without adding a fill or padding. [All 34 proportions and sources](team-assets.md#active-native-proportions)
+
+The Lab shows the fitted flag in green, independently of the team-slot guide. Club crests retain their original proportions, transparency and alignment. Switzerland retains its native square proportions. Where multiple flag proportions exist, including for England, the manifest records the selected upstream variant. Team IDs, slot positions, clipping and the saved-project schema remain in place.
+
+Edge 150 on Windows loaded all 34 active SVGs through the editor and checked intrinsic aspect ratios, slot centering and all four border edges. Representative live previews matched the exported PNG pixels across all four card types, both logical canvas ratios, and 1×, 2× and 3× exports. The old and new fictional crest exports are pixel-identical. Edge also verified the Lab guides and saved-project restoration. Firefox 162 decoded a 2× Portugal export with the 3:2 flag, white inset border and transparent card inset. Both browsers ran headlessly. Physical devices and other engines remain unverified. [Edge production](../build/phase-13.1.2/production-flags/editor-regression.log) · [Edge Lab](../build/phase-13.1.2/development-flags/editor-regression.log) · [Firefox](../build/phase-13.1.2/firefox.log)
+
+[Flag before-and-after comparison](../build/phase-13.1.2/flag-before-and-after.png) · [Border pixel samples](../build/phase-13.1.2/pixel-checks.json) · [Brazil 3×](../build/phase-13.1.2/production-flags/samples/brazil-big-time-3x.png) · [Portugal 1×](../build/phase-13.1.2/production-flags/samples/portugal-epic-1x.png) · [Spain 2×](../build/phase-13.1.2/production-flags/samples/spain-show-time-2x.png) · [Belgium 3×](../build/phase-13.1.2/production-flags/samples/belgium-highlight-3x.png)
+
+All **170 tests**, TypeScript, lint, production build and whitespace checks passed. The **134 prior asset hashes** still match, and the 34 native SVG hashes match their new manifest entries. The SRS is unchanged. [Automated tests](../build/phase-13.1.2/test.log) · [Asset preservation](../build/phase-13.1.2/asset-preservation.json)
+
+## Phase 13.1 visual and browser evidence
 
 - [Before-and-after comparison of all four card types](../build/phase-13.1/before-and-after.png) · [Decoded PNG pixel checks](../build/phase-13.1/pixel-comparison.json). The sampled 1× short cards have three fully transparent rows at the top and the tall Big Time card has eleven. Each card's bottom frame row and sampled flag interior match the previous output. The Show Time and Big Time border sample is opaque white.
 - [Phase 13 Show Time PNG](../build/phase-13/production-variants/samples/portugal-show-time-1x.png) and [current Lab Show Time screenshot](../build/phase-13.1/development-fidelity/show-time-default.png).

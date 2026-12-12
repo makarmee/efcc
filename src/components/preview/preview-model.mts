@@ -21,13 +21,14 @@ export function getPreviewScale(viewport: CardDimensions, card: CardDimensions, 
 const textAnchors = { left: 0, center: 0.5, right: 1 };
 const verticalAnchors = { top: 0, center: 0.5, bottom: 1 };
 
-export function fitTeamMark(layout: TeamMarkLayout, image: CardDimensions) {
+export function fitTeamMark(layout: TeamMarkLayout, image: CardDimensions, kind?: "nation" | "club") {
   const scale = Math.min(layout.width / image.width, layout.height / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
+  const alignment = kind === "nation" ? layout.flagAlignment : kind === "club" ? layout.crestAlignment : undefined;
   return {
-    x: (layout.width - width) * textAnchors[layout.align ?? "center"],
-    y: (layout.height - height) * verticalAnchors[layout.verticalAlign ?? "center"],
+    x: (layout.width - width) * textAnchors[alignment?.align ?? layout.align ?? "center"],
+    y: (layout.height - height) * verticalAnchors[alignment?.verticalAlign ?? layout.verticalAlign ?? "center"],
     width, height,
   };
 }
@@ -35,6 +36,18 @@ export function fitTeamMark(layout: TeamMarkLayout, image: CardDimensions) {
 export function getTeamBorder(layout: TeamMarkLayout, kind?: "nation" | "club") {
   const border = kind === "nation" ? layout.flagBorder : kind === "club" ? layout.crestBorder : undefined;
   return border && border.width > 0 ? border : undefined;
+}
+
+export function getFlagBorderRect(bounds: CardDimensions & { x: number; y: number }, borderWidth: number) {
+  const strokeWidth = Math.min(borderWidth, bounds.width / 2, bounds.height / 2);
+  const inset = strokeWidth / 2;
+  return {
+    x: bounds.x + inset,
+    y: bounds.y + inset,
+    width: bounds.width - strokeWidth,
+    height: bounds.height - strokeWidth,
+    strokeWidth,
+  };
 }
 
 export function getContentClip(template: CardTemplate, frame?: CardDimensions) {

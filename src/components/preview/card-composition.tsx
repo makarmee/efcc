@@ -3,7 +3,7 @@ import type { SceneContext } from "konva/lib/Context";
 import { Group, Image as KonvaImage, Rect, Text } from "react-konva";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { CardTemplate } from "../../domain/cards/template.mts";
-import { fitTeamMark, getContentClip, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
+import { fitTeamMark, getContentClip, getFlagBorderRect, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
 import { cardFontFamily } from "./rendering-assets.mts";
 
 let textContext: CanvasRenderingContext2D | null | undefined;
@@ -72,14 +72,16 @@ export function CardComposition({ template, scene, artwork, teamArtwork, teamKin
       }
       case "team": {
         const { x, y, rotation } = layer.layout;
-        const fit = teamArtwork && fitTeamMark(layer.layout, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight });
+        const fit = teamArtwork && fitTeamMark(layer.layout, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight }, teamKind);
         const border = getTeamBorder(layer.layout, teamKind);
         return (
           <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>
-            {fit && border && <Rect id="team-border" x={fit.x - border.width / 2} y={fit.y - border.width / 2}
+            {fit && border && teamKind !== "nation" && <Rect id="team-border" x={fit.x - border.width / 2} y={fit.y - border.width / 2}
               width={fit.width + border.width} height={fit.height + border.width}
               stroke={border.color} strokeWidth={border.width} />}
             {fit && <KonvaImage id="team-mark" image={teamArtwork} {...fit} />}
+            {fit && border && teamKind === "nation" && <Rect id="team-border" stroke={border.color}
+              {...getFlagBorderRect(fit, border.width)} />}
           </Group>
         );
       }

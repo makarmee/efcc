@@ -1,11 +1,15 @@
-param([Parameter(Mandatory)][string]$Directory)
+param(
+  [Parameter(Mandatory)][string]$Directory,
+  [ValidateSet('4x3', '1x1', 'native')][string]$AspectRatio = '4x3'
+)
 
 $ErrorActionPreference = 'Stop'
 $svgNamespace = 'http://www.w3.org/2000/svg'
 $xlinkNamespace = 'http://www.w3.org/1999/xlink'
 $xmlNamespaces = 'http://www.w3.org/2000/xmlns/'
-$allowedTags = 'svg', 'g', 'defs', 'path', 'rect', 'circle', 'ellipse', 'clipPath', 'use', 'marker', 'linearGradient', 'radialGradient', 'stop'
-$allowedAttributes = 'viewBox', 'id', 'd', 'transform', 'width', 'height', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry',
+$viewBox = if ($AspectRatio -eq '1x1') { '0 0 512 512' } else { '0 0 640 480' }
+$allowedTags = 'svg', 'g', 'defs', 'path', 'rect', 'circle', 'ellipse', 'polygon', 'clipPath', 'use', 'marker', 'linearGradient', 'radialGradient', 'stop'
+$allowedAttributes = 'viewBox', 'id', 'd', 'points', 'transform', 'width', 'height', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry',
   'fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'stroke-miterlimit',
   'clip-path', 'marker-mid', 'markerWidth', 'markerHeight', 'gradientTransform', 'gradientUnits', 'offset', 'stop-color', 'href'
 $idPattern = '[A-Za-z_][A-Za-z0-9_-]*'
@@ -27,8 +31,26 @@ function Assert-StaticFlag([string]$Markup) {
   }
 
   $root = $document.DocumentElement
-  if ($root.LocalName -cne 'svg' -or $root.NamespaceURI -cne $svgNamespace -or $root.GetAttribute('viewBox') -cne '0 0 640 480') {
-    throw 'Use an SVG root with the 640 × 480 flag view box.'
+  if ($root.LocalName -cne 'svg' -or $root.NamespaceURI -cne $svgNamespace) { throw 'Use an SVG root.' }
+  $bounds = $root.GetAttribute('viewBox')
+  if ($AspectRatio -eq 'native') {
+    $number = '-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)'
+    if ($bounds -cnotmatch "^($number) ($number) ($number) ($number)$" -or
+      [double]$Matches[3] -le 0 -or [double]$Matches[4] -le 0) {
+      throw 'Native variants require a positive viewBox.'
+    }
+    $viewWidth = [double]$Matches[3]
+    $viewHeight = [double]$Matches[4]
+    if ($root.HasAttribute('width') -or $root.HasAttribute('height')) {
+      $width = $root.GetAttribute('width')
+      $height = $root.GetAttribute('height')
+      if ($width -cnotmatch '^[1-9][0-9]*$' -or $height -cnotmatch '^[1-9][0-9]*$' -or
+        [double]$width * $viewHeight -ne [double]$height * $viewWidth) {
+        throw 'Intrinsic dimensions must preserve the native viewBox ratio.'
+      }
+    }
+  } elseif ($bounds -cne $viewBox) {
+    throw "Use viewBox=`"$viewBox`"."
   }
   if ($document.SelectNodes('//processing-instruction() | //text() | //comment()').Count -gt 0) {
     throw 'Use static SVG shapes without text, comments, or processing instructions.'
@@ -73,7 +95,7 @@ function Assert-StaticFlag([string]$Markup) {
   }
 }
 
-$head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">'
+$head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + $viewBox + '">'
 Assert-StaticFlag ($head + '<path id="mark" d="M0 0h640v480H0z"/><use href="#mark"/></svg>')
 $rejections = @(
   '<!DOCTYPE svg [<!ENTITY example "flag">]>' + $head + '<path d="M0 0"/>&example;</svg>'
