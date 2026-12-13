@@ -144,7 +144,7 @@ test("local font faces are configured per field and warn when code points need f
   Object.defineProperty(globalThis, "FontFace", { configurable: true, value: class {
     constructor(_family: string, sources: string, descriptors: FontFaceDescriptors) {
       sourceFiles.push(sources);
-      assert.equal(descriptors.weight, "400");
+      assert.equal(descriptors.weight, "700");
       assert.match(descriptors.unicodeRange, /^U\+/);
     }
     async load() {
@@ -157,7 +157,7 @@ test("local font faces are configured per field and warn when code points need f
   await prepareCardFonts(sample);
   await prepareCardFonts(unsupported);
   assert.equal(sourceFiles.length, 2);
-  assert.match(sourceFiles[0], /Regular\.woff2.*Regular\.woff".*Regular\.ttf/);
+  assert.match(sourceFiles[0], /Bold\.woff2.*Bold\.woff".*Bold\.ttf/);
 });
 
 test("template transitions keep compatible frame IDs and legacy persisted projects restore without conversion", () => {
@@ -190,7 +190,7 @@ test("template transitions keep compatible frame IDs and legacy persisted projec
   for (const frame of fixtures.frames) assert.deepEqual(catalog.frames.find(({ id }) => id === frame.id), frame);
 });
 
-test("refined Show Time and Big Time layouts preserve stored portrait transforms and retain their own text styles", () => {
+test("the shared styles preserve stored portrait transforms and the distinct horizontal and vertical names", () => {
   const showcase = createEditorStore(catalog, teamCatalog);
   const actions = showcase.getState().actions;
   assert.equal(actions.requestSelection({ kind: "card-type", cardType: "big-time" }).status, "applied");
@@ -206,7 +206,9 @@ test("refined Show Time and Big Time layouts preserve stored portrait transforms
   const highlight = templates.find(({ id }) => id === "supplied-highlight-1")!;
   assert.equal(showTime.typography.name.layout.rotation, 90);
   assert.equal(showTime.typography.name.layout.align, "left");
-  assert.equal(showTime.typography.date, undefined);
+  assert.equal(epic.typography.name.layout.orientation, "horizontal");
+  assert.deepEqual(highlight.typography.name.layout, showTime.typography.name.layout);
+  for (const template of [epic, showTime, highlight]) assert.equal(template.typography.date, undefined);
   assert.equal(bigTime.typography.name.layout.orientation, "horizontal");
   assert.equal(bigTime.typography.date?.layout.orientation, "horizontal");
   assert.ok(bigTime.typography.date!.layout.y < bigTime.typography.name.layout.y);
@@ -219,18 +221,17 @@ test("refined Show Time and Big Time layouts preserve stored portrait transforms
     assert.equal(template.layout.teamMark.crestBorder, undefined);
     assert.ok(template.layout.imageFit.height > epic.layout.imageFit.height);
   }
-  assert.equal(highlight.typography.name.stroke, undefined);
+  assert.deepEqual(highlight.typography.name.stroke, bigTime.typography.name.stroke);
   assert.deepEqual(highlight.layout.imageFit, epic.layout.imageFit);
 });
 
-test("all supplied slots share the reference center and clear the vertical Show Time name run", () => {
+test("all supplied team slots use the Big Time positions and clear the vertical name run", () => {
   for (const template of templates) {
     const { teamMark } = template.layout;
     assert.deepEqual([teamMark.x + teamMark.width / 2, teamMark.width, teamMark.height], [87,88,88]);
-    const isReferenceFamily = template.typography.rating.fontSize.step === 1;
-    assert.equal(teamMark.y, isReferenceFamily
-      ? (template.dimensions.height === 680 ? 170 : 178)
-      : (template.dimensions.height === 680 ? 181 : 183));
+    const short = template.dimensions.height === 680;
+    assert.equal(teamMark.y, short ? 170 : 178);
+    assert.deepEqual(teamMark.crestSlot, { x:36, y:short ? 165 : 173, width:100, height:100 });
     const { position,name } = template.typography;
     assert.ok(teamMark.y - 1.5 > position.layout.y + position.fontSize.max);
     assert.deepEqual(teamMark.flagBorder,{color:"#ffffff",width:1.5});
@@ -240,34 +241,51 @@ test("all supplied slots share the reference center and clear the vertical Show 
   }
 });
 
-test("reference families normalize origins to the fitted frame and use only a ten-percent whole-pixel edit band", () => {
+test("all supplied templates share Big Time text styles, centered positions and one-pixel edit ranges", () => {
   for (const template of templates) {
     const big = template.seriesId.startsWith("supplied-big-time");
-    const show = template.seriesId.startsWith("supplied-show-time");
-    if (!big && !show) {
-      assert.equal(template.typography.rating.fontSize.default,64);
-      assert.equal(template.typography.rating.fontSize.step,undefined);
-      continue;
-    }
-    const expected = big ? [95,51,54,35] : [92,50,48];
-    const { rating, position, name, date } = template.typography;
-    for (const [index,style] of [rating,position,name,...(date ? [date] : [])].entries()) {
-      const size = expected[index];
-      assert.deepEqual([style.fontSize.default,style.fontSize.min,style.fontSize.max,style.fontSize.step],
-        [size,Math.round(size*0.9),Math.round(size*1.1),1]);
-    }
+    const vertical = template.seriesId.startsWith("supplied-show-time") || template.seriesId.startsWith("supplied-highlight");
     const short = template.dimensions.height === 680;
-    assert.equal(rating.layout.y, (short ? 3 : 11) + (big ? 4 : 6));
-    assert.equal(position.layout.y, (short ? 3 : 11) + (big ? 97 : 100));
-    if (big) {
-      assert.deepEqual(template.layout.teamMark.crestSlot, {x:36,y:short ? 165 : 173,width:100,height:100});
-      assert.equal(name.layout.align,"center");
-    } else {
-      assert.equal(name.layout.align,"left");
-      assert.equal(name.layout.rotation,90);
-      assert.equal(name.layout.y,short ? 282 : 290);
+    const baseline = templates.find(({ id }) => id === (short ? "supplied-big-time-world-cup-26" : "supplied-big-time-24"))!;
+    for (const [field,size] of [["rating",95],["position",51],["name",54],["date",35]] as const) {
+      const actual = template.typography[field];
+      if (field === "date" && !big) {
+        assert.equal(actual,undefined);
+        continue;
+      }
+      const {layout,fontSize,...style} = actual!;
+      const {layout:baselineLayout,fontSize:baselineSize,...baselineStyle} = baseline.typography[field]!;
+      assert.deepEqual(style,baselineStyle);
+      assert.deepEqual([fontSize.default,fontSize.min,fontSize.max,fontSize.step],
+        [size,Math.round(size*0.9),Math.round(size*1.1),1]);
+      assert.equal(fontSize.default,baselineSize.default);
+      if (field !== "name" || !vertical) assert.deepEqual(layout,baselineLayout);
     }
+    const { rating,position,name } = template.typography;
+    assert.deepEqual(rating.layout, { x:0,y:short?7:15,width:174,align:"center",orientation:"horizontal",rotation:0 });
+    assert.deepEqual(position.layout, { x:19,y:short?100:108,width:136,align:"center",orientation:"horizontal",rotation:0 });
+    if (vertical) {
+      assert.deepEqual(name.layout, { x:117,y:short?281:289,width:336,align:"left",orientation:"rotated",rotation:90 });
+    }
+    assert.deepEqual(template.layout.teamMark,baseline.layout.teamMark);
   }
+});
+
+test("saved Show Time edit values reopen without widening the active sliders or the old accepted increments", () => {
+  const store = createEditorStore(catalog, teamCatalog);
+  const { actions } = store.getState();
+  assert.equal(actions.requestSelection({kind:"card-type",cardType:"show-time"}).status,"applied");
+  const project = { ...store.getState().project, typography:{ rating:83, position:45, name:43 } };
+  const record = {id:ACTIVE_PROJECT,version:RECORD_VERSION,revision:7,commitId:"prior-show-time",savedAt:1,snapshot:project};
+  assert.deepEqual(decodeProjectRecord(record,store.parseProject),record);
+  assert.equal(actions.replaceProject(project).status,"applied");
+  assert.equal(actions.setFontSize("rating",83).status,"invalid-input");
+  assert.equal(store.parseProject({...project,typography:{rating:81}}),undefined);
+  assert.equal(store.parseProject({...project,typography:{rating:83.5}}),undefined);
+  assert.equal(actions.resetAllFontSizes().status,"applied");
+  assert.deepEqual(store.getState().project.typography,{rating:95,position:51,name:54});
+  assert.equal(actions.undo().status,"applied");
+  assert.deepEqual(store.getState().project.typography,project.typography);
 });
 
 test("old font values remain restorable and exportable while edits, resets and transitions enforce current ranges", () => {

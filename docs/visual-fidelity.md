@@ -1,5 +1,31 @@
 # EFCC visual fidelity
 
+## Phase 13.1.4 unified card layout
+
+All 19 supplied templates use the calibrated Big Time rating, position, and team rectangles. The origin follows the bottom-aligned fitted frame. Each Y value is listed for 480 × 680 and 480 × 688, respectively.
+
+| Field | X | Y | Width × height or text alignment | Default (edit range) |
+| --- | ---: | ---: | --- | --- |
+| Overall rating | 0 | 7 / 15 | 174 px, center X 87 | 95 px (86–105) |
+| Position | 19 | 100 / 108 | 136 px, center X 87 | 51 px (46–56) |
+| Flag slot | 43 | 170 / 178 | 88 × 88, native proportions and 1.5 px inset white border | |
+| Crest slot | 36 | 165 / 173 | 100 × 100, contained with no added border | |
+| Epic and Big Time name | 18 | 474 / 482 | 444 px, center X 240 | 54 px (49–59) |
+| Show Time and Highlight name | 117 | 281 / 289 | 336 px run, fixed start, +90° top to bottom | 54 px (49–59) |
+| Big Time date | 16 | 437 / 445 | 448 px, center X 240 | 35 px (32–39) |
+
+The rating uses eFootball Stencil Regular 400. Position, name, and date use eFootball Sans Bold 700. All use white fill and a `#151515` outline. Outline widths are 2.5 px for the rating, 2 px for the position, 1.75 px for the name, and 1.4 px for the date. The `#101010` shadow has 55% opacity, 2.5 px blur, and offset (0, 1.5). Konva uses line height 1 and letter spacing 0. All sliders use whole logical pixels.
+
+At 54 px, the leading and top edges of the Neymar Jr and Lamine Yamal glyphs moved one pixel each from the 48 px samples. After the +90° rotation, moving the anchor right by 1 px and up by 1 px keeps the visible starting edge in place. The 336 px run accommodates the measured 317 px Yamal glyph bounds at the default size. Text retains the fixed font size when the content exceeds its layout width. [Local font measurements](../build/phase-13.1.3/development-metrics/font-metrics.json)
+
+Saved drafts can reopen and export with their previously accepted font sizes. This includes the former Show Time integer bands of 83–101, 45–55, and 43–53 px, alongside the older ranges. Individual resets and Reset All Font Sizes use the current template defaults.
+
+All five Big Time configurations matched the captured baseline. All 30 baseline and updated PNG pairs matched byte for byte, covering a flag and a crest at 1×, 2×, and 3× for each template. [Four-card comparison](../build/phase-13.1.4/comparisons/four-card-comparison.png) · [Before and after for Epic, Show Time and Highlight](../build/phase-13.1.4/comparisons/before-and-after.png) · [Big Time comparison](../build/phase-13.1.4/comparisons/big-time-unchanged.png) · [Pixel verification](../build/phase-13.1.4/comparisons/big-time-regression.json)
+
+The 1× contact sheet shows all 19 templates with the same sample text, flag, and portrait asset. The development Lab checks covered position and typography edits, validated JSON copying, reference overlays and guides, and IndexedDB isolation. Busy artwork and portrait placement can still affect contrast. Very long names can exceed their fixed layout width. [All 19 templates](../build/phase-13.1.4/comparisons/all-19-templates.png) · [Template Lab results](../build/phase-13.1.4/development-controls-v3/editor-regression.log)
+
+Edge tested all 13 supported positions on each card type and verified 1×, 2×, and 3× preview-to-PNG parity at both canvas heights. It also exercised all 34 native flags, the fictional crest, the production Lab 404, and the persistence of a saved Show Time draft across reload, reset, and undo. Firefox 162 verified matching Show Time preview and export pixels at all three scales and both canvas heights. Both browsers ran headlessly. All 173 automated tests, TypeScript, lint, build, and whitespace checks passed. All 168 recorded asset hashes matched. [Edge production results](../build/phase-13.1.4/production-unified/editor-regression.log) · [Firefox results](../build/phase-13.1.4/firefox.log) · [Saved draft results](../build/phase-13.1.4/production-legacy/editor-regression.log) · [Asset verification](../build/phase-13.1.4/asset-preservation.json)
+
 ## Phase 13.1.3 reference calibration
 
 All five supplied JPEGs were available locally and decoded at **480 × 678 px**. Show Time uses Neymar Jr and Lamine Yamal. Big Time uses Bruno Fernandes, Cristiano Ronaldo and Eden Hazard. Layouts apply to the supplied templates in those two families, including World Cup entries with their existing dimensions. The comparison templates exercise representative artwork at both canvas heights. They do not establish the original card's frame or series pairing. Epic and Highlight keep their prior typography and layout.

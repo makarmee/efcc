@@ -45,7 +45,7 @@ The frame fits proportionally inside a template-configured box and aligns to the
 
 ## Fonts and typography
 
-The table below describes the earlier supplied configuration. From Phase 13.1.3, the seven Show Time templates use Stencil 92 px and Sans Bold 50 px for rating and position, with a 48 px top-to-bottom name. The five Big Time templates use Stencil 95 px and Sans Bold 51 px, 54 px and 35 px for position, name and date. Each calibrated field has a whole-pixel adjustment band around its measured default. Epic and Highlight retain their prior defaults. Frame and flag assets remain in their existing paths. [Reference measurements and exact coordinates](visual-fidelity.md#phase-1313-reference-calibration)
+All 19 supplied templates use the calibrated Big Time typography. The rating uses Stencil Regular at 95 px. The position and name use Sans Bold at 51 and 54 px. Big Time also uses Sans Bold at 35 px for its date. The historical table below records the first supplied font configuration. [Current font sizes, ranges and coordinates](visual-fidelity.md#phase-1314-unified-card-layout)
 
 | Field | Internal family | Face and weight | Provisional default and range |
 |---|---|---|---|
@@ -60,7 +60,7 @@ The measured face coverage includes Latin, Greek and Cyrillic. Names with other 
 
 ### Epic 27 reference configuration
 
-Epic 27 is the default for a new or reset draft. The logical canvas is **480 × 680**. The portrait fits a 332 × 356 box at anchor `(240, 338)`. The team slot is an 88 × 88 box at `(43, 181)`, beneath the rating at `(34, 34)` and position at `(40, 112)`. The name is centered in a 420 px box starting at `(30, 525)`. The three fields use `#fff8e9`. Epic uses the foreground frame and five embedded stars. The shorter portrait fit clears the name box at default placement. Show Time and Big Time have separate provisional name orientation, text effects and portrait fit. [Current team layout](visual-fidelity.md#phase-1311-team-slot)
+Epic 27 is the default for a new or reset draft. Its 480 × 680 canvas uses a 332 × 356 portrait fit at `(240, 338)`, the foreground frame, and five embedded stars. Epic and Big Time center the horizontal name at X 240. Show Time and Highlight use the same vertical name. All four families use an 88 × 88 flag slot and a separate 100 × 100 crest slot. [Current team layout](visual-fidelity.md#phase-1314-unified-card-layout)
 
 ## Existing projects and development fixtures
 

@@ -8,7 +8,7 @@ import {
   resolveDefaultSelection, resolveDefaultTypography, resolveTemplate, type CardSelection,
 } from "./registry.mts";
 import { emptyTeamRegistry, type TeamRegistry } from "./team-registry.mts";
-import { isEditableFontSize, TEXT_FIELDS, typographySettingsSchema, type TypographySettings } from "./template.mts";
+import { isEditableFontSize, isRestorableFontSize, TEXT_FIELDS, typographySettingsSchema, type TypographySettings } from "./template.mts";
 
 export const EDITOR_SCHEMA_VERSION = 1;
 
@@ -63,8 +63,7 @@ function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, teams:
     const range = template?.typography[field]?.fontSize;
     if (!range) {
       issue(["typography", field], "This font size does not apply to the selected template.");
-    } else if (!isEditableFontSize(range, size)
-      && !(range.legacyRange && size >= range.legacyRange.min && size <= range.legacyRange.max)) {
+    } else if (!isRestorableFontSize(range, size)) {
       issue(["typography", field], `Use a font size between ${range.min} and ${range.max}.`);
     }
   }

@@ -79,6 +79,7 @@ const fontSizesSchema = fontSizeRangeSchema.safeExtend({
   default: z.number().positive(),
   step: z.literal(1).optional(),
   legacyRange: fontSizeRangeSchema.optional(),
+  legacyWholePixelRange: fontSizeRangeSchema.optional(),
 })
   .refine(({ min, max, default: size }) => size >= min && size <= max, {
     path: ["default"], message: "The default font size must be within the allowed range.",
@@ -91,6 +92,14 @@ type FontSizes = z.infer<typeof fontSizesSchema>;
 
 export function isEditableFontSize(limits: FontSizes, size: number) {
   return size >= limits.min && size <= limits.max && (!limits.step || Number.isInteger(size));
+}
+
+export function isRestorableFontSize(limits: FontSizes, size: number) {
+  const { legacyRange, legacyWholePixelRange } = limits;
+  return isEditableFontSize(limits, size)
+    || (legacyRange !== undefined && size >= legacyRange.min && size <= legacyRange.max)
+    || (legacyWholePixelRange !== undefined && Number.isInteger(size)
+      && size >= legacyWholePixelRange.min && size <= legacyWholePixelRange.max);
 }
 
 const hexColor = z.string().regex(/^#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/, "Use a 6- or 8-digit hex color.");

@@ -86,8 +86,8 @@ test("background placement, rotation, font assets and fixed star bounds reuse th
   assert.equal(background?.kind === "asset" && background.contain.x, 10);
   assert.equal(stars?.kind === "asset" && stars.x, 172);
   assert.equal(text?.kind === "text" && text.style.layout.rotation, -90);
-  assert.equal(text?.kind === "text" && text.style.fontAsset.path, "/eFootballSans-Regular.woff2");
-  assert.equal(text?.kind === "text" && text.style.fontWeight, 400);
+  assert.equal(text?.kind === "text" && text.style.fontAsset.path, "/eFootballSans-Bold.woff2");
+  assert.equal(text?.kind === "text" && text.style.fontWeight, 700);
 });
 
 test("calibration state stays separate from the main draft and respects portrait limits", () => {

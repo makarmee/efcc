@@ -40,35 +40,21 @@ const sansLight = localFace("eFootball Sans", "eFootballSans-Light", 300);
 const stencilRegular = localFace("eFootball Stencil", "eFootballStencil-Regular", 400);
 export const suppliedFontFaces = [sansRegular, sansBold, sansLight, stencilRegular];
 
-const lightText = "#fff8e9";
-const typography = {
-  name: {
-    ...sansRegular, color: lightText, fontSize: { min: 16, default: 36, max: 50 },
-    layout: { x: 30, y: 525, width: 420, align: "center", orientation: "horizontal", rotation: 0 },
-  },
-  rating: {
-    ...stencilRegular, color: lightText, fontSize: { min: 24, default: 64, max: 80 },
-    layout: { x: 34, y: 34, align: "left", orientation: "horizontal", rotation: 0 },
-  },
-  position: {
-    ...sansBold, color: lightText, fontSize: { min: 12, default: 28, max: 40 },
-    layout: { x: 40, y: 112, align: "left", orientation: "horizontal", rotation: 0 },
-  },
-} satisfies TemplateTypography;
+function fontBand(size: number) {
+  return { min: Math.round(size * 0.9), max: Math.round(size * 1.1) };
+}
 
 function calibratedText(
-  style: TemplateTypography["name"],
+  face: ReturnType<typeof localFace>,
   size: number,
+  legacyRange: { min: number; max: number },
   outline: number,
   layout: TextLayout,
 ): TemplateTypography["name"] {
   return {
-    ...style, layout, color: "#ffffff", stroke: { color: "#151515", width: outline },
+    ...face, layout, color: "#ffffff", stroke: { color: "#151515", width: outline },
     shadow: { color: "#101010", opacity: 0.55, blur: 2.5, offsetX: 0, offsetY: 1.5 },
-    fontSize: {
-      default: size, min: Math.round(size * 0.9), max: Math.round(size * 1.1), step: 1,
-      legacyRange: { min: style.fontSize.min, max: style.fontSize.max },
-    },
+    fontSize: { default: size, ...fontBand(size), step: 1, legacyRange },
   };
 }
 
@@ -78,22 +64,39 @@ function referenceY(cardHeight: number, y: number) {
   return Math.round(cardHeight - frameHeight + y * frameHeight / 678);
 }
 
-function referenceTypography(height: number, bigTime: boolean): TemplateTypography {
+function bigTimeTypography(height: number) {
   const center = (x: number, y: number, width: number): TextLayout =>
     ({ x, y: referenceY(height, y), width, align: "center", orientation: "horizontal", rotation: 0 });
   return {
-    rating: calibratedText(typography.rating, bigTime ? 95 : 92, 2.5,
-      center(0, bigTime ? 4 : 6, 174)),
-    position: calibratedText(typography.position, bigTime ? 51 : 50, 2,
-      center(19, bigTime ? 97 : 100, 136)),
-    name: calibratedText({ ...typography.name, ...sansBold }, bigTime ? 54 : 48, 1.75, bigTime
-      ? center(18, 472, 444)
-      : { x: 116, y: referenceY(height, 279), width: 298, align: "left", orientation: "rotated", rotation: 90 }),
-    ...(bigTime && {
-      date: calibratedText({ ...typography.name, ...sansBold, fontSize: { min: 12, default: 22, max: 32 } },
-        35, 1.4, center(16, 435, 448)),
-    }),
+    rating: calibratedText(stencilRegular, 95, { min: 24, max: 80 }, 2.5, center(0, 4, 174)),
+    position: calibratedText(sansBold, 51, { min: 12, max: 40 }, 2, center(19, 97, 136)),
+    name: calibratedText(sansBold, 54, { min: 16, max: 50 }, 1.75, center(18, 472, 444)),
+    date: calibratedText(sansBold, 35, { min: 12, max: 32 }, 1.4, center(16, 435, 448)),
   };
+}
+
+function preservePreviousBand(field: TemplateTypography["name"], previousDefault: number): TemplateTypography["name"] {
+  return { ...field, fontSize: { ...field.fontSize, legacyWholePixelRange: fontBand(previousDefault) } };
+}
+
+function suppliedTypography(height: number, cardType: TemplateCatalog["series"][number]["cardType"]): TemplateTypography {
+  const { date, ...shared } = bigTimeTypography(height);
+  if (cardType === "big-time") return { ...shared, date };
+  if (cardType === "epic") return shared;
+
+  // The 54 px glyphs move one pixel right and down in the unrotated run.
+  const name: TemplateTypography["name"] = {
+    ...shared.name,
+    layout: { x: 117, y: referenceY(height, 278), width: 336, align: "left", orientation: "rotated", rotation: 90 },
+  };
+  if (cardType === "show-time") {
+    return {
+      rating: preservePreviousBand(shared.rating, 92),
+      position: preservePreviousBand(shared.position, 50),
+      name: preservePreviousBand(name, 48),
+    };
+  }
+  return { ...shared, name };
 }
 
 const foregroundFrame = [
@@ -115,9 +118,7 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
   const { cardType } = series[entry.series];
   const isBigTime = cardType === "big-time";
   const isShowTime = cardType === "show-time";
-  const hasOutlinedLayout = isBigTime || isShowTime;
   const width = 480;
-  const teamSize = width * 88 / 480;
   return {
     id: entry.id,
     name: entry.name,
@@ -132,18 +133,15 @@ function suppliedTemplate(entry: TemplateEntry): CardTemplate {
     layout: {
       frameFit: { x: 0, y: 0, width: 480, height, verticalAlign: "bottom" },
       contentClip: { mode: "frame" },
-      imageFit: hasOutlinedLayout ? { width: 405, height: 490 } : { width: 332, height: 356 },
+      imageFit: isBigTime || isShowTime ? { width: 405, height: 490 } : { width: 332, height: 356 },
       imageAnchor: { x: 240, y: 338 },
       teamMark: {
-        x: width * 87 / 480 - teamSize / 2,
-        y: hasOutlinedLayout ? referenceY(height, 167) : Math.round(height * 180 / 678),
-        width: teamSize,
-        height: teamSize,
+        x: 43, y: referenceY(height, 167), width: 88, height: 88,
         flagBorder: { color: "#ffffff", width: 1.5 },
-        ...(isBigTime && { crestSlot: { x: 36, y: referenceY(height, 162), width: 100, height: 100 } }),
+        crestSlot: { x: 36, y: referenceY(height, 162), width: 100, height: 100 },
       },
     },
-    typography: hasOutlinedLayout ? referenceTypography(height, isBigTime) : typography,
+    typography: suppliedTypography(height, cardType),
     renderOrder: isBigTime ? [...foregroundFrame, "date"] : foregroundFrame,
     ...overrides,
   };
