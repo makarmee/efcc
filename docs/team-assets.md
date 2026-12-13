@@ -13,7 +13,7 @@ The main editor offers **34 real football association flag choices**, three nati
 | South America | Argentina, Brazil, Colombia, Uruguay |
 | Oceania | Australia, New Zealand |
 
-The region labels follow the source country index. Football confederations use their own membership categories. The club sources yielded **zero cleared club crests**, so this phase adds no real club or league coverage. Real Madrid, Barcelona, Bayern, Manchester United and PSG searches therefore return no matching clubs. The club list keeps its fictional fixture names, league labels and aliases. [Source and rights manifest](team-asset-sources.json) · [FIFA Member Associations (2026/12)](https://inside.fifa.com/about-fifa/associations)
+The region labels follow the source country index. Football confederations use their own membership categories. Phase 13.2 adds real club searches to the local evaluation editor. The default production catalog continues to offer the fictional clubs. Public redistribution of the real crests remains unresolved. [Local club catalog](club-catalog.md) · [Source and rights manifest](team-asset-sources.json) · [FIFA Member Associations (2026/12)](https://inside.fifa.com/about-fifa/associations)
 
 ## Source review
 
@@ -37,7 +37,7 @@ The four UK association mappings are explicit. England uses `eng` → `gb-eng.sv
 
 [The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of team entries. A national entry can register an active `nativeAsset` alongside its original `asset` and archived `squareAsset`. The selector, preview, Lab and export share the same resolver and prefer `nativeAsset`, falling back to `asset` for fixtures. Clubs keep a single crest asset. Existing team IDs are stable and saved cards reopen with the active flag without a migration.
 
-Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Imported national IDs are `nation-<football-association-code>`, such as `nation-arg` and `nation-nir`. A future club entry can use `club-<association>-<stable-club-key>`. Confirm that key against a reviewed club mapping before adding it. IDs are unique across both kinds and independent of display names, paths and image bytes. Display names can repeat. The selector shows association context for disambiguation. The project stores only the chosen kind and ID.
+Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Imported national IDs are `nation-<football-association-code>`, such as `nation-arg` and `nation-nir`. The club importer derives its initial ID from the country and source name. The selector shows country or association context when names repeat. Projects store the selected kind and ID. Review any source rename against existing IDs before updating the catalog. [Club ID generation](club-catalog.md)
 
 [The development catalog](../src/domain/cards/fixtures/development-teams.mts) includes seven fictional clubs and three fictional national teams. It covers accented names, aliases, similar names, two clubs named Harbor United, and varied image proportions. The original SVGs are under `public/assets/clubs/fixtures/` and `public/assets/flags/fixtures/`. [The combined catalog](../src/domain/cards/production-teams.mts) keeps these IDs alongside the imported flags under `public/assets/flags/production/`. Version 1 IndexedDB projects resolve the exact previous kind and ID. Existing fixture selections stay on their fixtures. Search, mode changes, failed lookups and unchanged selections leave history untouched. Selecting, replacing and clearing a team use the existing undoable project changes. [Project persistence](project-persistence.md)
 
@@ -106,3 +106,7 @@ Ratios use width:height. Where an association has multiple variants, these are t
 - [FootyLogos, 2026/08] FootyLogos. *Football logo usage and rights*. [Rights statement](https://www.footylogos.com/logo-usage-right)
 - [Member Associations, 2026/12] FIFA. *Member Associations*. [Association directory](https://inside.fifa.com/about-fifa/associations)
 - [Article 6ter, 2026/12] WIPO. *Article 6ter of the Paris Convention*. [Treaty text](https://www.wipo.int/en/web/article-6ter/legal_texts/article_6ter)
+
+## Local club crest evaluation
+
+The Phase 13.2 Team tab loads imported club crests from the pinned Football Logos repository when the local evaluation pack is available. The asset report records individual SVG paths and hashes, exclusions and duplicate groups. Imported crests use the existing contained crest slot. National flags and fictional club fixtures keep their IDs and local files. [Catalog, import and evaluation instructions](club-catalog.md)

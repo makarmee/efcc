@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import type { TeamCatalog } from "../../domain/cards/team-catalog.mts";
+import { withLocalClubs, type LocalClubData } from "../../domain/cards/local-club-catalog.mts";
 import { createEditorImageRuntime } from "../../domain/images/editor-image-runtime.mts";
 import { createAutoSave } from "../../domain/persistence/auto-save.mts";
 import { createEditorStore } from "../../stores/editor-store.mts";
@@ -13,8 +14,12 @@ import { EditorSidebar } from "./editor-sidebar";
 import { ImageAssetsProvider } from "./image-assets-provider";
 import { PersistenceStatus } from "./persistence-status";
 
-export function EditorSession({ catalog, teamCatalog }: { catalog: TemplateCatalog; teamCatalog: TeamCatalog }) {
-  const [store] = useState(() => createEditorStore(catalog, teamCatalog));
+export function EditorSession({ catalog, teamCatalog, localClubs }: {
+  catalog: TemplateCatalog;
+  teamCatalog: TeamCatalog;
+  localClubs?: LocalClubData;
+}) {
+  const [store] = useState(() => createEditorStore(catalog, localClubs ? withLocalClubs(teamCatalog, localClubs) : teamCatalog));
   const [runtime] = useState(() => createEditorImageRuntime(store));
   const [save] = useState(() => createAutoSave(store, runtime));
   const host = useRef<HTMLDivElement>(null);

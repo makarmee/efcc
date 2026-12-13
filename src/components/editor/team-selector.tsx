@@ -7,6 +7,7 @@ import { CompactAssetThumbnail } from "./asset-thumbnail";
 import { textInputClass } from "./use-field-input";
 
 const PAGE_SIZE = 6;
+const MAX_VISIBLE_RESULTS = 24;
 const buttonClass = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium hover:border-primary hover:text-primary";
 const teamModes = [
   { kind: "club", label: "Club" },
@@ -83,12 +84,14 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
 }) {
   const [mode, setMode] = useState<TeamEntry["kind"]>(selected?.kind ?? "club");
   const [query, setQuery] = useState("");
+  const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [activeId, setActiveId] = useState<string>();
   const searchInput = useRef<HTMLInputElement>(null);
   const listbox = useRef<HTMLUListElement>(null);
   const options = useMemo(() => mode === "club" ? registry.searchClubs(query) : registry.searchNationalTeams(query), [registry, mode, query]);
-  const visible = options.slice(0, limit);
+  const end = Math.min(options.length, offset + limit);
+  const visible = options.slice(offset, end);
   const activeIndex = visible.findIndex((entry) => entry.id === activeId);
   const active = visible[activeIndex];
   const resultId = (entryId: string) => `${id}-option-${entryId}`;
@@ -106,9 +109,21 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
 
   function updateQuery(value: string) {
     setQuery(value);
+    setOffset(0);
     setLimit(PAGE_SIZE);
     setActiveId(undefined);
     if (listbox.current) listbox.current.scrollTop = 0;
+  }
+
+  function moveResults(start: number, count: number, keyboard: boolean, focusIndex = start) {
+    setOffset(start);
+    setLimit(count);
+    setActiveId(undefined);
+    if (start !== offset && listbox.current) listbox.current.scrollTop = 0;
+    if (keyboard) {
+      searchInput.current?.focus({ preventScroll: true });
+      setActiveId(options[focusIndex]?.id);
+    }
   }
 
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
@@ -159,7 +174,8 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           onChange={(event) => updateQuery(event.target.value)} onKeyDown={navigate} />
       </div>
       <p role="status" className="px-0.5 text-xs text-muted">
-        {visible.length === 0 ? `No ${name} match your search.` : `Showing ${visible.length} of ${options.length} ${name}`}
+        {visible.length === 0 ? `No ${name} match your search.`
+          : `Showing ${offset ? `${offset + 1}–${end}` : end} of ${options.length} ${name}`}
       </p>
       <ul ref={listbox} id={`${id}-results`} role="listbox" aria-label={`Matching ${name}`}
         className="max-h-72 min-w-0 space-y-1 overflow-y-auto overscroll-contain empty:hidden">
@@ -184,15 +200,15 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           );
         })}
       </ul>
-      {visible.length < options.length && (
-        <button type="button" className={buttonClass} onClick={(event) => {
-          setLimit(limit + PAGE_SIZE);
-          if (event.detail === 0) {
-            searchInput.current?.focus({ preventScroll: true });
-            setActiveId(options[limit].id);
-          }
-        }}>Show more</button>
-      )}
+      {(offset > 0 || end < options.length) && <div className="flex flex-wrap gap-2">
+        {offset > 0 && <button type="button" className={buttonClass}
+          onClick={(event) => moveResults(offset - MAX_VISIBLE_RESULTS, MAX_VISIBLE_RESULTS, event.detail === 0)}>Previous results</button>}
+        {end < options.length && (limit < MAX_VISIBLE_RESULTS
+          ? <button type="button" className={buttonClass}
+            onClick={(event) => moveResults(offset, limit + PAGE_SIZE, event.detail === 0, end)}>Show more</button>
+          : <button type="button" className={buttonClass}
+            onClick={(event) => moveResults(end, PAGE_SIZE, event.detail === 0)}>Next results</button>)}
+      </div>}
     </div>
   );
 }

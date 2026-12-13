@@ -21,7 +21,7 @@
     {
       "url": "https://github.com/JoseArroyave/football-logos",
       "observedRevision": "5ab11fed47427b3003f4b276554491fe683387b1",
-      "licenseUrl": "https://github.com/JoseArroyave/football-logos/blob/main/LICENSE",
+      "licenseUrl": "https://github.com/JoseArroyave/football-logos/blob/5ab11fed47427b3003f4b276554491fe683387b1/LICENSE",
       "availableLicense": "MIT repository notice",
       "redistributionStatus": "unverified",
       "scope": "Third-party club crests sourced from public APIs. No club-level redistribution rights established."
@@ -35,6 +35,30 @@
     }
   ],
   "importedClubs": [],
+  "localClubEvaluation": {
+    "repository": "https://github.com/JoseArroyave/football-logos",
+    "revision": "5ab11fed47427b3003f4b276554491fe683387b1",
+    "sourceDirectory": "logos/<country>/<club>.svg",
+    "acquiredVia": "Pinned GitHub tree inventory and direct HTTPS GET of each SVG, README and LICENSE at that revision. Every downloaded blob matched the Git tree SHA-1 and size.",
+    "license": "MIT repository notice",
+    "rightsStatus": "Unresolved for the underlying club artwork. Local development and evaluation only.",
+    "notice": "build/local-clubs/LICENSE",
+    "noticeSha256": "fa03150f7aed10600a84d978731977f717afefe411b6b2cbda491f4cf25720d4",
+    "discoveredSvg": 4765,
+    "sourceDirectoryGroups": 229,
+    "importedTeams": 4245,
+    "importedCountryGroups": 107,
+    "excludedSvg": 520,
+    "exactDuplicateFiles": 0,
+    "knownAlternateCrests": 1,
+    "assetBytes": 174027152,
+    "catalog": "build/local-clubs/catalog.json",
+    "catalogSha256": "f9b30eeaa03ebb8474d6c9d7e8b31753c7d4a6786d9dbd8de8b37166dd7ab282",
+    "report": "build/local-clubs/import-report.json",
+    "reportSha256": "6571c016af796845c26e89adbc71cd3cbffb0d8a6e3545a9c14588a7d29a82b5",
+    "perAssetRecords": "The import report records each stable ID, upstream path, source digest, served file path, served digest, and dimensions.",
+    "publicRelease": "The tracked repository and default production build exclude the generated pack. The importedClubs field continues to list only cleared public imports."
+  },
   "importedNationalTeams": [
     {
       "id": "nation-afg",
