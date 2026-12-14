@@ -288,6 +288,11 @@ export function createAutoSave(
       };
     },
     flush: () => flush(true),
+    async flushBeforeLeaving() {
+      const hasPendingChanges = () => replace || JSON.stringify(store.getState().project) !== savedText;
+      while (enabled && !disposed && (running || hasPendingChanges())) await flush(true);
+      return !hasPendingChanges();
+    },
     retry() {
       if (!active || running || restoring) return;
       if (!baselineKnown || status.kind === "recovery" || status.kind === "conflict") void restore();

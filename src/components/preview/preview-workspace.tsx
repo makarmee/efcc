@@ -1,6 +1,5 @@
-import { ArrowUpRight, Focus, Minus, Plus } from "lucide-react";
+import { Focus, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { clampZoom, FIT_ZOOM, getPreviewScale, MAX_ZOOM, MIN_ZOOM, WORKSPACE_PADDING, ZOOM_STEP } from "./preview-model.mts";
@@ -88,9 +87,6 @@ export function PreviewWorkspace() {
         <p>
           {dimensions ? <><span className="font-medium text-foreground tabular-nums">{dimensions.width} × {dimensions.height} px</span> <span className="ml-1">Card size</span></> : "No card size selected"}
         </p>
-        <Link href="/prototype" className="flex min-h-7 items-center gap-1 rounded-sm font-medium hover:text-primary hover:underline">
-          Rendering prototype <ArrowUpRight aria-hidden="true" size={13} />
-        </Link>
       </div>
     </section>
   );

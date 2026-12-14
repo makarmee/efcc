@@ -193,6 +193,39 @@ test("a write holds one lease and the next snapshot uses its committed revision"
   disconnect();
 });
 
+test("editor navigation waits for an active write and the latest draft", async () => {
+  const gate = Promise.withResolvers<ProjectRecord>();
+  const { save, actions, writes } = setup({
+    write: async (input) => input.expected ? makeRecord(input.snapshot, 2) : gate.promise,
+  });
+  const disconnect = save.connect();
+  await tick();
+  actions.setPlayerName("First edit");
+  void save.flush();
+  await tick();
+  const leaving = save.flushBeforeLeaving();
+  actions.setPlayerName("Edit during save");
+  await tick();
+  assert.equal(writes.length, 1);
+  gate.resolve(makeRecord(writes[0].snapshot));
+  assert.equal(await leaving, true);
+  assert.equal(writes.length, 2);
+  assert.equal(writes[1].snapshot.player.name, "Edit during save");
+  disconnect();
+});
+
+test("editor navigation stays blocked with a pending draft after a failed write", async () => {
+  const { save, actions, store } = setup({
+    async write() { throw new DOMException("quota", "QuotaExceededError"); },
+  });
+  const disconnect = save.connect();
+  await tick();
+  actions.setPlayerName("Keep this draft");
+  assert.equal(await save.flushBeforeLeaving(), false);
+  assert.equal(store.getState().project.player.name, "Keep this draft");
+  disconnect();
+});
+
 test("a quota failure retains the local composition and waits for explicit retry", async () => {
   let fail = true;
   const { save, actions, store, writes, leases, time } = setup({

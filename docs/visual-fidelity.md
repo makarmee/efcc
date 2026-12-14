@@ -194,5 +194,5 @@ All **165 tests** passed, including the 162 prior tests with the catalog font ex
 
 - [Template validation](../src/domain/cards/template.mts), [supplied layouts](../src/domain/cards/supplied-artwork-catalog.mts), [preview geometry](../src/components/preview/preview-model.mts) and [shared composition](../src/components/preview/card-composition.tsx).
 - [Editor canvas](../src/components/preview/card-canvas.tsx), [PNG preparation](../src/components/preview/prepare-card-export.mts) and [detached PNG renderer](../src/components/preview/render-card-png.tsx).
-- [Lab controls](../src/components/template-lab/calibration-controls.tsx), [Lab preview](../src/components/template-lab/lab-preview.tsx), and [Lab sample data](../src/components/template-lab/template-lab.tsx).
+- [Source configuration workflow](template-calibration.md) for calibration after the browser-based Template Lab was retired in Phase 13.5.
 - [Catalog and saved-project tests](../tests/supplied-artwork.test.mts) and [configuration regression tests](../tests/template-calibration.test.mts).

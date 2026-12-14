@@ -48,7 +48,7 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
     <EditorStoreProvider store={store}>
       <ImageAssetsProvider runtime={runtime}>
         <div ref={host} data-editor-session className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-          <EditorHeader restoring={restoring} />
+          <EditorHeader restoring={restoring} saveBeforeLeaving={save.flushBeforeLeaving} />
           <PersistenceStatus status={status} save={save} />
           <main inert={restoring} aria-busy={restoring} className="grid min-w-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
             <PreviewWorkspace />

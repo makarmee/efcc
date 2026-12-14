@@ -1,20 +1,36 @@
-import { Layers } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef } from "react";
 import { ThemeSwitcher } from "../ui/theme-switcher";
 import { ExportDialog } from "./export-dialog";
 import { HistoryControls } from "./history-controls";
 
-export function EditorHeader({ restoring }: { restoring: boolean }) {
+export function EditorHeader({ restoring, saveBeforeLeaving }: {
+  restoring: boolean;
+  saveBeforeLeaving: () => Promise<boolean>;
+}) {
+  const router = useRouter();
+  const leaving = useRef(false);
   return (
     <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-border/40 bg-surface px-4 py-3 sm:flex sm:gap-4 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2.5 sm:mr-auto">
+      <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-control sm:mr-auto" title="Back to homepage"
+        aria-label="EFCC home" onNavigate={(event) => {
+          event.preventDefault();
+          if (leaving.current) return;
+          leaving.current = true;
+          void saveBeforeLeaving().then((saved) => {
+            if (saved) router.push("/");
+          }).finally(() => { leaving.current = false; });
+        }}>
         <div className="grid size-9 shrink-0 place-items-center rounded-control bg-primary text-primary-foreground">
-          <Layers aria-hidden="true" size={21} strokeWidth={1.8} />
+          <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
         </div>
         <div className="min-w-0">
           <h1 className="text-lg leading-none font-bold tracking-tight">EFCC</h1>
           <p className="mt-1 text-xs leading-tight text-muted">eFootball Card Creator</p>
         </div>
-      </div>
+      </Link>
       <HistoryControls disabled={restoring} />
       <div className="col-start-2 row-start-1 justify-self-end sm:row-auto">
         <ThemeSwitcher />

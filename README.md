@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# EFCC — eFootball Card Creator
 
-## Getting Started
+EFCC is a free, unofficial browser editor for creating custom football player cards. Choose a template and frame, add player details and a transparent PNG portrait, select a team mark, and export the finished card as a PNG. Your current project is saved in this browser. EFCC is developed by [Mahdi](https://github.com/makarmee).
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Use Node.js 22.18 or later and the pnpm version declared in `package.json`.
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the homepage](http://localhost:3000/) or [go straight to the editor](http://localhost:3000/editor).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Route | Page |
+| --- | --- |
+| `/` | Home |
+| `/editor` | Card Editor |
+| `/about` | About |
+| `/credits` | Credits & Licenses |
+| `/privacy` | Privacy Policy |
+| `/terms` | Terms of Use |
+| `/help` | Illustrated guide and FAQ |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The editor uses the same origin-scoped IndexedDB project and assets after its move to `/editor`. The rendering prototype and browser-based Template Lab have been retired. [Editor workflow](docs/editor-ui.md) · [Source template calibration](docs/template-calibration.md)
 
-## Learn More
+## Verify
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm test
+python tests/club-import.test.py
+pnpm lint
+pnpm build
+pnpm exec tsc --noEmit
+git diff --check
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The public site runs without accounts, analytics, or advertising. The supplied card artwork and fonts are for local evaluation pending a public rights decision. The standard production build excludes the real crest library from the editor. [Asset inventory](docs/production-assets.md) · [Crest pack](docs/club-catalog.md) · [Release readiness](docs/release-readiness.md) · [Phase 13.5](docs/phase-13.5.md)

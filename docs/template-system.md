@@ -16,7 +16,7 @@
 
 `EditorState` is the serializable card composition. It contains schema version 1, selection IDs, player details, an optional team selection, image layers, and font sizes. The image layers store stable asset IDs for future IndexedDB records. The template supplies all other typography and layout values. `EditorUiState` holds transient values such as the active image ID, active tab, preview zoom, and open dialog.
 
-The production models and registry use TypeScript and Zod. The existing `/prototype` route uses its own rendering model.
+The production models and registry use TypeScript and Zod. Maintain calibration in the supplied artwork catalog and review the result in `/editor`. The prototype and browser-based Template Lab were removed in Phase 13.5. [Source template calibration](template-calibration.md)
 
 ## Card hierarchy and assets
 

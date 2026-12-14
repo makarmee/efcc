@@ -2,7 +2,9 @@
 
 ## Component structure
 
-The homepage renders the editor session. The root layout supplies the theme provider. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
+The editor at `/editor` renders its own workspace. The app root supplies the theme provider shared with the public website. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
+
+Select **EFCC home** in the editor header to return to the homepage. The link waits for pending saves. If a save fails, the current draft stays in the editor and the save status shows the available recovery action. Select **Create Card** on the homepage to reenter the editor on the same website address. [Project persistence](project-persistence.md)
 
 ## Card Configuration
 
@@ -118,5 +120,3 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 
 The Export dialog shows any missing card requirements and defaults to 2×. You can edit the filename before downloading. The dialog offers direct file sharing when the browser supports it. PNGs preserve the card artwork, player image edits, and transparency shown in the preview. [PNG export](card-export.md)
-
-The rendering prototype remains available at `/prototype` for upload, transform, and PNG export experiments.

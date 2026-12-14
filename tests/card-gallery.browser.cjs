@@ -42,9 +42,9 @@ async function connect(port) {
 }
 
 const output = path.resolve(process.env.EFCC_QA_OUTPUT ?? "build/phase-13.3");
-const origin = process.env.EFCC_QA_URL ?? "http://localhost:3000/";
+const origin = process.env.EFCC_QA_URL ?? "http://localhost:3000/editor";
 const groups = {epic:[5,4],"big-time":[11,4],"show-time":[5,3],highlight:[7,2]};
-const portrait = path.resolve("src/components/template-lab/amber-player.png");
+const portrait = path.resolve("tests/fixtures/sample-portrait.png");
 
 async function main() {
   fs.mkdirSync(output,{recursive:true});

@@ -4,7 +4,7 @@ const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { connect } = require("./card-gallery.browser.cjs");
 
-const origin = process.env.EFCC_QA_URL ?? "http://localhost:3000/";
+const origin = process.env.EFCC_QA_URL ?? "http://localhost:3000/editor";
 const output = path.resolve(process.env.EFCC_QA_OUTPUT ?? "build/phase-13.4");
 const nationalInput = 'aside input[type="search"]';
 const modeLabel = 'aside fieldset label:has(input[name$="-mode"])';
