@@ -27,6 +27,7 @@
 }
 
 @theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -40,7 +41,23 @@
 
 @layer base {
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    @apply min-h-dvh bg-background font-sans font-normal text-foreground antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+
+  label, legend, nav a {
+    @apply font-medium;
+  }
+
+  button, summary {
+    @apply font-semibold;
+  }
+
+  input, select, textarea {
+    @apply font-normal;
   }
 
   :focus-visible {

@@ -8,7 +8,7 @@ import { textInputClass } from "./use-field-input";
 
 const PAGE_SIZE = 6;
 const MAX_VISIBLE_RESULTS = 24;
-const buttonClass = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium hover:border-primary hover:text-primary";
+const buttonClass = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm hover:border-primary hover:text-primary";
 const teamModes = [
   { kind: "club", label: "Club" },
   { kind: "nation", label: "National team" },
@@ -157,7 +157,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           <label key={kind} className="relative min-w-0 cursor-pointer">
             <input type="radio" className="peer sr-only" name={`${id}-mode`} checked={mode === kind}
               onChange={() => { setMode(kind); updateQuery(""); }} />
-            <span className="grid min-h-11 content-center rounded-md px-1.5 text-center text-sm leading-tight text-muted peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary peer-checked:shadow-[inset_0_-2px_0_var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+            <span className="grid min-h-11 content-center rounded-md px-1.5 text-center text-sm leading-tight text-muted peer-checked:bg-primary/10 peer-checked:text-primary peer-checked:shadow-[inset_0_-2px_0_var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
               {label}
             </span>
           </label>

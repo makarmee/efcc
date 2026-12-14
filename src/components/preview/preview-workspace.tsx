@@ -39,7 +39,7 @@ export function PreviewWorkspace() {
     <section aria-labelledby="preview-heading" className="flex min-w-0 flex-col bg-background lg:col-start-2 lg:row-start-1 lg:min-h-0">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border/40 px-4 py-3 sm:px-6 lg:px-7">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="preview-heading" className="text-base font-semibold tracking-tight">Live Preview</h2>
+          <h2 id="preview-heading" className="text-base tracking-tight">Live Preview</h2>
           {template && <span className="text-xs text-muted">
             {template.provisional ? "Provisional artwork" : "Development fixtures"}
           </span>}
@@ -60,7 +60,7 @@ export function PreviewWorkspace() {
           </div>
           <button type="button" aria-label="Fit to view" title="Fit to view" disabled={!ready}
             onClick={() => setPreviewZoom(FIT_ZOOM)}
-            className="flex min-h-11 items-center gap-1.5 rounded-control border border-border/60 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45">
+            className="flex min-h-11 items-center gap-1.5 rounded-control border border-border/60 bg-surface px-3 text-sm enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45">
             <Focus aria-hidden="true" size={16} /> Fit
           </button>
         </div>

@@ -8,7 +8,7 @@ import { CropPlayerImage } from "./crop-player-image";
 import { useImageAsset } from "./image-assets-provider";
 import { fieldButtonClass, textInputClass, useFieldInput } from "./use-field-input";
 
-const actionClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45";
+const actionClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-3 text-sm enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45";
 const fields = [
   { field: "x", label: "Position X", units: "Logical pixels" },
   { field: "y", label: "Position Y", units: "Logical pixels" },
@@ -27,7 +27,7 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   return (
     <div className="grid min-w-0 gap-3 border-t border-border/50 pt-4">
       <div>
-        <h4 className="text-sm font-semibold">Transformations</h4>
+        <h4 className="text-sm">Transformations</h4>
         <p className="truncate text-xs text-muted" title={asset?.name}>{asset?.name ?? "Selected layer"}</p>
       </div>
       <div className="grid grid-cols-2 gap-x-2 gap-y-3">

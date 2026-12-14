@@ -56,7 +56,7 @@ export function SelectionConflictDialog({ catalog }: { catalog: TemplateCatalog 
       onKeyDown={wrapTabFocus} onClose={restoreFocus} onCancel={(event) => { event.preventDefault(); cancel(); }}>
       <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
         <header className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-          <h2 id={`${id}-title`} ref={title} tabIndex={-1} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+          <h2 id={`${id}-title`} ref={title} tabIndex={-1} className="flex items-center gap-2 text-lg tracking-tight">
             <CircleAlert aria-hidden="true" size={19} className="shrink-0 text-primary" />
             {pending ? "Resolve selection conflicts" : "Selection request expired"}
           </h2>
@@ -120,7 +120,7 @@ function ConflictForm({ pending, cancel, close }: {
       <div className="overflow-y-auto overscroll-contain border-y border-border/40 bg-background px-4 py-4 sm:px-6">
         <div className="grid gap-5">
           {imageLimit && <fieldset className="min-w-0">
-            <legend className="text-sm font-semibold">Player images</legend>
+            <legend className="text-sm">Player images</legend>
             <p className="mt-1 text-sm text-muted">
               The target allows {imageLimit.maximum} {imageLimit.maximum === 1 ? "image layer" : "image layers"}. Choose the layers to remove from the card.
             </p>
@@ -136,13 +136,13 @@ function ConflictForm({ pending, cancel, close }: {
             </p>
           </fieldset>}
           {dateConflict && <fieldset className="min-w-0">
-            <legend className="text-sm font-semibold">Card date</legend>
+            <legend className="text-sm">Card date</legend>
             <p className="mt-1 mb-2 text-sm text-muted">The requested card type does not use a date.</p>
             <ResolutionOption label={`Clear ${formatCardDate(dateConflict.date)}`} checked={clearDate}
               toggle={() => setClearDate((previous) => !previous)} />
           </fieldset>}
           {fonts.length > 0 && <fieldset className="grid min-w-0 gap-2">
-            <legend className="mb-2 text-sm font-semibold">Font sizes</legend>
+            <legend className="mb-2 text-sm">Font sizes</legend>
             {fonts.map((item) => (
               <ResolutionOption key={item.field}
                 label={`${TEXT_FIELD_LABELS[item.field]} · ${item.code === "font-size-out-of-range" ? "Use template default" : "Remove custom size"}`}

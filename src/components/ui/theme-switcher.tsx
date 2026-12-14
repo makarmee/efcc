@@ -22,7 +22,7 @@ export function ThemeSwitcher() {
       <Sun aria-hidden="true" size={16} className="text-muted" />
       <span className="sr-only">Theme</span>
       <select
-        className="min-h-11 rounded-control bg-surface pr-2.5 text-base text-foreground sm:text-sm"
+        className="min-h-11 rounded-control bg-surface pr-2.5 text-base font-medium text-foreground sm:text-sm"
         value={hydrated ? theme ?? "system" : "system"}
         onChange={(event) => setTheme(event.target.value)}
         disabled={!hydrated}

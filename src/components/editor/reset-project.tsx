@@ -21,7 +21,7 @@ export function ResetProject() {
           modal.showModal();
           cancelButton.current?.focus();
         }}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-border/60 bg-surface px-3 text-sm font-medium text-muted hover:border-destructive/60 hover:text-destructive"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-border/60 bg-surface px-3 text-sm text-muted hover:border-destructive/60 hover:text-destructive"
       >
         <RotateCcw aria-hidden="true" size={18} /> Reset All
       </button>
@@ -45,12 +45,12 @@ export function ResetProject() {
         }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-border/60 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/55 sm:p-6"
       >
-        <h2 id={`${id}-title`} className="text-lg font-semibold">Reset this card?</h2>
+        <h2 id={`${id}-title`} className="text-lg">Reset this card?</h2>
         <p id={`${id}-description`} className="mt-2 text-sm leading-relaxed text-muted">
           The editor will return to its default draft. You can undo this reset during this session.
         </p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
-          <button ref={cancelButton} value="cancel" className="min-h-11 rounded-control border border-border px-4 text-sm font-medium hover:bg-background">
+          <button ref={cancelButton} value="cancel" className="min-h-11 rounded-control border border-border px-4 text-sm hover:bg-background">
             Cancel
           </button>
           <button ref={confirmButton} value="reset" className="min-h-11 rounded-control bg-destructive px-4 text-sm font-semibold text-white hover:brightness-110 dark:text-zinc-950">

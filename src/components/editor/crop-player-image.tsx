@@ -6,7 +6,7 @@ import { CROP_EDGES, cropFromEdges, fitPlayerImage, getCropEdges, type CropEdges
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { textInputClass } from "./use-field-input";
 
-const secondary = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium hover:border-primary";
+const secondary = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm hover:border-primary";
 
 export function CropPlayerImage({ layer, asset, close }: {
   layer: PlayerImage;
@@ -64,7 +64,7 @@ export function CropPlayerImage({ layer, asset, close }: {
         else setError("The editor could not apply this crop.");
       }}>
         <header className="shrink-0 px-4 pt-4 pb-3 sm:px-6">
-          <h2 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-lg font-semibold">Crop image</h2>
+          <h2 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-lg">Crop image</h2>
           <p className="mt-1 break-words text-sm text-muted">{asset.name}</p>
         </header>
         <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain border-y border-border/50 px-4 py-4 sm:px-6">

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 
 const textFields = 'textarea, select, input:not([type="range"], [type="radio"], [type="checkbox"], [type="file"], [type="button"])';
-const buttonClass = "flex min-h-11 items-center gap-1.5 px-2.5 font-medium text-foreground enabled:hover:bg-primary/10 enabled:hover:text-primary disabled:cursor-not-allowed disabled:text-muted";
+const buttonClass = "flex min-h-11 items-center gap-1.5 px-2.5 text-foreground enabled:hover:bg-primary/10 enabled:hover:text-primary disabled:cursor-not-allowed disabled:text-muted";
 
 export function HistoryControls({ disabled = false }: { disabled?: boolean }) {
   const store = useEditorStoreApi();

@@ -117,7 +117,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
         className="m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border/60 bg-surface p-0 text-foreground shadow-xl backdrop:bg-zinc-950/60">
         <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <header className="shrink-0 border-b border-border/50 px-4 py-4 sm:px-6">
-            <h2 ref={heading} tabIndex={-1} id={`${id}-title`} className="text-lg font-semibold">Export card</h2>
+            <h2 ref={heading} tabIndex={-1} id={`${id}-title`} className="text-lg">Export card</h2>
             <p className="mt-1 wrap-anywhere text-sm text-muted">
               {[project.player.name.trim(), cardType && CARD_TYPE_RULES[cardType].name, template?.name, frame?.name].filter(Boolean).join(" · ") || "Untitled card"}
             </p>

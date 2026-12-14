@@ -50,7 +50,7 @@ export function PlayerImages() {
             }} />
           <Upload aria-hidden="true" size={18} className="text-primary" />
           <span className="text-sm font-semibold">{upload.busy ? "Checking images…" : "Choose or drop PNGs"}</span>
-          <span id={`${id}-upload-help`} className="text-xs text-muted">
+          <span id={`${id}-upload-help`} className="text-xs font-normal text-muted">
             {full ? "Image limit reached." : !template ? "Choose a template first." : "Transparent PNGs · Up to 10 MB each"}
           </span>
         </label>
@@ -65,7 +65,7 @@ export function PlayerImages() {
       </div>
       {images.length > 0 && (
         <fieldset className="grid min-w-0 gap-2">
-          <legend className="mb-1.5 text-sm font-semibold">Image layers</legend>
+          <legend className="mb-1.5 text-sm">Image layers</legend>
           <p className="text-xs text-muted">Front to back</p>
           {images.toReversed().map((layer, index) => (
             <ImageLayerRow key={layer.id} layer={layer} name={`${id}-layer`} order={index}

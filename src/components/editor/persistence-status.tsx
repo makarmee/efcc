@@ -48,7 +48,7 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
           else trigger.current?.focus();
         }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-border/60 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/55">
-        <h2 id={title} className="text-lg font-semibold">Replace the saved card?</h2>
+        <h2 id={title} className="text-lg">Replace the saved card?</h2>
         <p className="mt-2 text-sm text-muted">This will replace the local copy with the card currently in this tab.</p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button value="cancel" className={buttonClass}>Cancel</button>

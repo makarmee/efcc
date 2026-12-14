@@ -27,6 +27,7 @@ export default function CreditsPage() {
         </section>
         <section>
           <h2>Card artwork and type</h2>
+          <p>The interface uses Poppins under the SIL Open Font License 1.1. <a href="/site/poppins-license.txt">Poppins license notice</a></p>
           <p>The supplied backgrounds, frames, and fonts are approved for local evaluation. Their public redistribution rights are unresolved. Attribution does not grant permission to redistribute a work or use a trademark.</p>
           <p>The public website uses a temporary EFCC wordmark, an original AI-generated card showcase, and guide screenshots of the editor with fictional demonstration assets.</p>
         </section>

@@ -7,7 +7,7 @@ import { TEXT_FIELD_LABELS } from "./card-configuration-model.mts";
 import { parseNumericInput } from "./field-input-model.mts";
 import { textInputClass, useFieldInput } from "./use-field-input";
 
-const resetClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-2.5 text-xs font-medium hover:border-primary hover:text-primary";
+const resetClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-2.5 text-xs hover:border-primary hover:text-primary";
 
 export function TypographyControls() {
   const template = useEditorStore((state, select) => select.template(state));
