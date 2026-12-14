@@ -32,15 +32,15 @@ export function EditorSidebar({ catalog }: { catalog: TemplateCatalog }) {
   const heading = useId();
 
   return (
-    <aside aria-labelledby={heading} className="flex min-w-0 flex-col border-t border-border/40 bg-surface lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:border-t-0 lg:border-r">
-      <div className="px-4 pt-4 pb-3 sm:px-5 lg:border-b lg:border-border/40 lg:py-4">
+    <aside aria-labelledby={heading} className="flex min-w-0 flex-col border-t border-border bg-surface lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:border-t-0 lg:border-r">
+      <div className="px-4 pt-4 pb-3 sm:px-5 lg:border-b lg:border-border lg:py-4">
         <h2 id={heading} className="text-sm">Configuration</h2>
       </div>
       <div className="min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain" aria-label={desktop ? "Configuration sections" : undefined}
         role={desktop ? "region" : undefined} tabIndex={desktop ? 0 : undefined}>
         {desktop ? sections.map(({ id, title, icon: Icon, Content }) => (
-          <details key={id} open={id === "card" || undefined} className="group border-b border-border/40">
-            <summary className="list-none cursor-pointer px-5 py-3.5 hover:bg-background focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
+          <details key={id} open={id === "card" || undefined} className="group border-b border-border">
+            <summary className="list-none cursor-pointer px-5 py-3.5 hover:bg-secondary focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
               <h3 className="flex items-center gap-2 text-sm">
                 <Icon aria-hidden="true" size={18} className="shrink-0 text-muted group-open:text-primary" />
                 <span className="flex-1">{title}</span>
@@ -51,7 +51,7 @@ export function EditorSidebar({ catalog }: { catalog: TemplateCatalog }) {
           </details>
         )) : <EditorTabs />}
       </div>
-      <div className="border-t border-border/40 bg-surface px-4 py-3 sm:px-5 lg:shrink-0 lg:py-4">
+      <div className="border-t border-border bg-surface px-4 py-3 sm:px-5 lg:shrink-0 lg:py-4">
         <ResetProject />
       </div>
       <SelectionConflictDialog catalog={catalog} />
@@ -86,12 +86,12 @@ function EditorTabs() {
   return (
     <>
       <div role="tablist" aria-label="Configuration sections" onKeyDown={moveTab}
-        className="mx-4 grid grid-cols-5 gap-0.5 rounded-control border border-border/50 bg-background p-1 sm:mx-5">
+        className="mx-4 grid grid-cols-5 gap-0.5 rounded-control border border-border bg-secondary p-1 sm:mx-5">
         {sections.map(({ id, label, icon: Icon }) => (
           <button
             key={id} type="button" role="tab" id={`${prefix}-tab-${id}`} aria-controls={`${prefix}-panel-${id}`}
             aria-selected={active.id === id} tabIndex={active.id === id ? 0 : -1} onClick={() => setActiveTab(id)}
-            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 text-xs font-medium text-muted hover:text-foreground aria-selected:bg-primary/10 aria-selected:text-primary aria-selected:shadow-[inset_0_-2px_0_var(--primary)]"
+            className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 text-xs font-medium text-muted hover:bg-surface hover:text-foreground aria-selected:bg-selection aria-selected:text-primary aria-selected:shadow-[inset_0_-2px_0_var(--primary)]"
           >
             <Icon aria-hidden="true" size={16} /> {label}
           </button>

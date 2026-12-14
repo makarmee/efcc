@@ -4,6 +4,8 @@
 
 The editor at `/editor` renders its own workspace. The app root supplies the theme provider shared with the public website. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
 
+The site and editor share the Poppins interface, navy and blue theme tokens, controls, and theme menu. The editor’s theme applies to the workspace and its controls. [Shared design system](design-system.md)
+
 Select **EFCC home** in the editor header to return to the homepage. The link waits for pending saves. If a save fails, the current draft stays in the editor and the save status shows the available recovery action. Select **Create Card** on the homepage to reenter the editor on the same website address. [Project persistence](project-persistence.md)
 
 ## Card Configuration
@@ -109,7 +111,7 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Control | Availability |
 | --- | --- |
 | Card type, template, frame | Supplied artwork and compatible frames. Archived templates appear when a saved card uses one. |
-| Light, Dark, System | Available through the existing theme provider |
+| Light, Dark, System | Select the theme menu in the header. System follows the device appearance. The selection persists across pages and browser sessions. |
 | Zoom and Fit | Available in the preview |
 | Reset All | Available with confirmation |
 | Undo and Redo | Available in the header for retained edits |

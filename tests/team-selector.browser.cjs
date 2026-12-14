@@ -248,7 +248,13 @@ async function main() {
 
   try {
     await send("Runtime.enable");
+    const theme = process.env.EFCC_QA_THEME;
+    if (theme) {
+      assert.ok(["light", "dark"].includes(theme), "EFCC_QA_THEME must be light or dark");
+      await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+    }
     await verifySwitches(false);
+    if (theme) assert.equal(await run(() => document.documentElement.dataset.theme), theme);
     await verifySwitches(true);
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
     await waitFor(() => Boolean(document.querySelector("aside details")));

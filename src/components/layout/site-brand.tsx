@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export function SiteBrand() {
   return (
     <Link href="/" className="site-brand" aria-label="EFCC home">
-      <span aria-hidden="true">EFCC<span>.</span></span>
+      <span aria-hidden="true">EFCC<span className="text-primary">.</span></span>
     </Link>
   );
 }

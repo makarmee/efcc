@@ -7,7 +7,7 @@ import { TEXT_FIELD_LABELS } from "./card-configuration-model.mts";
 import { parseNumericInput } from "./field-input-model.mts";
 import { textInputClass, useFieldInput } from "./use-field-input";
 
-const resetClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-2.5 text-xs hover:border-primary hover:text-primary";
+const resetClass = "ui-button gap-1.5 px-2.5 text-xs";
 
 export function TypographyControls() {
   const template = useEditorStore((state, select) => select.template(state));
@@ -62,7 +62,7 @@ function FontSizeControl({ field, limits }: {
   }
 
   return (
-    <fieldset className="min-w-0 rounded-control border border-border/55 px-2.5 pt-1.5 pb-2.5">
+    <fieldset className="min-w-0 rounded-panel border border-border bg-background px-2.5 pt-1.5 pb-2.5">
       <legend className="px-1 text-sm font-medium">{label}</legend>
       <div className="grid min-w-0 gap-0.5">
         <label className="sr-only" htmlFor={`${id}-slider`}>{label} font size</label>

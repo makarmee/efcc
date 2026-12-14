@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Check, Trash2, Upload } from "lucide-react";
 import { useId, useState, useSyncExternalStore } from "react";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
+import { ControlTooltip } from "../ui/control-tooltip";
 import { useImageAsset, useImageRuntime } from "./image-assets-provider";
 import { ImageTransformControls } from "./image-transform-controls";
 import { PlayerImageThumbnail } from "./player-image-thumbnail";
@@ -26,7 +27,7 @@ export function PlayerImages() {
         <p className="text-sm font-medium" id={`${id}-count`}>{max == null ? `${images.length} image layers` : `${images.length} of ${max} image layers`}</p>
         <label className={`relative grid min-h-20 cursor-pointer place-items-center gap-1 rounded-control border border-dashed px-2 py-3 text-center
           focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary
-          ${dragging ? "border-primary bg-primary/10" : "border-muted/70 bg-background"} ${disabled ? "cursor-default opacity-60" : "hover:border-primary"}`}
+          ${dragging ? "border-primary bg-selection" : "border-control bg-secondary"} ${disabled ? "cursor-default opacity-60" : "hover:border-primary"}`}
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes("Files")) return;
             event.preventDefault();
@@ -86,7 +87,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
   const { selectImage, removeImageLayer, moveImageBackward, moveImageForward } = useEditorStore((state) => state.actions);
   const label = asset?.name ?? `Image layer ${order + 1}`;
   return (
-    <div data-image-layer={layer.id} className={`grid min-w-0 gap-1.5 rounded-control border p-1.5 ${selected ? "border-primary bg-primary/5" : "border-border/55 bg-background"}`}>
+    <div data-image-layer={layer.id} className={`grid min-w-0 gap-1.5 rounded-panel border p-1.5 ${selected ? "border-primary bg-selection" : "border-border bg-background"}`}>
       <label className="relative block min-w-0 cursor-pointer">
         <input name={name} type="radio" className="peer sr-only" checked={selected} aria-label={`Select ${label}, layer ${order + 1}`}
           onChange={() => selectImage(layer.id)} />
@@ -102,17 +103,23 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
       {asset?.status === "error" && (
         <div className="grid gap-1 px-1 text-xs">
           <p role="status" className="text-destructive">{asset.message}</p>
-          <button type="button" className="min-h-11 justify-self-start rounded-control border border-border px-2 text-foreground hover:border-primary"
+          <button type="button" className="ui-button justify-self-start px-2 text-xs"
             onClick={() => runtime.retry(layer.assetId)}>Retry preview</button>
         </div>
       )}
       <div className="flex justify-end gap-1">
-        <button type="button" title="Move forward" aria-label={`Move ${label} forward`} disabled={atFront}
-          className={fieldButtonClass} onClick={() => moveImageForward(layer.id)}><ArrowUp aria-hidden="true" size={16} /></button>
-        <button type="button" title="Move backward" aria-label={`Move ${label} backward`} disabled={atBack}
-          className={fieldButtonClass} onClick={() => moveImageBackward(layer.id)}><ArrowDown aria-hidden="true" size={16} /></button>
-        <button type="button" title="Remove layer" aria-label={`Remove ${label}`}
-          className={`${fieldButtonClass} enabled:hover:border-destructive enabled:hover:text-destructive`}
+        <button type="button" aria-label={`Move ${label} forward`} disabled={atFront}
+          className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => moveImageForward(layer.id)}>
+          <ArrowUp aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>Move forward</ControlTooltip>
+        </button>
+        <button type="button" aria-label={`Move ${label} backward`} disabled={atBack}
+          className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => moveImageBackward(layer.id)}>
+          <ArrowDown aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>Move backward</ControlTooltip>
+        </button>
+        <button type="button" aria-label={`Remove ${label}`}
+          className={`${fieldButtonClass} ui-tooltip-anchor enabled:hover:border-destructive enabled:hover:text-destructive`}
           onClick={(event) => {
             const panel = event.currentTarget.closest("fieldset")?.parentElement;
             removeImageLayer(layer.id);
@@ -121,7 +128,10 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
                 ?? panel?.querySelector<HTMLInputElement>('input[type="file"]:enabled');
               target?.focus();
             });
-          }}><Trash2 aria-hidden="true" size={16} /></button>
+          }}>
+          <Trash2 aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>Remove layer</ControlTooltip>
+        </button>
       </div>
     </div>
   );

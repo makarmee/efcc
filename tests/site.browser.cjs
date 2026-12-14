@@ -39,12 +39,14 @@ async function main() {
   };
   const editorReady = () => waitFor(() =>
     document.querySelector("main")?.getAttribute("aria-busy") === "false" && Boolean(document.querySelector("canvas")));
-  const chooseTheme = async (value, selector) => {
-    await run((value, selector) => {
-      const select = document.querySelector(selector);
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(select, value);
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }, value, selector);
+  const chooseTheme = async (value, scope) => {
+    await run(scope => document.querySelector(scope + " .theme-trigger").click(), scope);
+    await waitFor(scope => Boolean(document.querySelector(scope + ' [role="menuitemradio"][aria-checked="true"]')), scope);
+    await run((value, scope) => {
+      const choice = [...document.querySelectorAll(scope + ' [role="menuitemradio"]')]
+        .find(option => option.textContent.trim().toLowerCase() === value);
+      choice.click();
+    }, value, scope);
     await waitFor(value => localStorage.getItem("theme") === value, value);
   };
   const capture = async (name, full = false) => {
@@ -163,7 +165,7 @@ async function main() {
 
     await size(390, 844, true);
     await navigate("/");
-    await waitFor(() => !document.querySelector(".site-desktop-theme select").disabled);
+    await waitFor(() => document.querySelector(".site-desktop-theme .theme-trigger")?.disabled === false);
     const menu = ".site-mobile-menu";
     await run(selector => document.querySelector(selector + " summary").focus(), menu);
     await press("Enter", "Enter", 13);
@@ -172,7 +174,7 @@ async function main() {
     await press("Escape", "Escape", 27);
     assert.ok(await run(selector => !document.querySelector(selector).open && document.activeElement.matches(selector + " summary"), menu));
     await press("Enter", "Enter", 13);
-    await chooseTheme("dark", menu + " select");
+    await chooseTheme("dark", menu);
     await waitFor(() => document.documentElement.dataset.theme === "dark");
     await run(selector => document.querySelector(selector + ' a[href="/help"]').focus(), menu);
     await press("Enter", "Enter", 13);
@@ -230,7 +232,7 @@ async function main() {
     await attachStore();
     assert.equal(await run(() => window.siteTestStore.getState().project.player.name), "Saved before route move");
     assert.ok(await run(() => document.documentElement.dataset.theme === "dark" &&
-      document.querySelector("header select").value === "dark"));
+      document.querySelector("header .theme-trigger").getAttribute("aria-label") === "Theme: Dark"));
     await capture("editor-desktop-dark");
 
     await run(() => {
@@ -252,8 +254,13 @@ async function main() {
     assert.ok(await run(() => Boolean(document.querySelector('[data-save-status="dirty"], [data-save-status="saving"]'))));
     await run(() => document.querySelector('header a[aria-label="EFCC home"]').click());
     await waitFor(() => location.pathname === "/" && Boolean(document.querySelector(".site-hero")));
-    await waitFor(() => !document.querySelector(".site-desktop-theme select").disabled);
-    await chooseTheme("system", ".site-desktop-theme select");
+    await waitFor(() => document.querySelector(".site-desktop-theme .theme-trigger")?.disabled === false);
+    await chooseTheme("system", ".site-desktop-theme");
+    await waitFor(() => document.documentElement.dataset.theme === "light");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+    await waitFor(() => document.documentElement.dataset.theme === "dark" &&
+      document.querySelector(".site-desktop-theme .theme-trigger")?.getAttribute("aria-label") === "Theme: System");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
     await waitFor(() => document.documentElement.dataset.theme === "light");
     await run(() => document.querySelector('.site-hero a[href="/editor"]').click());
     await waitFor(() => location.pathname === "/editor");

@@ -8,7 +8,7 @@ import { textInputClass } from "./use-field-input";
 
 const PAGE_SIZE = 6;
 const MAX_VISIBLE_RESULTS = 24;
-const buttonClass = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm hover:border-primary hover:text-primary";
+const buttonClass = "ui-button";
 const teamModes = [
   { kind: "club", label: "Club" },
   { kind: "nation", label: "National team" },
@@ -46,7 +46,7 @@ export function TeamSelector() {
       {teams.label && <p className="text-xs font-medium text-muted">{teams.label}</p>}
       <div role="status" aria-label="Current team" className="min-w-0">
         {selected ? (
-          <div className="flex min-w-0 items-center gap-2.5 rounded-control border border-border/50 bg-background p-2.5">
+          <div className="flex min-w-0 items-center gap-2.5 rounded-panel border border-border bg-secondary p-2.5">
             <CompactAssetThumbnail asset={getTeamArtwork(selected)} />
             <div className="min-w-0">
               <p className="wrap-break-word text-sm font-semibold">{selected.name}</p>
@@ -62,7 +62,7 @@ export function TeamSelector() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button ref={toggle} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
-          className={`${buttonClass} flex items-center gap-1.5`} onClick={() => { setError(""); setOpen(!open); }}>
+          className={`${buttonClass} gap-1.5`} onClick={() => { setError(""); setOpen(!open); }}>
           {open ? "Close team search" : "Browse teams"}
           <ChevronDown aria-hidden="true" size={16} className={open ? "rotate-180" : undefined} />
         </button>
@@ -143,7 +143,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
   const name = mode === "club" ? "clubs" : "national teams";
 
   return (
-    <div id={id} className="grid min-w-0 gap-2.5 rounded-control border border-border/55 bg-background p-2.5"
+    <div id={id} className="grid min-w-0 gap-2.5 rounded-panel border border-border bg-secondary p-2.5"
       onKeyDown={(event) => {
         if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
@@ -151,13 +151,13 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           close();
         }
       }}>
-      <fieldset className="relative grid min-w-0 grid-cols-2 gap-1 rounded-control border border-border/55 bg-surface p-1">
+      <fieldset className="relative grid min-w-0 grid-cols-2 gap-1 rounded-control border border-control bg-surface p-1">
         <legend className="sr-only">Team type</legend>
         {teamModes.map(({ kind, label }) => (
           <label key={kind} className="relative min-w-0 cursor-pointer">
             <input type="radio" className="peer sr-only" name={`${id}-mode`} checked={mode === kind}
               onChange={() => { setMode(kind); updateQuery(""); }} />
-            <span className="grid min-h-11 content-center rounded-md px-1.5 text-center text-sm leading-tight text-muted peer-checked:bg-primary/10 peer-checked:text-primary peer-checked:shadow-[inset_0_-2px_0_var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+            <span className="grid min-h-11 content-center rounded-md px-1.5 text-center text-sm leading-tight text-muted peer-checked:bg-selection peer-checked:text-primary peer-checked:shadow-[inset_0_-2px_0_var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
               {label}
             </span>
           </label>
@@ -189,7 +189,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
             <li key={entry.id} id={resultId(entry.id)} role="option" aria-selected={isSelected}
               onClick={() => choose(entry)}
               className={`flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-control border px-1.5 py-1.5 hover:border-primary
-                ${isActive ? "border-primary bg-primary/10" : "border-border/45 bg-surface"}`}>
+                ${isActive ? "border-primary bg-selection" : "border-border bg-surface"}`}>
                 <CompactAssetThumbnail asset={getTeamArtwork(entry)} />
               <span className="min-w-0 flex-1">
                 <span className="block wrap-break-word text-sm font-semibold">{entry.name}</span>

@@ -13,7 +13,7 @@ const labels: Record<SaveStatus["kind"], string> = {
   recovery: "Saved card needs recovery",
   conflict: "Save conflict",
 };
-const buttonClass = "min-h-9 rounded-control border border-border bg-surface px-2.5 text-xs font-semibold text-foreground hover:border-primary";
+const buttonClass = "ui-button min-h-9 px-2.5 text-xs";
 
 export function PersistenceStatus({ status, save }: { status: SaveStatus; save: AutoSave }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -23,11 +23,13 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
   const canReplace = status.kind === "recovery" || status.kind === "conflict";
   const Icon = status.kind === "restoring" ? HardDriveDownload : status.kind === "saving" ? LoaderCircle
     : status.kind === "unavailable" ? CloudOff : attention ? CircleAlert : status.kind === "saved" ? DatabaseZap : Database;
+  const tone = attention ? "text-destructive" : status.kind === "saved" ? "text-success"
+    : status.kind === "dirty" ? "text-warning" : "text-muted";
 
   return (
-    <div data-save-status={status.kind} className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/40 bg-surface px-4 py-1.5 text-xs sm:px-6 lg:justify-end">
+    <div data-save-status={status.kind} className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-secondary px-4 py-1.5 text-xs sm:px-6 lg:justify-end">
       <div role="status" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`flex items-center gap-1.5 font-semibold ${attention ? "text-destructive" : "text-foreground"}`}>
+        <span className={`flex items-center gap-1.5 font-semibold ${tone}`}>
           <Icon aria-hidden="true" size={14} className={status.kind === "saving" ? "motion-safe:animate-spin" : undefined} />
           {labels[status.kind]}
         </span>
@@ -47,12 +49,12 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
           if (dialog.current?.returnValue === "replace") save.replaceSaved();
           else trigger.current?.focus();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-border/60 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/55">
+        className="ui-dialog w-[calc(100%-2rem)] max-w-sm p-5">
         <h2 id={title} className="text-lg">Replace the saved card?</h2>
         <p className="mt-2 text-sm text-muted">This will replace the local copy with the card currently in this tab.</p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button value="cancel" className={buttonClass}>Cancel</button>
-          <button value="replace" className={buttonClass}>Replace and save</button>
+          <button value="replace" className="ui-button ui-button-primary min-h-9 px-2.5 text-xs">Replace and save</button>
         </form>
       </dialog>
     </div>

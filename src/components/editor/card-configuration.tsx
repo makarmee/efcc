@@ -100,8 +100,8 @@ function Choice({ id, name, label, description, checked, choose, children, thumb
     <label className="relative block min-w-0 cursor-pointer">
       <input type="radio" name={name} value={id} checked={checked} onChange={choose} className="peer sr-only"
         aria-labelledby={title} aria-describedby={description ? `${title}-description` : undefined} />
-      <span className={`relative grid h-full min-h-11 gap-2 rounded-control border border-muted/60 bg-surface hover:border-primary
-        peer-checked:border-primary peer-checked:bg-primary/8 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary
+      <span className={`relative grid h-full min-h-11 gap-2 rounded-control border border-control bg-surface hover:border-primary hover:bg-secondary
+        peer-checked:border-primary peer-checked:bg-selection peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary
         ${visualOnly ? thumbnailPadding : "content-center px-2.5 py-2"}`}>
         {children}
         <span className={`flex min-w-0 items-start justify-between gap-1.5 text-sm ${visualOnly ? "pointer-events-none absolute top-2 right-2" : "items-center"}`}>
@@ -110,7 +110,7 @@ function Choice({ id, name, label, description, checked, choose, children, thumb
             {description && <span id={`${title}-description`} className="mt-0.5 block break-words text-xs text-muted">{description}</span>}
           </span>
           {(!visualOnly || checked) && <span aria-hidden="true" className={`grid size-4 shrink-0 place-items-center self-start rounded-full border
-            ${checked ? "border-primary bg-primary text-primary-foreground" : "border-muted/70"}`}>
+            ${checked ? "border-primary bg-primary text-primary-foreground" : "border-control"}`}>
             {checked && <Check size={12} strokeWidth={2.5} />}
           </span>}
         </span>

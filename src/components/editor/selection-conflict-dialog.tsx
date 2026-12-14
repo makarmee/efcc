@@ -10,8 +10,8 @@ import { useImageAsset } from "./image-assets-provider";
 import { PlayerImageThumbnail } from "./player-image-thumbnail";
 
 type Pending = NonNullable<EditorStoreState["ui"]["pendingTransition"]>;
-const secondary = "min-h-11 rounded-control border border-muted/60 px-4 text-sm font-semibold hover:bg-background";
-const primary = "min-h-11 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground enabled:hover:brightness-110 disabled:opacity-45";
+const secondary = "ui-button px-4";
+const primary = "ui-button ui-button-primary px-4";
 
 export function SelectionConflictDialog({ catalog }: { catalog: TemplateCatalog }) {
   const id = useId();
@@ -52,7 +52,7 @@ export function SelectionConflictDialog({ catalog }: { catalog: TemplateCatalog 
 
   return (
     <dialog ref={modal} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border/60 bg-surface p-0 text-foreground shadow-xl backdrop:bg-zinc-950/60"
+      className="ui-dialog w-[calc(100%-1.5rem)] max-w-lg p-0"
       onKeyDown={wrapTabFocus} onClose={restoreFocus} onCancel={(event) => { event.preventDefault(); cancel(); }}>
       <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
         <header className="shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-5">

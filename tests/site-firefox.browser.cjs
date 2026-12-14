@@ -90,7 +90,7 @@ async function main() {
 
     await resize(390, 844);
     await go("/");
-    await waitFor(() => !document.querySelector(".site-mobile-menu select").disabled);
+    await waitFor(() => document.querySelector(".site-mobile-menu .theme-trigger")?.disabled === false);
     await run(() => document.querySelector(".site-mobile-menu summary").focus());
     await press("\uE007");
     await waitFor(() => document.querySelector(".site-mobile-menu").open);
@@ -99,9 +99,15 @@ async function main() {
       document.activeElement.matches(".site-mobile-menu summary")));
     await press("\uE007");
     await run(() => {
-      const theme = document.querySelector(".site-mobile-menu select");
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(theme, "dark");
-      theme.dispatchEvent(new Event("change", { bubbles: true }));
+      document.querySelector(".site-mobile-menu .theme-trigger").click();
+    });
+    await waitFor(() => Boolean(document.querySelector('.site-mobile-menu [role="menuitemradio"]')));
+    await run(() => {
+      [...document.querySelectorAll('.site-mobile-menu [role="menuitemradio"]')]
+        .find(option => option.textContent.trim() === "Dark").click();
+    });
+    await waitFor(() => document.documentElement.dataset.theme === "dark");
+    await run(() => {
       document.querySelector('.site-mobile-menu a[href="/help"]').focus();
     });
     await press("\uE007");
@@ -114,7 +120,7 @@ async function main() {
     await run(() => document.querySelector('header a[href="/editor"]').click());
     await waitFor(() => location.pathname === "/editor");
     await ready();
-    assert.equal(await run(() => document.querySelector("header select").value), "dark");
+    assert.equal(await run(() => document.querySelector("header .theme-trigger").getAttribute("aria-label")), "Theme: Dark");
     await run(() => {
       document.querySelectorAll('[role="tab"]')[1].click();
     });

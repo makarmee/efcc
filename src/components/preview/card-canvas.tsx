@@ -1,4 +1,4 @@
-import { CircleAlert, ImagePlus } from "lucide-react";
+import { CircleAlert, ImagePlus, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Layer, Stage } from "react-konva";
@@ -77,7 +77,11 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
     );
   }
   if (assets.some((asset) => !asset)) {
-    return <p role="status" className="grid size-full place-items-center px-4 text-center text-sm text-muted">Loading card artwork…</p>;
+    return (
+      <p role="status" className="flex size-full items-center justify-center gap-2 px-4 text-center text-sm text-muted">
+        <LoaderCircle aria-hidden="true" size={16} className="text-primary motion-safe:animate-spin" /> Loading card artwork…
+      </p>
+    );
   }
 
   const images = { background: background?.image ?? undefined, frame: border?.image ?? undefined, stars: stars?.image ?? undefined };
@@ -90,11 +94,12 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const teamFailed = teamArtwork?.image === null;
   const teamNotice = team && !teamArtwork ? `Loading artwork for ${team.name}…` : undefined;
   const missingImages = playerImages.filter(({ asset }) => !asset || asset.status === "error");
-  const loadingImages = playerImages.some(({ asset }) => asset?.status === "loading" || asset?.status === "retained");
+  const loadingImages = playerImages.some(({ asset }) => asset?.status === "loading" || asset?.status === "retained")
+    ? "Loading player images…" : undefined;
   const notices = [
     teamNotice,
     missingImages.length ? `${missingImages.length === 1 ? "A player image is" : "Some player images are"} unavailable.` : undefined,
-    loadingImages ? "Loading player images…" : undefined,
+    loadingImages,
     fonts?.layers === layers && !fonts.ready ? "A configured card font is unavailable." : undefined,
     usesCardFontFallback(layers) ? CARD_FONT_FALLBACK_NOTICE : undefined,
     textOverflows ? "Text exceeds its template area. Reduce the font size to show more." : undefined,
@@ -124,7 +129,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
       {previewStatus && (notices.length > 0 || teamFailed) && createPortal(
         <div className="grid justify-items-center gap-1">
           {teamFailed && (
-            <div className="flex flex-wrap items-center justify-center gap-x-2 rounded-control border border-border/70 bg-surface px-3 py-1 text-xs font-medium text-foreground shadow-sm">
+            <div className="ui-notice ui-notice-error flex-wrap items-center justify-center">
               <p>Artwork unavailable for {team?.name}.</p>
               <button type="button" onClick={() => setTeamAttempt((attempt) => attempt + 1)}
                 className="pointer-events-auto min-h-11 rounded-control px-2 font-semibold text-primary hover:underline">
@@ -132,22 +137,26 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
               </button>
             </div>
           )}
-          {notices.map((notice) => (
-            <p key={notice} className="flex items-start gap-2 rounded-control border border-border/70 bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-sm">
-              <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-primary" /> {notice}
-            </p>
-          ))}
+          {notices.map((notice) => {
+            const loading = notice === teamNotice || notice === loadingImages;
+            return (
+              <p key={notice} className={loading ? "ui-notice" : "ui-notice ui-notice-warning"}>
+                {loading
+                  ? <LoaderCircle aria-hidden="true" size={16} className="shrink-0 text-primary motion-safe:animate-spin" />
+                  : <CircleAlert aria-hidden="true" size={16} className="shrink-0" />}
+                {notice}
+              </p>
+            );
+          })}
         </div>,
         previewStatus,
       )}
       {text.length === 0 && imagesInProject.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-2.5 px-4 text-center text-white">
-          {scale >= 0.3 && <div className="grid size-11 place-items-center rounded-lg border border-dashed border-white/55 bg-slate-950/45">
-            <ImagePlus aria-hidden="true" size={21} strokeWidth={1.6} />
-          </div>}
-          <div>
+        <div className="pointer-events-none absolute inset-0 grid place-content-center px-3 text-center">
+          <div className="grid justify-items-center gap-2 rounded-panel bg-(--art-scrim) px-3 py-2.5 text-(color:--on-art) shadow-panel">
+            {scale >= 0.3 && <ImagePlus aria-hidden="true" size={20} />}
             <p className="text-sm font-semibold">Empty card</p>
-            {scale >= 0.4 && <p className="mt-1 text-xs text-slate-200">Player details will appear here.</p>}
+            {scale >= 0.4 && <p className="text-xs">Player details will appear here.</p>}
           </div>
         </div>
       )}

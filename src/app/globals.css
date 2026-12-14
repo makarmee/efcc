@@ -4,26 +4,63 @@
 
 :root {
   color-scheme: light;
-  --background: var(--color-zinc-50);
-  --foreground: var(--color-zinc-950);
-  --surface: var(--color-white);
-  --muted: var(--color-zinc-600);
-  --border: var(--color-zinc-400);
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-white);
-  --destructive: var(--color-red-700);
+  --background: #f6f8fc;
+  --surface: #fff;
+  --secondary: #eaf0f9;
+  --foreground: #111b2e;
+  --muted: #495971;
+  --border: #cad4e3;
+  --control-border: #77869d;
+  --primary: #164ec9;
+  --primary-foreground: #fff;
+  --selection: #e1ebff;
+  --accent: #d6fa45;
+  --accent-hover: #e5ff89;
+  --accent-foreground: #141c08;
+  --accent-outline: #2f4511;
+  --destructive: #a32335;
+  --destructive-foreground: #fff;
+  --warning: #874900;
+  --success: #156143;
+  --workspace: #e8eff9;
+  --brand-night: #080f20;
+  --on-art: #f1f5ff;
+  --art-scrim: color-mix(in srgb, var(--brand-night) 88%, transparent);
+  --overlay: #080f2099;
+  --control-height: 2.75rem;
+  --control-gap: .5rem;
+  --panel-radius: .75rem;
+  --panel-shadow: 0 1px 2px #17294b0f, 0 4px 12px #17294b12;
+  --popover-shadow: 0 15px 35px #02091626;
+  --workspace-shadow: 0 18px 45px -15px #11254565;
+  --focus-ring: var(--primary);
+  --hover: var(--secondary);
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, var(--foreground));
+  --scroll-thumb: var(--control-border);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: var(--color-zinc-950);
-  --foreground: var(--color-zinc-50);
-  --surface: var(--color-zinc-900);
-  --muted: var(--color-zinc-400);
-  --border: var(--color-zinc-500);
-  --primary: var(--color-blue-400);
-  --primary-foreground: var(--color-zinc-950);
-  --destructive: var(--color-red-400);
+  --background: #0b1222;
+  --surface: #121d31;
+  --secondary: #101a2c;
+  --foreground: #f1f5ff;
+  --muted: #aebbd0;
+  --border: #34435e;
+  --control-border: #697e9b;
+  --primary: #93baff;
+  --primary-foreground: #101a2c;
+  --selection: #1c3155;
+  --destructive: #ff9aaa;
+  --destructive-foreground: #21101a;
+  --warning: #ffd27a;
+  --success: #83deb8;
+  --workspace: #080f20;
+  --overlay: #030713b8;
+  --panel-shadow: 0 2px 10px #03071355;
+  --popover-shadow: 0 16px 40px #02061080;
+  --workspace-shadow: 0 18px 45px -15px #000c;
+  --hover: #19273e;
 }
 
 @theme inline {
@@ -31,12 +68,26 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-secondary: var(--secondary);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-control: var(--control-border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-selection: var(--selection);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-workspace: var(--workspace);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-overlay: var(--overlay);
   --radius-control: 0.5rem;
+  --radius-panel: var(--panel-radius);
+  --shadow-panel: var(--panel-shadow);
+  --shadow-popover: var(--popover-shadow);
+  --shadow-workspace: var(--workspace-shadow);
 }
 
 @layer base {
@@ -60,15 +111,141 @@
     @apply font-normal;
   }
 
+  input[type="range"], input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--primary);
+  }
+
+  :root {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    :root { scrollbar-color: auto; }
+    :focus-visible { outline-color: Highlight; }
   }
 }
 
+@layer components {
+  .ui-button {
+    @apply inline-flex items-center justify-center rounded-control border border-control bg-surface px-3 text-sm font-semibold text-foreground;
+    min-height: var(--control-height);
+    gap: var(--control-gap);
+  }
+
+  .ui-button:where(:enabled, a):hover {
+    border-color: var(--primary);
+    background: var(--hover);
+  }
+
+  .ui-button-primary {
+    @apply border-transparent bg-primary text-primary-foreground;
+  }
+
+  .ui-button-primary:enabled:hover {
+    background: var(--primary-hover);
+  }
+
+  .ui-button-accent {
+    @apply border-transparent bg-accent text-accent-foreground;
+  }
+
+  .ui-button-accent:where(:enabled, a):hover {
+    border-color: var(--accent-outline);
+    background: var(--accent-hover);
+  }
+
+  .ui-button-danger {
+    @apply border-transparent bg-destructive text-destructive-foreground;
+  }
+
+  .ui-button-danger:enabled:hover {
+    border-color: var(--destructive);
+    background: color-mix(in srgb, var(--destructive) 88%, var(--foreground));
+  }
+
+  .ui-button:disabled { opacity: .55; cursor: not-allowed; }
+  .ui-button svg { flex: none; }
+
+  .ui-field {
+    @apply w-full min-w-0 rounded-control border border-control bg-surface px-3 text-base text-foreground sm:text-sm;
+    min-height: var(--control-height);
+  }
+
+  .ui-field:enabled:hover, .ui-field:focus-visible { border-color: var(--primary); }
+  .ui-field[aria-invalid="true"] { border-color: var(--destructive); }
+
+  .ui-dialog {
+    @apply m-auto overflow-hidden rounded-panel border border-border bg-surface text-foreground shadow-popover;
+  }
+
+  .ui-dialog::backdrop { background: var(--overlay); }
+
+  .ui-notice {
+    @apply flex items-start gap-2 rounded-panel border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground shadow-panel;
+  }
+
+  .ui-notice-warning {
+    border-color: color-mix(in srgb, var(--warning) 40%, var(--border));
+    color: var(--warning);
+  }
+
+  .ui-notice-error {
+    border-color: color-mix(in srgb, var(--destructive) 40%, var(--border));
+    color: var(--destructive);
+  }
+
+  .ui-tooltip-anchor { position: relative; }
+
+  .ui-tooltip {
+    @apply pointer-events-none invisible absolute z-50 w-max max-w-56 rounded-control bg-foreground px-2.5 py-1.5 text-center text-xs font-medium text-background opacity-0 shadow-panel;
+    top: calc(100% + .35rem);
+    left: 50%;
+    translate: -50%;
+  }
+
+  .ui-tooltip-start { left: 0; translate: none; }
+  .ui-tooltip-end { right: 0; left: auto; translate: none; }
+  .ui-tooltip-above { top: auto; bottom: calc(100% + .35rem); }
+  .ui-tooltip::before { content: attr(data-tooltip); }
+  .ui-tooltip-anchor:not([aria-expanded="true"], :disabled):focus-visible > .ui-tooltip { visibility: visible; opacity: 1; }
+
+  @media (hover: hover) {
+    .ui-tooltip-anchor:not([aria-expanded="true"], :disabled):hover > .ui-tooltip { visibility: visible; opacity: 1; }
+  }
+
+  .theme-switcher {
+    position: relative;
+  }
+
+  .theme-trigger {
+    @apply w-full justify-start whitespace-nowrap;
+    min-width: 6.8rem;
+  }
+
+  .theme-options {
+    @apply absolute right-0 z-40 grid w-max min-w-40 gap-1 rounded-panel border border-border bg-surface p-1.5 shadow-popover;
+    top: calc(100% + .4rem);
+  }
+
+  .theme-option {
+    @apply flex min-h-10 items-center gap-2 rounded-control px-2.5 text-left text-sm font-medium text-muted;
+  }
+
+  .theme-option:where(:hover, :focus-visible) { background: var(--hover); color: var(--foreground); }
+  .theme-option[aria-checked="true"] { @apply bg-selection text-primary; }
+  .theme-option:focus-visible { outline-offset: -2px; }
+}
+
 @utility preview-grid {
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--border) 48%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--control-border) 26%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 72%);
+  background-size: 18px 18px, cover;
 }
 
 @utility asset-checkerboard {

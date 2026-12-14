@@ -6,8 +6,6 @@ import { CROP_EDGES, cropFromEdges, fitPlayerImage, getCropEdges, type CropEdges
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { textInputClass } from "./use-field-input";
 
-const secondary = "min-h-11 rounded-control border border-muted/65 bg-surface px-3 text-sm hover:border-primary";
-
 export function CropPlayerImage({ layer, asset, close }: {
   layer: PlayerImage;
   asset: RuntimeImage & { status: "ready"; resource: ImageResource };
@@ -49,7 +47,7 @@ export function CropPlayerImage({ layer, asset, close }: {
 
   return (
     <dialog ref={dialog} aria-labelledby={`${id}-heading`} onClose={close}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-xl border border-border/60 bg-surface p-0 text-foreground shadow-xl backdrop:bg-zinc-950/60">
+      className="ui-dialog w-[calc(100%-1.5rem)] max-w-xl p-0">
       <form className="flex max-h-[calc(100dvh-1.5rem)] flex-col" onSubmit={(event) => {
         event.preventDefault();
         if (!crop) return;
@@ -74,7 +72,7 @@ export function CropPlayerImage({ layer, asset, close }: {
               aspectRatio: `${asset.dimensions.width} / ${asset.dimensions.height}` }}>
             <canvas ref={canvas} width={Math.max(1, Math.round(dimensions.width))} height={Math.max(1, Math.round(dimensions.height))}
               className="absolute inset-0 size-full" />
-            <div className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_100vmax_#0008]"
+            <div className="pointer-events-none absolute border-2 border-(--on-art) shadow-[0_0_0_100vmax_var(--overlay)]"
               style={{ left: `${preview.x * 100}%`, top: `${preview.y * 100}%`, width: `${preview.width * 100}%`, height: `${preview.height * 100}%` }} />
           </div>
           <p id={`${id}-help`} className="text-sm text-muted">Enter the percentage to trim from each edge of the original image.</p>
@@ -93,10 +91,10 @@ export function CropPlayerImage({ layer, asset, close }: {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
         <footer className="flex shrink-0 flex-wrap justify-end gap-2 px-4 py-3 sm:px-6">
-          <button type="button" className={secondary} onClick={() => edit({ left: "0", top: "0", right: "0", bottom: "0" })}>Reset crop</button>
-          <button type="button" className={secondary} onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="button" className="ui-button" onClick={() => edit({ left: "0", top: "0", right: "0", bottom: "0" })}>Reset crop</button>
+          <button type="button" className="ui-button" onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="submit" disabled={!crop}
-            className="min-h-11 rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground enabled:hover:brightness-110 disabled:opacity-45">
+            className="ui-button ui-button-primary px-4">
             Apply crop
           </button>
         </footer>

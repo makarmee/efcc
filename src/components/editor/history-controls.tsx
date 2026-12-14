@@ -1,9 +1,10 @@
 import { Redo2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
+import { ControlTooltip } from "../ui/control-tooltip";
 
 const textFields = 'textarea, select, input:not([type="range"], [type="radio"], [type="checkbox"], [type="file"], [type="button"])';
-const buttonClass = "flex min-h-11 items-center gap-1.5 px-2.5 text-foreground enabled:hover:bg-primary/10 enabled:hover:text-primary disabled:cursor-not-allowed disabled:text-muted";
+const buttonClass = "ui-button ui-tooltip-anchor gap-1.5 border-0 px-2.5";
 
 export function HistoryControls({ disabled = false }: { disabled?: boolean }) {
   const store = useEditorStoreApi();
@@ -53,18 +54,20 @@ export function HistoryControls({ disabled = false }: { disabled?: boolean }) {
 
   const message = error || (memoryReduced ? "Older history was removed to stay within the image memory limit." : "");
   return (
-    <div ref={buttons} className="relative col-start-1 row-start-2 flex w-fit items-center rounded-control border border-border/50 text-sm sm:row-auto">
+    <div ref={buttons} className="relative col-start-1 row-start-2 flex w-fit items-center rounded-control border border-control text-sm sm:row-auto">
       <button type="button" disabled={disabled || !canUndo} aria-keyshortcuts="Control+Z Meta+Z" aria-describedby={description}
-        title="Undo (Ctrl or Cmd + Z)" className={`${buttonClass} rounded-l-control`} onClick={() => perform("undo")}>
+        className={`${buttonClass} rounded-r-none`} onClick={() => perform("undo")}>
         <Undo2 aria-hidden="true" size={16} /> Undo
+        <ControlTooltip align="start">Undo (Ctrl or Cmd + Z)</ControlTooltip>
       </button>
       <button type="button" disabled={disabled || !canRedo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" aria-describedby={description}
-        title="Redo (Ctrl or Cmd + Shift + Z)" className={`${buttonClass} rounded-r-control border-l border-border/40`}
+        className={`${buttonClass} rounded-l-none border-l border-control`}
         onClick={() => perform("redo")}>
         <Redo2 aria-hidden="true" size={16} /> Redo
+        <ControlTooltip align="start">Redo (Ctrl or Cmd + Shift + Z)</ControlTooltip>
       </button>
       <span id={description} role="status"
-        className={message ? "absolute top-full left-0 z-20 mt-2 w-56 rounded-control border border-border bg-surface p-2 text-xs text-foreground shadow-md sm:left-auto sm:right-0" : "sr-only"}>
+        className={message ? "ui-notice ui-notice-warning absolute top-full left-0 z-20 mt-2 w-56 sm:left-auto sm:right-0" : "sr-only"}>
         {message}
       </span>
     </div>

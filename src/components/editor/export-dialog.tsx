@@ -11,8 +11,6 @@ import { CARD_FONT_FALLBACK_NOTICE, usesCardFontFallback } from "../preview/rend
 import { useLiveImageRegistry } from "./image-assets-provider";
 import { textInputClass } from "./use-field-input";
 
-const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-border px-3 text-sm font-semibold enabled:hover:border-primary disabled:opacity-50";
-const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-3 text-sm font-semibold text-primary-foreground enabled:hover:brightness-110 disabled:opacity-50";
 const describe = (error: unknown) => error instanceof Error ? error.message : "The browser could not export the card. Try again.";
 
 export function ExportDialog({ restoring }: { restoring: boolean }) {
@@ -103,7 +101,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
   return (
     <>
       <button ref={trigger} type="button" aria-haspopup="dialog" aria-controls={id} disabled={restoring}
-        className="flex min-h-10 items-center gap-2 rounded-control border border-border/60 bg-background px-3 text-sm font-semibold text-foreground enabled:hover:border-primary disabled:opacity-50"
+        className="ui-button ui-button-accent min-h-10"
         onClick={() => {
           if (!dialog.current || dialog.current.open) return;
           setScale(DEFAULT_EXPORT_SCALE);
@@ -114,7 +112,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
           heading.current?.focus();
         }}><Download aria-hidden="true" size={18} className="shrink-0" /> Export</button>
       <dialog id={id} ref={dialog} aria-labelledby={`${id}-title`} onClose={close}
-        className="m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border/60 bg-surface p-0 text-foreground shadow-xl backdrop:bg-zinc-950/60">
+        className="ui-dialog w-[calc(100%-1.5rem)] max-w-lg p-0">
         <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
           <header className="shrink-0 border-b border-border/50 px-4 py-4 sm:px-6">
             <h2 ref={heading} tabIndex={-1} id={`${id}-title`} className="text-lg">Export card</h2>
@@ -142,7 +140,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
                   <label key={ratio} className="relative flex min-w-0 cursor-pointer">
                     <input type="radio" className="peer sr-only" name={`${id}-scale`} value={ratio} checked={scale === ratio}
                       onChange={() => { exporter.clear(); setScale(ratio); }} />
-                    <span className="grid min-h-11 flex-1 place-items-center rounded-control border border-border bg-background text-sm font-semibold peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:opacity-50">
+                    <span className="grid min-h-11 flex-1 place-items-center rounded-control border border-control bg-background text-sm font-semibold peer-checked:border-primary peer-checked:bg-selection peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:opacity-50">
                       {ratio}×
                     </span>
                   </label>
@@ -166,12 +164,12 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
               className={`empty:hidden text-sm ${status.kind === "error" || actionNotice?.error ? "text-destructive" : "text-muted"}`}>{message}</p>
           </div>
           <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border/50 px-4 py-3 sm:px-6">
-            <button type="button" onClick={() => dialog.current?.close()} className={secondary}>Close</button>
+            <button type="button" onClick={() => dialog.current?.close()} className="ui-button">Close</button>
             {canShare && <button type="button" disabled={blocked || status.busy || sharing}
-              onClick={() => { if (status.result) void share(); else void exporter.generate(scale); }} className={secondary}>
+              onClick={() => { if (status.result) void share(); else void exporter.generate(scale); }} className="ui-button">
               <Share2 aria-hidden="true" size={18} className="shrink-0" /> {status.result ? "Share PNG" : "Prepare to share"}
             </button>}
-            <button type="button" disabled={blocked || status.busy || sharing} onClick={() => { void download(); }} className={primary}>
+            <button type="button" disabled={blocked || status.busy || sharing} onClick={() => { void download(); }} className="ui-button ui-button-primary">
               <Download aria-hidden="true" size={18} className="shrink-0" /> Download PNG
             </button>
           </footer>

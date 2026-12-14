@@ -7,8 +7,9 @@ import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-pro
 import { CropPlayerImage } from "./crop-player-image";
 import { useImageAsset } from "./image-assets-provider";
 import { fieldButtonClass, textInputClass, useFieldInput } from "./use-field-input";
+import { ControlTooltip } from "../ui/control-tooltip";
 
-const actionClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-3 text-sm enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45";
+const actionClass = "ui-button gap-1.5";
 const fields = [
   { field: "x", label: "Position X", units: "Logical pixels" },
   { field: "y", label: "Position Y", units: "Logical pixels" },
@@ -37,12 +38,15 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <button type="button" aria-pressed={layer.transform.flipped}
-          className={`${actionClass} aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary`}
+          className={`${actionClass} aria-pressed:border-primary aria-pressed:bg-selection aria-pressed:text-primary`}
           onClick={() => updateImageTransform(layer.id, { flipped: !layer.transform.flipped })}>
           <FlipHorizontal2 aria-hidden="true" size={16} className="shrink-0" /> Flip horizontal
         </button>
-        <button type="button" aria-label="Reset flip" title="Reset flip" disabled={!layer.transform.flipped} className={fieldButtonClass}
-          onClick={() => updateImageTransform(layer.id, { flipped: false })}><RotateCcw aria-hidden="true" size={16} /></button>
+        <button type="button" aria-label="Reset flip" disabled={!layer.transform.flipped} className={`${fieldButtonClass} ui-tooltip-anchor`}
+          onClick={() => updateImageTransform(layer.id, { flipped: false })}>
+          <RotateCcw aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>Reset flip</ControlTooltip>
+        </button>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <button ref={trigger} type="button" aria-haspopup="dialog" disabled={asset?.status !== "ready"} className={actionClass}
@@ -96,10 +100,11 @@ function TransformNumber({ id, field, label, units, resetTo }: {
         <input id={inputId} type="text" inputMode="decimal" value={active?.value ?? value ?? ""}
           aria-invalid={Boolean(active?.error)} aria-describedby={`${inputId}-units${active?.error ? ` ${inputId}-error` : ""}`}
           className={`${textInputClass} px-2 tabular-nums`} {...bindText(change)} />
-        <button type="button" aria-label={`Reset ${label}`} title={`Reset ${label}`} disabled={resetTo === undefined}
-          className={fieldButtonClass}
+        <button type="button" aria-label={`Reset ${label}`} disabled={resetTo === undefined}
+          className={`${fieldButtonClass} ui-tooltip-anchor`}
           onClick={() => { if (resetTo !== undefined) change(String(resetTo)); }}>
           <RotateCcw aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>{`Reset ${label}`}</ControlTooltip>
         </button>
       </div>
       <p id={`${inputId}-units`} className="text-xs text-muted">{units}</p>
