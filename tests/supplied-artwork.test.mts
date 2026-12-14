@@ -259,6 +259,7 @@ test("all 76 previously valid supplied template and frame combinations reopen wi
 test("the Phase 13.3 baseline preserves all supplied bytes and verified archived bytes", () => {
   const manifest = JSON.parse(readFileSync(new URL("../docs/phase-13.3-assets.json", import.meta.url), "utf8"));
   assert.equal(manifest.previousBaseline.length, 168);
+  assert.equal(manifest.publicFiles.length, 183);
   for (const { file, bytes, sha256 } of manifest.publicFiles) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url));
     assert.equal(source.length, bytes, file);

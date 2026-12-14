@@ -1738,11 +1738,6 @@
       "sha256": "2d224ff0e85366b84e19cd7fd60b5180ad64a3077fdbf40c8a88b4af4ea568cb"
     },
     {
-      "file": "public/file.svg",
-      "bytes": 391,
-      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4"
-    },
-    {
       "file": "public/fonts/eFootballSans-Bold.eot",
       "bytes": 119786,
       "sha256": "451cc7831d012c6bb3d8ad1adbed0b93361670efb6a0c0da1529cbb1e1dce165"
@@ -1866,31 +1861,6 @@
       "file": "public/frames/showtime_blue_yellow.png",
       "bytes": 320194,
       "sha256": "e641baaab61997ac6dff036b194ecd34bc1e2dd4957de2c97bb638ba60b7e5e8"
-    },
-    {
-      "file": "public/globe.svg",
-      "bytes": 1035,
-      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf"
-    },
-    {
-      "file": "public/next.svg",
-      "bytes": 1375,
-      "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc"
-    },
-    {
-      "file": "public/stylesheet.css",
-      "bytes": 1972,
-      "sha256": "f9485ebe51f6115c7d2f4ec9dab4ab3071223a82cf38bfe006ecd105b083daeb"
-    },
-    {
-      "file": "public/vercel.svg",
-      "bytes": 128,
-      "sha256": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4"
-    },
-    {
-      "file": "public/window.svg",
-      "bytes": 385,
-      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1"
     }
   ],
   "images": [
