@@ -9,7 +9,7 @@ export const ACTIVE_PROJECT = "active";
 export const RECORD_VERSION = 1;
 
 const positiveInteger = z.number().int().positive();
-export const projectRecordSchema = z.strictObject({
+const projectRecordSchema = z.strictObject({
   id: z.literal(ACTIVE_PROJECT),
   version: z.literal(RECORD_VERSION),
   revision: positiveInteger,

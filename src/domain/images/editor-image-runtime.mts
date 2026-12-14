@@ -9,7 +9,7 @@ const MAX_SESSION_BYTES = 64 * 1024 * 1024;
 const MAX_RETAINED_BYTES = 32 * 1024 * 1024;
 const MAX_RETAINED_ASSETS = 32;
 
-export type OriginalImage = {
+type OriginalImage = {
   readonly id: string;
   readonly name: string;
   readonly blob: Blob;

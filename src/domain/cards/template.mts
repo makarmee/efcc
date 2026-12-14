@@ -38,7 +38,6 @@ export const cardSeriesSchema = z.strictObject({
   name: z.string().trim().min(1),
   cardType: cardTypeSchema,
 });
-export type CardSeries = z.infer<typeof cardSeriesSchema>;
 
 export const cardFrameSchema = z.strictObject({
   id: idSchema,
@@ -59,7 +58,7 @@ const textBounds = pointSchema.extend({
   height: z.number().positive().optional(),
 });
 
-export const textLayoutSchema = z.discriminatedUnion("orientation", [
+const textLayoutSchema = z.discriminatedUnion("orientation", [
   textBounds.extend({ orientation: z.literal("horizontal"), rotation: z.literal(0) }),
   textBounds.extend({
     orientation: z.literal("rotated"),
@@ -120,7 +119,7 @@ const textStyleSchema = z.strictObject({
   layout: textLayoutSchema,
 });
 
-export const templateTypographySchema = z.strictObject({
+const templateTypographySchema = z.strictObject({
   name: textStyleSchema,
   rating: textStyleSchema,
   position: textStyleSchema,
@@ -170,7 +169,7 @@ const contentClipSchema = z.discriminatedUnion("mode", [
   path: ["radius"], message: "The mask radius cannot exceed half the shorter bound.",
 });
 
-export const templateLayoutSchema = z.strictObject({
+const templateLayoutSchema = z.strictObject({
   teamMark: teamMarkLayoutSchema,
   imageFit: cardDimensionsSchema,
   imageAnchor: pointSchema.optional(),
@@ -178,10 +177,9 @@ export const templateLayoutSchema = z.strictObject({
   frameFit: containedArtworkSchema.optional(),
   contentClip: contentClipSchema.optional(),
 });
-export type TemplateLayout = z.infer<typeof templateLayoutSchema>;
 
 export const BASE_RENDERING_LAYERS = ["background", "player-images", "frame", "team", "rating", "position", "name"] as const;
-export const renderingLayerSchema = z.enum([...BASE_RENDERING_LAYERS, "stars", "date"]);
+const renderingLayerSchema = z.enum([...BASE_RENDERING_LAYERS, "stars", "date"]);
 export type RenderingLayer = z.infer<typeof renderingLayerSchema>;
 
 const starsSchema = z.discriminatedUnion("mode", [

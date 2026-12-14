@@ -3,7 +3,7 @@ import { idSchema } from "./card-rules.mts";
 import type { ClubEntry, TeamCatalog } from "./team-catalog.mts";
 
 const localClubId = /^club-[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{16}$/;
-export const localClubAssetPath = "/assets/clubs/local/";
+const localClubAssetPath = "/assets/clubs/local/";
 
 export const localClubDataSchema = z.strictObject({
   countries: z.record(idSchema, z.string().min(1)),

@@ -5,7 +5,7 @@ import type { CardFrame, CardTemplate } from "../cards/template.mts";
 import type { EditorStore, EditorStoreState } from "../../stores/editor-store.mts";
 
 export const DEFAULT_EXPORT_SCALE: ExportScale = 2;
-export const DEFAULT_PNG_LIMITS = { maxSide: 4096, maxPixels: 8_000_000 } as const;
+const DEFAULT_PNG_LIMITS = { maxSide: 4096, maxPixels: 8_000_000 } as const;
 export type PngOutput = CardDimensions & { pixelRatio: ExportScale };
 
 export function getPngOutput(card: CardDimensions, requested: unknown, limits: { maxSide: number; maxPixels: number } = DEFAULT_PNG_LIMITS): PngOutput {

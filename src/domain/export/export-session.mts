@@ -2,7 +2,7 @@ import type { EditorStore } from "../../stores/editor-store.mts";
 import { captureExportPlan, matchesExportProject, type ExportPlan } from "./export-model.mts";
 
 export type PreparedPng = { plan: ExportPlan; blob: Blob };
-export type ExportStatus = {
+type ExportStatus = {
   kind: "idle" | "preparing" | "generating" | "prepared" | "error";
   busy: boolean;
   result?: PreparedPng;

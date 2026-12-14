@@ -12,7 +12,7 @@ import { isEditableFontSize, isRestorableFontSize, TEXT_FIELDS, typographySettin
 
 export const EDITOR_SCHEMA_VERSION = 1;
 
-export const editorDraftSchema = z.strictObject({
+const editorDraftSchema = z.strictObject({
   schemaVersion: z.literal(EDITOR_SCHEMA_VERSION),
   selection: cardSelectionSchema,
   player: playerInfoSchema,
@@ -132,7 +132,7 @@ export type TransitionConflict =
   | { code: "font-size-not-applicable"; field: keyof TypographySettings; size: number; message: string }
   | { code: "font-size-out-of-range"; field: keyof TypographySettings; size: number; min: number; max: number; message: string };
 
-export type SelectionTransition =
+type SelectionTransition =
   | { status: "applied"; draft: EditorState }
   | { status: "conflict"; conflicts: TransitionConflict[] };
 

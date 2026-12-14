@@ -40,7 +40,7 @@ const teamEntry = {
   source: sourceSchema.optional(),
 };
 
-export const clubEntrySchema = z.strictObject({
+const clubEntrySchema = z.strictObject({
   ...teamEntry, kind: z.literal("club"), asset: teamAsset("club-logo"), league: displayText.optional(),
 });
 const unit = z.number().min(0).max(1);
@@ -51,7 +51,7 @@ const nationalFlagGeometrySchema = z.strictObject({
 });
 export type NationalFlagGeometry = z.infer<typeof nationalFlagGeometrySchema>;
 
-export const nationalTeamEntrySchema = z.strictObject({
+const nationalTeamEntrySchema = z.strictObject({
   ...teamEntry, kind: z.literal("nation"), asset: teamAsset("national-flag"),
   squareAsset: teamAsset("national-flag").optional(),
   nativeAsset: teamAsset("national-flag").optional(),
@@ -60,7 +60,7 @@ export const nationalTeamEntrySchema = z.strictObject({
   flagGeometry: nationalFlagGeometrySchema.optional(),
   flagVariant: displayText.optional(),
 });
-export const teamEntrySchema = z.discriminatedUnion("kind", [clubEntrySchema, nationalTeamEntrySchema]);
+const teamEntrySchema = z.discriminatedUnion("kind", [clubEntrySchema, nationalTeamEntrySchema]);
 export type ClubEntry = z.infer<typeof clubEntrySchema>;
 export type NationalTeamEntry = z.infer<typeof nationalTeamEntrySchema>;
 export type TeamEntry = z.infer<typeof teamEntrySchema>;

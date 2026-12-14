@@ -61,11 +61,8 @@ function localFace(family: "eFootball Sans" | "eFootball Stencil", stem: string,
   };
 }
 
-const sansRegular = localFace("eFootball Sans", "eFootballSans-Regular", 400);
 const sansBold = localFace("eFootball Sans", "eFootballSans-Bold", 700);
-const sansLight = localFace("eFootball Sans", "eFootballSans-Light", 300);
 const stencilRegular = localFace("eFootball Stencil", "eFootballStencil-Regular", 400);
-export const suppliedFontFaces = [sansRegular, sansBold, sansLight, stencilRegular];
 
 function fontBand(size: number) {
   return { min: Math.round(size * 0.9), max: Math.round(size * 1.1) };

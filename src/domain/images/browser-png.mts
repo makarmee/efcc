@@ -74,10 +74,6 @@ async function decodePng(blob: Blob, dimensions: CardDimensions, checkAlpha: boo
   }
 }
 
-export async function loadTransparentPng(file: File) {
-  return decodePng(file, await inspectPlayerPng(file), true);
-}
-
 async function smallPreview(image: CanvasImageSource, dimensions: CardDimensions) {
   const scale = Math.min(1, 128 / Math.max(dimensions.width, dimensions.height));
   const width = Math.max(1, Math.round(dimensions.width * scale));

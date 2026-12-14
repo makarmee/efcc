@@ -6,7 +6,7 @@ export const playerPositionSchema = z.enum([
 ]);
 export type PlayerPosition = z.infer<typeof playerPositionSchema>;
 
-export const cardDateSchema = z.iso.date().refine(
+const cardDateSchema = z.iso.date().refine(
   (date) => !date.startsWith("0000"),
   "Enter a valid calendar year from 0001 to 9999.",
 );

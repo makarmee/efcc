@@ -244,7 +244,6 @@
 .site-prose a, .site-guide p a { color: var(--primary); text-decoration: underline; text-underline-offset: .18em; }
 .site-prose .site-button { text-decoration: none; color: var(--accent-foreground); }
 .site-note { padding: .8rem 1rem; border-left: 3px solid var(--primary); border-radius: 0 .5rem .5rem 0; background: var(--secondary); }
-.site-license-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.2rem; }
 .site-guide { display: grid; gap: 2.6rem; }
 .site-guide-nav { display: flex; flex-wrap: wrap; gap: .65rem .85rem; }
 .site-guide-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .35rem .65rem; color: var(--primary); border: 1px solid var(--border); border-radius: var(--radius-control); }
@@ -292,7 +291,7 @@
 }
 
 @media (max-width: 25rem) {
-  .site-types, .site-features, .site-license-grid { grid-template-columns: minmax(0, 1fr); }
+  .site-types, .site-features { grid-template-columns: minmax(0, 1fr); }
   .site-types article { min-height: 10rem; }
 }
 
