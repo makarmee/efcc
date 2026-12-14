@@ -9,41 +9,41 @@ export const metadata = describePage("/help", "Help & Guide", "Follow the illust
 
 const steps = [
   {
-    id: "choose-a-card", label: "Card", title: "1. Choose a card type, template, and frame", image: "card",
-    alt: "Card Configuration with Epic selected, template and frame thumbnails, and the card preview beside them.",
-    content: <p>In <strong>Card Configuration</strong> (<strong>Card</strong> on mobile), pick <strong>Epic</strong>, <strong>Big Time</strong>, <strong>Show Time</strong>, or <strong>Highlight</strong>. Pick a template, then a frame from its compatible options. If a different template requires changes to your draft, review those changes before applying them.</p>,
+    id: "choose-a-card", label: "Card", title: "1. Choose a card type, template, and frame", image: "card-selection",
+    alt: "The Compatible frames gallery shows four choices for a Big Time template. The checked gold frame appears in the live preview.",
+    content: <p>In <strong>Card Configuration</strong> (<strong>Card</strong> on mobile), pick <strong>Epic</strong>, <strong>Big Time</strong>, <strong>Show Time</strong>, or <strong>Highlight</strong>. Choose a template, then pick a frame under <strong>Compatible frames</strong>. If a different template requires changes to your draft, review those changes before applying them.</p>,
   },
   {
-    id: "player-details", label: "Player", title: "2. Enter player details", image: "player",
-    alt: "Player Information showing Casey Vale, an overall rating of 105, and centre forward beside the card preview.",
+    id: "player-details", label: "Player", title: "2. Enter player details", image: "player-info",
+    alt: "Player Information and the live preview show C. Ronaldo as a centre forward rated 112, with the Big Time date set to 5 May 2009.",
     content: <p>Open <strong>Player Information</strong> (<strong>Player</strong> on mobile) and enter a name, choose a position, and set a whole-number overall rating from 90 to 112. For a <strong>Big Time</strong> card, also enter a date. You can save a draft without those details, then complete them before export.</p>,
   },
   {
-    id: "team-mark", label: "Team", title: "3. Pick a team mark", image: "team",
-    alt: "Browse teams open with the Club option selected and fictional club results listed.",
-    content: <p>From <strong>Club / National Team</strong> (<strong>Team</strong> on mobile), select <strong>Browse teams</strong>. Choose <strong>Club</strong> or <strong>National team</strong>, search, and choose a result. In the search box, Up and Down move through matches and Enter selects one. Available crests depend on the build. <Link href="/credits">See asset availability</Link></p>,
+    id: "team-mark", label: "Team", title: "3. Pick a team mark", image: "team-selection",
+    alt: "The Club tab lists suggested teams and marks Manchester United as selected. Its crest appears in the card preview.",
+    content: <p>From <strong>Club / National Team</strong> (<strong>Team</strong> on mobile), select <strong>Browse teams</strong> and choose <strong>Club</strong> or <strong>National team</strong>. Pick a suggestion or search the catalog to see up to five matches. In the search box, Up and Down move through matches and Enter selects one. Use <strong>Clear selection</strong> to remove the current team mark. <Link href="/credits">See asset availability</Link></p>,
   },
   {
-    id: "portrait", label: "Portraits", title: "4. Upload and position portraits", image: "images",
-    alt: "Player Images with a portrait layer selected, supporting controls in the sidebar, and transform handles on the card.",
+    id: "portrait", label: "Portraits", title: "4. Upload and position portraits", image: "image-editing",
+    alt: "Player Images lists two Ronaldo portraits. The front layer is selected, with resize and rotation handles visible in the preview.",
     content: <>
-      <p>Use <strong>Choose or drop PNGs</strong> in <strong>Player Images</strong> (<strong>Images</strong> on mobile) to add transparent PNG files. Check the template’s layer limit in the panel.</p>
+      <p>Use <strong>Choose or drop PNGs</strong> in <strong>Player Images</strong> (<strong>Images</strong> on mobile) to add transparent PNGs up to 10 MB each. Check the template’s layer limit in the panel.</p>
       <ul>
-        <li>Select a layer, drag it into place, or use the numeric position controls. Use the corner and rotation handles to scale and rotate it.</li>
+        <li>Select a layer and drag it into place on the preview or use the position fields under <strong>Transformations</strong>. Use the corner and rotation handles to scale and rotate it.</li>
         <li>Open <strong>Crop image</strong> to trim the visible area, or use <strong>Flip horizontal</strong> to mirror it.</li>
-        <li>When the template supports more than one layer, use the layer list to reorder or remove portraits.</li>
+        <li>Use the arrow buttons in the layer list to change the stacking order. Use the trash button to remove a portrait.</li>
       </ul>
     </>,
   },
   {
-    id: "adjust-and-save", label: "Text and saving", title: "5. Adjust text and save your progress", image: "text",
-    alt: "Typography controls for player text sizes with the finished card visible beside them.",
-    content: <p>Open <strong>Typography</strong> (<strong>Text</strong> on mobile) to adjust the text sizes your template supports. Use <strong>Undo</strong> or <strong>Redo</strong> in the editor header to review recent edits. <strong>Reset All</strong> asks for confirmation before clearing the card. The editor saves automatically in this browser. Check the save status below the header before closing the tab.</p>,
+    id: "adjust-and-save", label: "Text and saving", title: "5. Adjust text and save your progress", image: "typography",
+    alt: "Typography sliders for player name, overall rating, position, and date beside the finished Big Time card.",
+    content: <p>Open <strong>Typography</strong> (<strong>Text</strong> on mobile) and use the sliders or pixel fields to adjust the text sizes your template supports. <strong>Reset all font sizes</strong> restores the template’s defaults. Use <strong>Undo</strong> or <strong>Redo</strong> in the editor header to revisit recent edits. Wait for <strong>Saved locally</strong> before closing the tab.</p>,
   },
   {
-    id: "export", label: "Export", title: "6. Download or share your card", image: "export",
-    alt: "Export dialog with the PNG filename field, 1x, 2x, and 3x choices, and the Download PNG button.",
-    content: <p>Choose <strong>Export</strong>, complete any missing requirements shown in the dialog, and set your filename and resolution. Choose <strong>1×</strong>, <strong>2×</strong>, or <strong>3×</strong>, then select <strong>Download PNG</strong>. On browsers with native file sharing, use <strong>Prepare to share</strong> and then <strong>Share PNG</strong>.</p>,
+    id: "export", label: "Export", title: "6. Download or share your card", image: "image-export",
+    alt: "The Export card dialog shows 2× selected for a 960 × 1376 PNG, a filename field, and the Download PNG button.",
+    content: <p>Choose <strong>Export</strong> and complete any requirements listed in the dialog. Select <strong>1×</strong>, <strong>2×</strong>, or <strong>3×</strong> and check the resulting dimensions. Set the filename and select <strong>Download PNG</strong>. When direct file sharing is available, choose <strong>Prepare to share</strong> and then <strong>Share PNG</strong>. You can also share the downloaded file manually.</p>,
   },
 ] as const;
 
@@ -64,7 +64,7 @@ const questions = [
 
 export default function HelpPage() {
   return (
-    <SiteDocument title="Help & Guide" intro="Create your first card, from choosing a template to exporting the finished PNG.">
+    <SiteDocument title="Help & Guide" intro="Create your first card, from choosing a template to exporting the finished PNG. Open any screenshot to see it at full size.">
       <div className="site-guide">
         <nav className="site-guide-nav" aria-label="Guide sections">
           {steps.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
@@ -72,14 +72,22 @@ export default function HelpPage() {
         </nav>
         <section className="site-steps" aria-labelledby="guide-title">
           <h2 id="guide-title">Build your first card</h2>
-          {steps.map(({ id, title, image, alt, content }) => (
+          {steps.map(({ id, title, image, alt, content }, index) => (
             <section key={id} id={id} className="site-step">
               <div>
                 <h3>{title}</h3>
                 {content}
               </div>
-              <a href={`/site/guide/${image}.webp`} className="site-guide-image">
-                <Image src={`/site/guide/${image}.webp`} alt={alt} width={1280} height={850} sizes="(max-width: 704px) calc(100vw - 32px), 600px" />
+              <a href={`/help/${image}.webp`} className="site-guide-image">
+                <Image
+                  src={`/help/${image}.webp`}
+                  alt={alt}
+                  width={1920}
+                  height={1080}
+                  quality={90}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  sizes="(max-width: 44rem) calc(100vw - 2rem), (max-width: 79rem) calc(55vw - 2.42rem), 41.03rem"
+                />
                 <span className="sr-only">Open full-size screenshot</span>
               </a>
             </section>

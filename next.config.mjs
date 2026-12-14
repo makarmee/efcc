@@ -14,9 +14,11 @@ const nextConfig = {
   } : {},
   outputFileTracingExcludes: clubCrestsEnabled ? {} : { "/*": ["./assets/club-crests/**"] },
   images: {
+    qualities: [75, 90],
     localPatterns: [
       { pathname: "/hero/**", search: "" },
       { pathname: "/site/guide/**", search: "" },
+      { pathname: "/help/*.webp", search: "" },
     ],
   },
   async headers() {
