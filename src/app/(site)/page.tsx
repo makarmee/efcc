@@ -36,7 +36,7 @@ export default function HomePage() {
   const typeEntries = Object.keys(cardTypes) as CardType[];
   return (
     <>
-      <section className="site-hero">
+      <section className="site-hero bg-(--hero-surface) text-(color:--hero-foreground)">
         <div className="site-container site-hero-inner">
           <div className="site-hero-copy">
             <p className="site-kicker"><Layers aria-hidden="true" size={16} /> EFCC <span>eFootball Card Creator</span></p>

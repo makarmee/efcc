@@ -115,16 +115,49 @@
 }
 .site-button-lime { background: var(--site-lime); color: #141c08; }
 .site-button-lime:hover { background: #e5ff89; color: #111807; border-color: #2f4511; }
-.site-button-hero { background: #151f32; border-color: #465872; color: #f2f6ff; }
-.site-button-hero:hover { background: #253651; border-color: #93baff; }
+.site-button-hero {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--site-muted) 68%, var(--site-line));
+  color: var(--site-ink);
+}
+.site-button-hero:hover { background: var(--site-blue-tint); border-color: var(--site-blue); }
+[data-theme="dark"] .site-button-hero { background: #151f32; border-color: #465872; color: #f2f6ff; }
+[data-theme="dark"] .site-button-hero:hover { background: #253651; border-color: var(--site-blue); }
+:where(:root:not([data-theme="dark"])) .site-hero .site-button-lime {
+  background: var(--site-blue);
+  color: var(--primary-foreground);
+}
+:where(:root:not([data-theme="dark"])) .site-hero .site-button-lime:hover {
+  background: color-mix(in srgb, var(--site-blue) 88%, var(--site-ink));
+  border-color: var(--site-blue);
+}
 .site-button svg { flex: none; }
 
 .site-hero {
+  --hero-surface: var(--site-paper);
+  --hero-glow: var(--site-blue-tint);
+  --hero-foreground: var(--site-ink);
+  --hero-accent: var(--site-blue);
+  --hero-lead: var(--site-muted);
+  --hero-note: var(--site-muted);
+  --hero-kicker: var(--site-blue);
+  --hero-divider: var(--site-line);
+  --hero-focus: var(--site-blue);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: #f3f6ff;
-  background: radial-gradient(ellipse at 80% 35%, #182743, transparent 65%), #080f20;
+  background-image: radial-gradient(ellipse at 80% 35%, var(--hero-glow), transparent 65%);
+}
+[data-theme="dark"] .site-hero {
+  --hero-surface: var(--site-night);
+  --hero-glow: #182743;
+  --hero-foreground: #f3f6ff;
+  --hero-accent: var(--site-lime);
+  --hero-lead: #c0cbe0;
+  --hero-note: #aebdd8;
+  --hero-kicker: #9ebcfa;
+  --hero-divider: #526584;
+  --hero-focus: #bde0ff;
 }
 .site-hero-inner { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; min-height: 35rem; }
 .site-hero-copy { position: relative; z-index: 1; padding-block: clamp(3rem, 7vw, 6rem); }
@@ -136,12 +169,12 @@
   line-height: .94;
 }
 .site-hero h1 span, .site-hero h1 em { display: block; }
-.site-hero h1 em { color: var(--site-lime); font-style: normal; }
-.site-kicker { display: flex; align-items: center; gap: .55rem; color: #9ebcfa; font-weight: 800; font-size: .82rem; letter-spacing: .1em; }
-.site-kicker span { padding-left: .55rem; border-left: 1px solid #526584; font-weight: 600; letter-spacing: .02em; }
-.site-hero h1 + p { max-width: 29rem; margin-top: 1.55rem; color: #c0cbe0; font-size: 1.06rem; line-height: 1.62; }
+.site-hero h1 em { color: var(--hero-accent); font-style: normal; }
+.site-kicker { display: flex; align-items: center; gap: .55rem; color: var(--hero-kicker); font-weight: 800; font-size: .82rem; letter-spacing: .1em; }
+.site-kicker span { padding-left: .55rem; border-left: 1px solid var(--hero-divider); font-weight: 600; letter-spacing: .02em; }
+.site-hero h1 + p { max-width: 29rem; margin-top: 1.55rem; color: var(--hero-lead); font-size: 1.06rem; line-height: 1.62; }
 .site-hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
-.site-hero-note { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: #aebdd8; font-size: .85rem; }
+.site-hero-note { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--hero-note); font-size: .85rem; }
 .site-hero-art {
   position: relative;
   isolation: isolate;
@@ -158,7 +191,10 @@
 .site-hero-card-left { left: 20.5%; rotate: -12deg; }
 .site-hero-card-right { left: 79.5%; rotate: 12deg; }
 .site-hero-card-center { top: 48%; left: 50%; width: 36%; z-index: 1; }
-.site-hero :focus-visible { outline-color: #bde0ff; }
+:where(:root:not([data-theme="dark"])) .site-hero-card {
+  filter: drop-shadow(0 .5rem .6rem color-mix(in srgb, var(--site-ink) 24%, transparent));
+}
+.site-hero :focus-visible { outline-color: var(--hero-focus); }
 
 .site-statband { background: var(--site-panel); border-block: 1px solid var(--site-line); }
 .site-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
