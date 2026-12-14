@@ -3,7 +3,7 @@ import { SiteDocument } from "../../../components/layout/site-document";
 import { unofficialProject } from "../../../components/layout/site-identity";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("Terms of Use", "Read the draft terms for using EFCC, uploading content, and distributing your generated cards.");
+export const metadata = describePage("/terms", "Terms of Use", "Read the draft terms for using EFCC, uploading content, and distributing your generated cards.");
 
 export default function TermsPage() {
   return (

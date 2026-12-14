@@ -3,7 +3,7 @@ import { SiteDocument } from "../../../components/layout/site-document";
 import { developerProfile, unofficialProject } from "../../../components/layout/site-identity";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("About", "Meet EFCC, a free, independent football card creator built by Mahdi for fans to design and export their own cards.");
+export const metadata = describePage("/about", "About", "Meet EFCC, a free, independent football card creator built by Mahdi for fans to design and export their own cards.");
 
 export default function AboutPage() {
   return (

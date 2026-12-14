@@ -7,7 +7,7 @@ const { connect } = require("./card-gallery.browser.cjs");
 const origin = process.env.EFCC_QA_SITE_ORIGIN ?? "http://localhost:3355";
 const output = process.env.EFCC_QA_SITE_OUTPUT ?? "build/phase-13.5/screenshots";
 const routes = {
-  "/": "Home",
+  "/": "eFootball Card Creator",
   "/editor": "Card Editor",
   "/about": "About",
   "/credits": "Credits & Licenses",

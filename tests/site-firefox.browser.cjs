@@ -5,7 +5,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const origin = process.env.EFCC_QA_SITE_ORIGIN ?? "http://localhost:3355";
 const port = Number(process.env.EFCC_QA_FIREFOX_PORT ?? 9346);
 const output = process.env.EFCC_QA_FIREFOX_OUTPUT ?? "build/phase-13.5/firefox-results.json";
-const pages = { "/": "Home", "/about": "About", "/credits": "Credits & Licenses",
+const pages = { "/": "eFootball Card Creator", "/about": "About", "/credits": "Credits & Licenses",
   "/privacy": "Privacy Policy", "/terms": "Terms of Use", "/help": "Help & Guide", "/editor": "Card Editor" };
 
 async function main() {

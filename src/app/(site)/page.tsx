@@ -4,9 +4,22 @@ import Link from "next/link";
 import { CreateCardLink } from "../../components/layout/site-brand";
 import { CARD_TYPE_RULES, EXPORT_SCALES, type CardType } from "../../domain/cards/card-rules.mts";
 import { worldNationalFlags } from "../../domain/cards/world-national-flags.mts";
-import { describePage } from "../page-metadata";
+import { describePage, siteName, siteUrl } from "../page-metadata";
 
-export const metadata = describePage("Home", "Design and export your own football player card with EFCC, a free browser-based editor.");
+const description = "Create custom football player cards with EFCC. Choose a template and frame, add a portrait and team mark, and export a high-resolution PNG for free.";
+export const metadata = describePage("/", "eFootball Card Creator", description);
+
+const webApplication = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: siteName,
+  description,
+  url: siteUrl?.href,
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Any operating system with a modern web browser",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: 0 },
+};
 
 const cardTypes: Record<CardType, string> = {
   epic: "Build a layered portrait composition for a standout player.",
@@ -36,6 +49,9 @@ export default function HomePage() {
   const typeEntries = Object.keys(cardTypes) as CardType[];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(webApplication).replace(/</g, "\\u003c"),
+      }} />
       <section className="site-hero bg-(--hero-surface) text-(color:--hero-foreground)">
         <div className="site-container site-hero-inner">
           <div className="site-hero-copy">

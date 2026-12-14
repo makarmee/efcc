@@ -1,7 +1,7 @@
 import { SiteDocument } from "../../../components/layout/site-document";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("Credits & Licenses", "Find the software notices, upstream flag and crest sources, and artwork availability notes for EFCC.");
+export const metadata = describePage("/credits", "Credits & Licenses", "Find the software notices, upstream flag and crest sources, and artwork availability notes for EFCC.");
 
 const flagIcons = "https://github.com/lipis/flag-icons/tree/02abcfbeab8f666ff7ba9080adcfb799f56f66a8";
 const countryFlags = "https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad";

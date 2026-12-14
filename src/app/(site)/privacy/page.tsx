@@ -1,7 +1,7 @@
 import { SiteDocument } from "../../../components/layout/site-document";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("Privacy Policy", "Learn how EFCC processes portraits, saves projects and theme preferences in your browser, and handles downloads and sharing.");
+export const metadata = describePage("/privacy", "Privacy Policy", "Learn how EFCC processes portraits, saves projects and theme preferences in your browser, and handles downloads and sharing.");
 
 export default function PrivacyPage() {
   return (

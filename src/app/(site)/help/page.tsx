@@ -5,7 +5,7 @@ import { CreateCardLink } from "../../../components/layout/site-brand";
 import { SiteDocument } from "../../../components/layout/site-document";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("Help & Guide", "Follow the illustrated EFCC editor guide to create, save, and export a custom football player card.");
+export const metadata = describePage("/help", "Help & Guide", "Follow the illustrated EFCC editor guide to create, save, and export a custom football player card.");
 
 const steps = [
   {
