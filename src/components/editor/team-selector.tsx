@@ -4,10 +4,9 @@ import { getTeamArtwork, type TeamEntry } from "../../domain/cards/team-catalog.
 import type { TeamRegistry } from "../../domain/cards/team-registry.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { CompactAssetThumbnail } from "./asset-thumbnail";
+import { getTeamSelectorName, getTeamSelectorResults } from "./team-selector-model.mts";
 import { textInputClass } from "./use-field-input";
 
-const PAGE_SIZE = 6;
-const MAX_VISIBLE_RESULTS = 24;
 const buttonClass = "ui-button";
 const teamModes = [
   { kind: "club", label: "Club" },
@@ -49,7 +48,7 @@ export function TeamSelector() {
           <div className="flex min-w-0 items-center gap-2.5 rounded-panel border border-border bg-secondary p-2.5">
             <CompactAssetThumbnail asset={getTeamArtwork(selected)} />
             <div className="min-w-0">
-              <p className="wrap-break-word text-sm font-semibold">{selected.name}</p>
+              <p className="wrap-break-word text-sm font-semibold">{getTeamSelectorName(selected)}</p>
               <p className="wrap-break-word text-xs text-muted">
                 {selected.kind === "club" ? "Club" : "National team"}
                 {selected.association.name !== selected.name && ` · ${selected.association.name}`}
@@ -84,14 +83,10 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
 }) {
   const [mode, setMode] = useState<TeamEntry["kind"]>(selected?.kind ?? "club");
   const [query, setQuery] = useState("");
-  const [offset, setOffset] = useState(0);
-  const [limit, setLimit] = useState(PAGE_SIZE);
   const [activeId, setActiveId] = useState<string>();
   const searchInput = useRef<HTMLInputElement>(null);
   const listbox = useRef<HTMLUListElement>(null);
-  const options = useMemo(() => mode === "club" ? registry.searchClubs(query) : registry.searchNationalTeams(query), [registry, mode, query]);
-  const end = Math.min(options.length, offset + limit);
-  const visible = options.slice(offset, end);
+  const { visible, total } = useMemo(() => getTeamSelectorResults(registry, mode, query), [registry, mode, query]);
   const activeIndex = visible.findIndex((entry) => entry.id === activeId);
   const active = visible[activeIndex];
   const resultId = (entryId: string) => `${id}-option-${entryId}`;
@@ -109,21 +104,8 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
 
   function updateQuery(value: string) {
     setQuery(value);
-    setOffset(0);
-    setLimit(PAGE_SIZE);
     setActiveId(undefined);
     if (listbox.current) listbox.current.scrollTop = 0;
-  }
-
-  function moveResults(start: number, count: number, keyboard: boolean, focusIndex = start) {
-    setOffset(start);
-    setLimit(count);
-    setActiveId(undefined);
-    if (start !== offset && listbox.current) listbox.current.scrollTop = 0;
-    if (keyboard) {
-      searchInput.current?.focus({ preventScroll: true });
-      setActiveId(options[focusIndex]?.id);
-    }
   }
 
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
@@ -175,7 +157,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
       </div>
       <p role="status" className="px-0.5 text-xs text-muted">
         {visible.length === 0 ? `No ${name} match your search.`
-          : `Showing ${offset ? `${offset + 1}–${end}` : end} of ${options.length} ${name}`}
+          : `Showing ${visible.length} of ${total} ${name}`}
       </p>
       <ul ref={listbox} id={`${id}-results`} role="listbox" aria-label={`Matching ${name}`}
         className="max-h-72 min-w-0 space-y-1 overflow-y-auto overscroll-contain empty:hidden">
@@ -192,7 +174,7 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
                 ${isActive ? "border-primary bg-selection" : "border-border bg-surface"}`}>
                 <CompactAssetThumbnail asset={getTeamArtwork(entry)} />
               <span className="min-w-0 flex-1">
-                <span className="block wrap-break-word text-sm font-semibold">{entry.name}</span>
+                <span className="block wrap-break-word text-sm font-semibold">{getTeamSelectorName(entry)}</span>
                 {detail && <span className="block wrap-break-word text-xs text-muted">{detail}</span>}
               </span>
               {isSelected && <Check aria-hidden="true" size={17} className="shrink-0 text-primary" />}
@@ -200,15 +182,6 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           );
         })}
       </ul>
-      {(offset > 0 || end < options.length) && <div className="flex flex-wrap gap-2">
-        {offset > 0 && <button type="button" className={buttonClass}
-          onClick={(event) => moveResults(offset - MAX_VISIBLE_RESULTS, MAX_VISIBLE_RESULTS, event.detail === 0)}>Previous results</button>}
-        {end < options.length && (limit < MAX_VISIBLE_RESULTS
-          ? <button type="button" className={buttonClass}
-            onClick={(event) => moveResults(offset, limit + PAGE_SIZE, event.detail === 0, end)}>Show more</button>
-          : <button type="button" className={buttonClass}
-            onClick={(event) => moveResults(end, PAGE_SIZE, event.detail === 0)}>Next results</button>)}
-      </div>}
     </div>
   );
 }

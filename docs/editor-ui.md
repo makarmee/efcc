@@ -62,7 +62,7 @@ A focused exact field groups accepted values until blur, Enter, or unmount. An i
 
 ## Club and national team
 
-Open **Browse teams** in the desktop Club / National Team section or the mobile Team tab. Pick **Club** or **National team** and search by name, alias, or association. The selector displays the first six results with local artwork. **Show more** reveals the next six. Two teams with the same name show their association below the name.
+Open **Browse teams** in the desktop Club / National Team section or the mobile Team tab. Pick **Club** or **National team** to see up to five suggested teams with local artwork. The standard build suggests available club fixtures. Search by name, alias, or association to see the five best matches from the entire active catalog. Clear the search to restore the suggestions. Two teams with the same name show their association below the name.
 
 Use Up and Down in the search field to move through results. Press Enter to select the active result, or the first result if none is active. Escape closes the search and restores focus to the browse button. The summary shows the team on the card and announces selection changes. Search, browsing mode, and closing the search leave the selection intact. **Clear selection** removes it.
 

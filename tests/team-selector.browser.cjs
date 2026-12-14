@@ -9,6 +9,11 @@ const output = path.resolve(process.env.EFCC_QA_OUTPUT ?? "build/phase-13.4");
 const nationalInput = 'aside input[type="search"]';
 const modeLabel = 'aside fieldset label:has(input[name$="-mode"])';
 const option = 'aside [role="option"]';
+const publicBuild = process.env.EFCC_QA_PUBLIC_BUILD === "1";
+const defaultClubs = publicBuild
+  ? ["Alder Rovers", "Atlético de Bruma", "Bruma Athletic", "Cedar Vale FC", "Harbor United"]
+  : ["Real Madrid", "Barcelona", "Manchester United", "Bayern Munich", "AC Milan"];
+const defaultNations = ["Argentina", "Brazil", "France", "Portugal", "Germany"];
 const representative = [
   ["epic", [["Afghanistan","af",3/2], ["IRN","ir",7/4,true], ["Brazil","br",10/7], ["Argentina","ar",8/5]]],
   ["highlight", [["Japan","jp",3/2], ["CHE","ch",1], ["Nepal","np",71.571/87.246,true], ["Qatar","qa",28/11]]],
@@ -52,13 +57,17 @@ async function main() {
     && Boolean(document.querySelector("main canvas")));
   const browse = () => click("aside button", "Browse teams");
 
-  async function search(query) {
+  async function updateQuery(query) {
     await run((selector, text) => {
       const input = document.querySelector(selector);
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, text);
       window.qaQueryStart = performance.now();
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, nationalInput, query);
+  }
+
+  async function search(query) {
+    await updateQuery(query);
     return waitFor(() => {
       const item = document.querySelector('aside [role="option"]');
       return item && {
@@ -66,6 +75,26 @@ async function main() {
         time: Math.round((performance.now() - window.qaQueryStart) * 10) / 10,
       };
     });
+  }
+
+  function resultNames() {
+    return run(selector => [...document.querySelectorAll(selector)].map(item => item.querySelector(".font-semibold").textContent), option);
+  }
+
+  async function verifyDefaults(expected, assetPrefix) {
+    assert.deepEqual(await resultNames(), expected);
+    await waitFor((selector, assetPrefix) => {
+      const rows = [...document.querySelectorAll(selector)];
+      return rows.length === 5 && rows.every(row => {
+        const image = row.querySelector("img");
+        return image?.naturalWidth > 0 && new URL(image.currentSrc).pathname.startsWith(assetPrefix);
+      });
+    }, option, assetPrefix);
+    assert.ok(await run(selector => {
+      const list = document.querySelector(selector)?.parentElement;
+      return list.scrollWidth === list.clientWidth && document.documentElement.scrollWidth === innerWidth
+        && ![...document.querySelectorAll("aside button")].some(button => /^(Show more|Next results|Previous results)$/.test(button.innerText));
+    }, option));
   }
 
   function measureScroll() {
@@ -100,6 +129,7 @@ async function main() {
     assert.equal(after.selection, before.selection, scenario);
     assert.ok(after.focusInsideTile, scenario);
     if (scenario.startsWith("desktop")) assert.equal(after.extent, 900, scenario);
+    else if (scenario.includes("no-selection")) assert.equal(after.extent, before.extent, scenario);
     results.scroll.push({ scenario, before, after });
   }
 
@@ -135,42 +165,58 @@ async function main() {
       await click("aside button", "Clear selection");
     }
     await browse();
+    const clubPath = publicBuild ? "/assets/clubs/fixtures/" : "/assets/clubs/local/";
+    await verifyDefaults(defaultClubs, clubPath);
+    await search(publicBuild ? "a" : "england");
+    assert.equal((await resultNames()).length, 5);
+    await updateQuery("");
+    await verifyDefaults(defaultClubs, clubPath);
+    await capture("club-defaults-" + viewport);
     await switchMode("National team", viewport + "-no-selection-club-to-national");
+    await verifyDefaults(defaultNations, "/assets/flags/");
     if (!mobile) {
-      await waitFor(() => [...document.querySelectorAll('aside [role="option"] img')].some(image => image.naturalWidth));
       results.performance.nationalOpen = await run(() => {
         const assets = performance.getEntriesByType("resource").filter(entry => entry.name.includes("/assets/flags/"));
         return { renderedRows: document.querySelectorAll('aside [role="option"]').length,
           flagRequests: assets.length, flagTransferBytes: assets.reduce((sum, entry) => sum + entry.transferSize, 0),
           allLocal: assets.every(entry => new URL(entry.name).origin === location.origin) };
       });
-      assert.equal(results.performance.nationalOpen.renderedRows, 6);
-      assert.ok(results.performance.nationalOpen.flagRequests <= 6 && results.performance.nationalOpen.allLocal);
+      assert.equal(results.performance.nationalOpen.renderedRows, 5);
+      assert.ok(results.performance.nationalOpen.flagRequests <= 5 && results.performance.nationalOpen.allLocal);
     }
     await switchMode("Club", viewport + "-no-selection-national-to-club", true);
-    await choose("Arsenal", "Arsenal");
+    await choose(publicBuild ? "Quayside Harbor" : "Arsenal", publicBuild ? "Harbor United" : "Arsenal");
     await browse();
     await switchMode("National team", viewport + "-club-selected");
     await choose("Brazil", "Brazil");
     await browse();
     await switchMode("Club", viewport + "-national-selected");
     await switchMode("National team", viewport + "-national-selected-keyboard", true);
-    if (!mobile) {
-      for (const count of [12, 18, 24]) {
-        await click("aside button", "Show more");
-        await waitFor(count => document.querySelectorAll('aside [role="option"]').length === count, count);
-      }
-      await capture("national-selector-page");
-      await click("aside button", "Next results");
-      await waitFor(() => document.querySelectorAll('aside [role="option"]').length === 6);
-      results.performance.maxRenderedRows = 24;
-    }
+    assert.deepEqual(await run(selector => [...document.querySelectorAll(`${selector}[aria-selected="true"]`)]
+      .map(item => item.querySelector(".font-semibold").textContent), option), ["Brazil"]);
+    await search("a");
+    assert.equal((await resultNames()).length, 5);
+    await updateQuery("zzzzzz");
+    await waitFor(() => [...document.querySelectorAll('aside [role="status"]')]
+      .some(item => item.textContent.trim() === "No national teams match your search."));
+    assert.deepEqual(await resultNames(), []);
+    await updateQuery("");
+    await verifyDefaults(defaultNations, "/assets/flags/");
+    await run(selector => document.querySelector(selector).focus(), nationalInput);
+    await key("ArrowUp", 38);
+    assert.match(await run(selector => document.querySelector(selector).getAttribute("aria-activedescendant"), nationalInput), /-nation-ger$/);
+    await key("ArrowDown", 40);
+    assert.match(await run(selector => document.querySelector(selector).getAttribute("aria-activedescendant"), nationalInput), /-nation-arg$/);
+    await capture("national-defaults-" + viewport);
     const sample = await search("QAT");
     assert.equal(sample.name, "Qatar");
+    assert.deepEqual(await resultNames(), ["Qatar"]);
     results.performance[viewport + "QueryMs"] = sample.time;
     await run(selector => document.querySelector(selector).scrollIntoView({ block: "center" }), nationalInput);
     await waitFor(() => Boolean(document.querySelector('aside [role="option"] img')?.naturalWidth));
     await capture("national-selector-" + viewport);
+    await key("Escape", 27);
+    await waitFor(() => document.activeElement?.textContent.trim() === "Browse teams");
   }
 
   async function applyAction(action, ...args) {
@@ -256,6 +302,10 @@ async function main() {
     await verifySwitches(false);
     if (theme) assert.equal(await run(() => document.documentElement.dataset.theme), theme);
     await verifySwitches(true);
+    if (theme) assert.equal(await run(() => document.documentElement.dataset.theme), theme);
+    if (publicBuild) {
+      assert.equal(await run(async () => (await fetch("/assets/clubs/local/club-spain-real-madrid-e7c1d729b4466811.svg")).status), 404);
+    }
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
     await waitFor(() => Boolean(document.querySelector("aside details")));
     await run(async () => {
