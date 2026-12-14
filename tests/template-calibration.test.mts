@@ -14,7 +14,7 @@ const catalog: TemplateCatalog = mainCardCatalog;
 const epic = suppliedArtworkCatalog.templates[0];
 
 test("every supplied template validates and serializes the actual configuration at all three output scales", () => {
-  assert.equal(suppliedArtworkCatalog.templates.length, 19);
+  assert.equal(suppliedArtworkCatalog.templates.length, 39);
   for (const original of suppliedArtworkCatalog.templates) {
     const current = createCalibration(original);
     const { issues, template } = validateCalibration(original, current.draft, catalog);
@@ -86,7 +86,7 @@ test("background placement, rotation, font assets and fixed star bounds reuse th
   assert.equal(background?.kind === "asset" && background.contain.x, 10);
   assert.equal(stars?.kind === "asset" && stars.x, 172);
   assert.equal(text?.kind === "text" && text.style.layout.rotation, -90);
-  assert.equal(text?.kind === "text" && text.style.fontAsset.path, "/eFootballSans-Bold.woff2");
+  assert.equal(text?.kind === "text" && text.style.fontAsset.path, "/fonts/eFootballSans-Bold.woff2");
   assert.equal(text?.kind === "text" && text.style.fontWeight, 700);
 });
 

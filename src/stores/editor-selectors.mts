@@ -2,7 +2,7 @@ import { getEffectiveImageLimits } from "../domain/cards/card-rules.mts";
 import type { TemplateCatalog } from "../domain/cards/catalog.mts";
 import { validateCompletedCard, validateEditorDraft } from "../domain/cards/editor-state.mts";
 import {
-  listCompatibleFrames, listSeries, listTemplates, resolveCompatibleFrame, resolveImageLimits, resolveTemplate,
+  listCompatibleFrames, listSeries, listTemplatesByCardType, resolveImageLimits, resolveSelectedFrame, resolveTemplate,
 } from "../domain/cards/registry.mts";
 import { emptyTeamRegistry } from "../domain/cards/team-registry.mts";
 import { DEFAULT_HISTORY_CAPACITY } from "./editor-history.mts";
@@ -27,7 +27,8 @@ function memoize<Key, Value>(
 export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTeamRegistry, capacity = DEFAULT_HISTORY_CAPACITY) {
   const availableSeries = memoize((type: EditorStoreState["project"]["selection"]["cardType"]) =>
     type === null ? [] : listSeries(catalog, type));
-  const availableTemplates = memoize((id: string | null) => id === null ? [] : listTemplates(catalog, id));
+  const availableTemplates = memoize((type: EditorStoreState["project"]["selection"]["cardType"]) =>
+    type === null ? [] : listTemplatesByCardType(catalog, type).filter(({ archived }) => !archived));
   const compatibleFrames = memoize((id: string | null) => id === null ? [] : listCompatibleFrames(catalog, id));
   const templateLimits = memoize((id: string) => resolveImageLimits(catalog, id));
   const typeLimits = memoize(getEffectiveImageLimits);
@@ -42,9 +43,9 @@ export function createEditorSelectors(catalog: TemplateCatalog, teams = emptyTea
       selection.templateId === null ? undefined : resolveTemplate(catalog, selection.templateId),
     frame: ({ project: { selection } }: EditorStoreState) =>
       selection.templateId === null || selection.frameId === null
-        ? undefined : resolveCompatibleFrame(catalog, selection.templateId, selection.frameId),
+        ? undefined : resolveSelectedFrame(catalog, selection.templateId, selection.frameId),
     availableSeries: (state: EditorStoreState) => availableSeries(state.project.selection.cardType),
-    availableTemplates: (state: EditorStoreState) => availableTemplates(state.project.selection.seriesId),
+    availableTemplates: (state: EditorStoreState) => availableTemplates(state.project.selection.cardType),
     compatibleFrames: (state: EditorStoreState) => compatibleFrames(state.project.selection.templateId),
     imageLimits: ({ project: { selection } }: EditorStoreState) => {
       if (selection.templateId !== null) return templateLimits(selection.templateId);

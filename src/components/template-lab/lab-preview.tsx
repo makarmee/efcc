@@ -11,7 +11,7 @@ import { getPngOutput } from "../../domain/export/export-model.mts";
 import { downloadPng } from "../../domain/export/file-actions.mts";
 import { CardComposition, getCardClip, getCardScene } from "../preview/card-composition";
 import { StaticPlayerImage, type CompositionPlayer } from "../preview/player-image-art";
-import { fitTeamMark, getContentClip, getPreviewLayers } from "../preview/preview-model.mts";
+import { fitTeamMark, getContentClip, getPreviewLayers, getSeparateStars } from "../preview/preview-model.mts";
 import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, prepareCardFonts, usesCardFontFallback } from "../preview/rendering-assets.mts";
 import { labButton, labInput, layerLabels, type CalibrationTarget } from "./calibration-controls";
 import amberPlayer from "./amber-player.png";
@@ -116,7 +116,7 @@ export function LabPreview({ template, frame, player, playerLayers, team, refere
   const { width, height } = template.dimensions;
   const layers = useMemo(() => getPreviewLayers(template, frame, player, noSizes), [template, frame, player]);
   const resources = useAssets(template.background.path, frame.asset.path,
-    template.stars.mode === "fixed" ? template.stars.asset.path : undefined, team && getTeamArtwork(team).path);
+    getSeparateStars(template, frame)?.asset.path, team && getTeamArtwork(team).path);
   const [fontResult, setFontResult] = useState<{ layers: typeof layers; error?: string }>();
   const fontsResolved = fontResult?.layers === layers;
   const fontsError = fontsResolved ? fontResult.error : undefined;

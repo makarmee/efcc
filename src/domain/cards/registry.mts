@@ -23,12 +23,23 @@ export function listTemplates(catalog: TemplateCatalog, seriesId: string) {
   return catalog.templates.filter((template) => template.seriesId === seriesId);
 }
 
+export function listTemplatesByCardType(catalog: TemplateCatalog, cardType: CardType) {
+  const seriesIds = new Set(listSeries(catalog, cardType).map(({ id }) => id));
+  return catalog.templates.filter(({ seriesId }) => seriesIds.has(seriesId));
+}
+
 export function resolveTemplate(catalog: TemplateCatalog, templateId: string) {
   return catalog.templates.find(({ id }) => id === templateId);
 }
 
 export function resolveCompatibleFrame(catalog: TemplateCatalog, templateId: string, frameId: string) {
   if (!resolveTemplate(catalog, templateId)?.frameIds.includes(frameId)) return undefined;
+  return catalog.frames.find(({ id }) => id === frameId);
+}
+
+export function resolveSelectedFrame(catalog: TemplateCatalog, templateId: string, frameId: string) {
+  const template = resolveTemplate(catalog, templateId);
+  if (!template?.frameIds.includes(frameId) && !template?.savedFrameIds?.includes(frameId)) return undefined;
   return catalog.frames.find(({ id }) => id === frameId);
 }
 
@@ -73,7 +84,7 @@ export function getSelectionIssue(catalog: TemplateCatalog, selection: CardSelec
   if (templateId !== null && !catalog.templates.some((template) => template.id === templateId && template.seriesId === seriesId)) {
     return { field: "templateId", message: "Choose a template that belongs to the selected series." } as const;
   }
-  if (frameId !== null && (templateId === null || !resolveCompatibleFrame(catalog, templateId, frameId))) {
+  if (frameId !== null && (templateId === null || !resolveSelectedFrame(catalog, templateId, frameId))) {
     return { field: "frameId", message: "Choose a frame that is compatible with the selected template." } as const;
   }
   return undefined;

@@ -146,10 +146,11 @@ function resolveTransitionSelection(catalog: TemplateCatalog, current: CardSelec
       });
     case "template":
       return change.templateId === current.templateId ? current : resolveDefaultSelection(catalog, {
-        cardType: current.cardType, seriesId: current.seriesId, templateId: change.templateId,
+        cardType: current.cardType, templateId: change.templateId,
       });
     case "frame":
-      return { ...current, frameId: change.frameId };
+      return current.templateId !== null && resolveCompatibleFrame(catalog, current.templateId, change.frameId)
+        ? { ...current, frameId: change.frameId } : undefined;
   }
 }
 

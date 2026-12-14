@@ -1,82 +1,46 @@
 # EFCC supplied artwork
 
-Phase 12.1.2 integrates owner-supplied artwork for local verification. **Provisional artwork** identifies these cards in Live Preview. The catalog contains 19 supplied templates and four independently replaceable frames. All 44 supplied source files stay at their original paths. Technical integration and redistribution approval are separate decisions. [Catalog](../src/domain/cards/supplied-artwork-catalog.mts) · [Inspection report](../build/phase-12.1.1/report.md)
+Phase 13.3 integrates 28 supplied backgrounds, nine frame files, and four font faces for local evaluation. The editor keeps the existing card dimensions and shared layout. Preview identifies supplied artwork as provisional. [Asset inventory and SHA-256 baseline](phase-13.3-assets.json) · [Template and frame matrix](phase-13.3.md)
 
-## Backgrounds, series and dimensions
+## Backgrounds and compatibility
 
-Paths in the table are relative to `public/backgrounds/`. A canvas of **480 × 680** uses the original 240 × 340 aspect ratio, and **480 × 688** uses the original 240 × 344 ratio. Both axes scale equally. Backgrounds fill the canvas, and the supplied files are opaque. Labels follow the supplied filenames and use descriptive series groupings. Confirm the numbered labels and the two World Cup classifications against the owner's references before publishing. [Inspection measurements](../build/phase-12.1.1/measurements.json)
+The new gallery uses filenames from `public/backgrounds/` and groups the cards by the supplied prefixes. `highight4.webp` belongs to Highlight. `showtime1 (1).webp` keeps its supplied filename. JPEG, PNG, and WebP remain in their original formats. All 28 backgrounds decode as opaque, including two PNGs with an alpha channel. Distinct files stay independently selectable even where motifs repeat.
 
-| Card type and series ID | Template ID | Background asset ID | Filename | Logical dimensions |
-|---|---|---|---|---|
-| Epic · `supplied-epic` | `supplied-epic-27` | `background-epic-27` | `epic27.webp` | 480 × 680 |
-| Epic · `supplied-epic` | `supplied-epic-24` | `background-epic-24` | `epic24.webp` | 480 × 688 |
-| Epic · `supplied-epic` | `supplied-epic-25` | `background-epic-25` | `epic25.webp` | 480 × 688 |
-| Epic · `supplied-epic` | `supplied-epic-26` | `background-epic-26` | `epic26.webp` | 480 × 688 |
-| Big Time · `supplied-big-time` | `supplied-big-time-24` | `background-big-time-24` | `bigtime24.webp` | 480 × 688 |
-| Big Time · `supplied-big-time` | `supplied-big-time-25` | `background-big-time-25` | `bigtime25.webp` | 480 × 688 |
-| Big Time · `supplied-big-time` | `supplied-big-time-26` | `background-big-time-26` | `bigtime26.webp` | 480 × 688 |
-| Big Time · `supplied-big-time` | `supplied-big-time-27` | `background-big-time-27` | `bigtime27.webp` | 480 × 688 |
-| Big Time · `supplied-big-time-world-cup` | `supplied-big-time-world-cup-26` | `background-big-time-world-cup-26` | `bigtimeworldcup26.webp` | 480 × 680 |
-| Show Time · `supplied-show-time` | `supplied-show-time-22` | `background-show-time-22` | `showtime22.webp` | 480 × 680 |
-| Show Time · `supplied-show-time` | `supplied-show-time-23` | `background-show-time-23` | `showtime23.webp` | 480 × 688 |
-| Show Time · `supplied-show-time` | `supplied-show-time-24` | `background-show-time-24` | `showtime24.webp` | 480 × 688 |
-| Show Time · `supplied-show-time` | `supplied-show-time-25` | `background-show-time-25` | `showtime25.webp` | 480 × 680 |
-| Show Time · `supplied-show-time` | `supplied-show-time-26` | `background-show-time-26` | `showtime26.webp` | 480 × 688 |
-| Show Time · `supplied-show-time` | `supplied-show-time-27` | `background-show-time-27` | `showtime27.webp` | 480 × 680 |
-| Show Time · `supplied-show-time-world-cup` | `supplied-show-time-world-cup-26` | `background-show-time-world-cup-26` | `showtimeworldcup26.webp` | 480 × 680 |
-| Highlight · `supplied-highlight` | `supplied-highlight-1` | `background-highlight-1` | `highlight1.webp` | 480 × 680 |
-| Highlight · `supplied-highlight` | `supplied-highlight-2` | `background-highlight-2` | `hightlight2.webp` | 480 × 680 |
-| Highlight · `supplied-highlight` | `supplied-highlight-3` | `background-highlight-3` | `highlight3.png` | 480 × 680 |
+| Card type | Gallery templates | Compatible frames, in order |
+| --- | ---: | --- |
+| Epic | 5 | Gold rim single blue, blue/blue, blue/orange, blue/yellow |
+| Big Time | 11 | The same four gold-rim frames as Epic, confirmed by the project owner |
+| Show Time | 5 | Blue/blue, blue/orange, blue/yellow |
+| Highlight | 7 | Plain, single blue |
 
-The Epic 24/25, Big Time 26/27, and Big Time/Show Time World Cup pairs have identical bytes. Each points to its own path and retains its own template and background IDs. `ballondor25.webp`, `ballondor26.webp`, `worldclass26.webp`, and `worldclass27.webp` remain present and outside the gallery pending an owner-approved mapping to an existing card type and series. The Ballon d'Or pair is 240 × 344 and the World Class pair is 240 × 340. Both pairs also contain identical bytes. [Full image inventory](../build/phase-12.1.1/report.md#2-background-inventory-by-probable-card-type)
-
-## Independent frames
-
-| Frame ID | Asset ID | File in `public/backgrounds/` | Display label |
-|---|---|---|---|
-| `supplied-frame-blue` | `frame-art-blue` | `frameblue.webp` | Blue |
-| `supplied-frame-blue-blue` | `frame-art-blue-blue` | `frameblueblue.webp` | Blue / Blue |
-| `supplied-frame-blue-gold` | `frame-art-blue-gold` | `framebluegold.webp` | Blue / Gold |
-| `supplied-frame-blue-orange` | `frame-art-blue-orange` | `frameblueorange.webp` | Blue / Orange |
-
-All 19 supplied templates list all four frame IDs as **provisional local pairings**, with Blue as the default. The labels identify the replaceable files. Each thumbnail loads its own frame and shows transparency on a checkerboard. The four originals are temporarily byte-identical at 1452 × 2048. Each has five embedded stars and a lower plaque with cyan and gray booster-like emblems. Templates use embedded star mode and leave boosters in the frame artwork.
-
-The frame fits proportionally inside a template-configured box and aligns to the bottom. The frame draws at approximately 480 × 677 logical px. The artwork clip follows that fitted rectangle, leaving a transparent inset of about 3 px on short templates and 11 px on tall templates. The order is background, player images, frame, team mark, rating, position, name, and date where applicable. A frame can override its position relative to player images. Fixture templates also support separate five-star art with frames that carry zero embedded stars. [Frame detail](../build/phase-12.1.1/frame-detail.png) · [Measured clipping](visual-fidelity.md#measured-overflow-and-clipping)
+The first frame in each row is the default. The nine PNGs under `public/frames/` all measure 1055 × 1490. Their nontransparent outer bounds span the raster and their centers are transparent. The eight frames with booster plaques each embed five stars. The plain Highlight frame uses the existing separate five-star decoration. Boosters come from the selected frame artwork. Backgrounds and frames fit proportionally, align to the bottom, and use the existing frame-bound clip for player images and background artwork. [Frame inspection and visual evidence](phase-13.3.md) · [Rendering geometry](visual-fidelity.md)
 
 ## Fonts and typography
 
-All 19 supplied templates use the calibrated Big Time typography. The rating uses Stencil Regular at 95 px. The position and name use Sans Bold at 51 and 54 px. Big Time also uses Sans Bold at 35 px for its date. The historical table below records the first supplied font configuration. [Current font sizes, ranges and coordinates](visual-fidelity.md#phase-1314-unified-card-layout)
+The four faces moved from the root of `public/` to `public/fonts/`. Every font file matches its previous SHA-256. TrueType metadata confirms the upright families and weights below. The existing canvas font loader uses WOFF2, WOFF, and TrueType in that order. EOT originals remain in the intake and the original, unreferenced `public/stylesheet.css` is preserved as a source artifact.
 
-| Field | Internal family | Face and weight | Provisional default and range |
-|---|---|---|---|
-| Player name | eFootball Sans | Upright Regular 400 or Big Time Bold 700 | 36 px, 16–50 px |
-| Overall rating | eFootball Stencil | Upright Regular 400 | 64 px, 24–80 px |
-| Position | eFootball Sans | Upright Bold 700 | 28 px, 12–40 px |
-| Big Time date | eFootball Sans | Upright Bold 700 | 22 px, 12–32 px |
+| Family | Weight | Role |
+| --- | ---: | --- |
+| eFootball Stencil | 400 | Overall rating |
+| eFootball Sans | 700 | Position, name, and Big Time date |
+| eFootball Sans | 400 | Preserved Regular face for local calibration |
+| eFootball Sans | 300 | Preserved Light face for local calibration |
 
-Each face uses its unchanged file at the root of `public/`. The four stems are `eFootballSans-Regular`, `eFootballStencil-Regular`, `eFootballSans-Bold`, and `eFootballSans-Light`. Each uses `.woff2` first, then `.woff`, then `.ttf`. The four EOT originals and the supplied `stylesheet.css` remain present. The canvas loader supplies its own URLs and shares each loaded face between templates, preview and export. The browser only needs to load a fallback format if a preferred source is unavailable or unsupported. [Font specimens and source formats](../build/phase-12.1.1/report.md#5-font-inventory)
+The eFootball fonts cover Latin, Greek, and Cyrillic. The editor reports system fallback for characters outside the configured ranges. Missing configured faces block PNG generation after source fallbacks fail. [Typography coordinates and styles](visual-fidelity.md#phase-1314-unified-card-layout)
 
-The measured face coverage includes Latin, Greek and Cyrillic. Names with other characters can use browser system fallback. The preview and Export dialog indicate this, and an unavailable configured face prevents PNG generation after all of its source choices fail. The preview redraws once the requested faces load. Output with system fallback can vary by installed fonts and platform. Size controls remain manual. Font assignments remain provisional pending approved finished references. [Template calibration](template-calibration.md)
+## Existing projects and artwork replacements
 
-### Epic 27 reference configuration
+All 19 previous supplied template IDs and four previous frame IDs still resolve. Exact background matches reuse current file paths. Eight templates with exact matches in their previous card families also retain their IDs in the active galleries. Historical duplicates and templates with reassigned artwork retain their original card type, series, dimensions, frame, and typography on reopen. Six unmatched backgrounds and four historical frames are verified copies in `public/assets/legacy-card-art/`. The four historical frame files contain identical bytes and keep separate IDs and paths. [Replacement and archive mappings](phase-13.3.md)
 
-Epic 27 is the default for a new or reset draft. Its 480 × 680 canvas uses a 332 × 356 portrait fit at `(240, 338)`, the foreground frame, and five embedded stars. Epic and Big Time center the horizontal name at X 240. Show Time and Highlight use the same vertical name. All four families use an 88 × 88 flag slot and a separate 100 × 100 crest slot. [Current team layout](visual-fidelity.md#phase-1314-unified-card-layout)
-
-## Existing projects and development fixtures
-
-The main editor uses the combined catalog. Development series, templates, frame IDs and the development team catalog remain available. The version 1 IndexedDB record still stores the selected card type, series ID, template ID and frame ID, and resolves those through the catalog when it reopens. Existing fixture records reopen with their original composition and original player image Blobs. No migration, automatic substitution or IndexedDB deletion is needed. To choose a development card manually, select its series from the series menu. Unknown or invalid records still use the existing recovery flow. The `/prototype` retains its own fixtures and renderer. [Persistence](project-persistence.md) · [Template rules](template-system.md)
+The editor shows a saved template when an archived project is active. Eight current templates also accept their original frames when opening an existing project. The frame gallery for those templates offers the current family choices and identifies the saved frame until the user switches. A frame outside the template’s current or historical compatibility receives the existing invalid-project recovery flow. Development fixtures remain in the catalog and Lab and can reopen with their original IDs. Version 1 IndexedDB records and image blobs reopen without a schema migration. [Persistence](project-persistence.md)
 
 ## Replacing artwork
 
-1. Replace the approved local file at the exact path above. Preserve its asset ID and its template or frame ID. The four frame paths and duplicate background paths can be replaced independently. Reload the editor after replacement so its in-session artwork cache starts fresh.
-2. Keep the aspect ratio and visual anchor points for a drop-in replacement. Higher-resolution backgrounds can use the same logical dimensions if their ratio and layout match. Compare preview and PNG output to check alignment. A higher export scale cannot restore missing source detail. [Export sizes](card-export.md)
-3. If the ratio changes, revise template dimensions, portrait fit and anchor, team and text coordinates, and frame fit. Existing saved image transforms use logical coordinates. Review how previously saved projects look and use an explicit migration plan if coordinate preservation requires one.
-4. If the star count or placement changes, revalidate compatible frames and choose a supported embedded or separate five-star mode. When booster placement, border overlap or wordmarks move, review the fit box, alignment, layer order and suspected SRS conflicts.
-5. If replacing a font, confirm its true weight, names and coverage, then update the sources and measured Unicode range. Recheck fallback in the preview and export. Keep references on the same origin.
+1. Preserve the asset and template IDs when replacing equivalent artwork. Record the old and new paths and verify the input hashes.
+2. Check the source aspect ratio, transparent bounds, and visible anchors. Compare preview and PNG output at all export scales. Coordinate changes need a compatibility review because saved image transforms use logical pixels.
+3. Verify each frame’s embedded stars and boosters before updating the compatibility list and default. Review the team and text placements against the new frame.
+4. Check a replacement font’s metadata, weight, and glyph coverage before assigning it to an existing field.
 
-## Calibration and public release
+## Local use and rights
 
-- The transparent top inset follows the fitted frame and is larger on 480 × 688 cards. The frame rim, lower plaque, typography, and player and team positions need calibration against approved references. Bright backgrounds and embedded Show Time or Highlight lettering can compete with a light player name or with the player image. Portraits can obscure background lettering.
-- Every supplied template currently displays the frame plaque with stylized e-like booster emblems. The two World Cup backgrounds also show a prominent stylized mark. The [SRS](srs.md#46-efootball-logo) excludes the eFootball logo. The owner must confirm whether these marks fall under that rule and provide an approved replacement where applicable. The original images were preserved.
-- The supplied set has no verified redistribution grant in the inspection records. Confirm permissions for public hosting of card graphics and fonts and for distribution of generated cards, including applicable branding permissions. Files in `public/` are served directly by the host, even where a catalog entry is absent. Keep this provisional integration local until the release blockers are resolved. [Inspection rights findings](../build/phase-12.1.1/report.md)
-- Team artwork includes 34 native square flags alongside the preserved 4:3 variants and fictional club and national team fixtures. Real club crests await asset-specific permission. Confirm the card classifications, frame pairings and intended artwork references before publication. [Team asset coverage and rights](team-assets.md)
+The supplied card artwork and fonts are for local evaluation. The intake contains no verified grant for public redistribution or branded output. Some backgrounds show wordmarks, emblems, or event branding. The booster plaques show stylized emblems. Confirm usage rights and the SRS logo exclusion before public release. Files under `public/`, including archived art and originals without gallery entries, are directly served by Next.js. [Release readiness](release-readiness.md) · [Team asset rights](team-assets.md)

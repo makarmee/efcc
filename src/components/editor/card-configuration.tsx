@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ChevronDown, CircleAlert } from "lucide-react";
+import { CalendarDays, Check, CircleAlert } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { CARD_TYPE_RULES } from "../../domain/cards/card-rules.mts";
 import type { SelectionChange } from "../../domain/cards/editor-state.mts";
@@ -7,18 +7,21 @@ import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { AssetThumbnail } from "./asset-thumbnail";
 
 const galleryGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2.5";
+const templateGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.75rem),1fr))] gap-2";
 
 export function CardConfiguration() {
   const prefix = useId();
   const selection = useEditorStore((state, select) => select.selection(state));
-  const series = useEditorStore((state, select) => select.availableSeries(state));
   const templates = useEditorStore((state, select) => select.availableTemplates(state));
   const frames = useEditorStore((state, select) => select.compatibleFrames(state));
   const template = useEditorStore((state, select) => select.template(state));
+  const frame = useEditorStore((state, select) => select.frame(state));
   const date = useEditorStore((state, select) => select.player(state).date);
   const requestSelection = useEditorStore((state) => state.actions.requestSelection);
   const [error, setError] = useState("");
   const dateRequired = selection.cardType !== null && CARD_TYPE_RULES[selection.cardType].date === "required" && !date;
+  const gallery = template?.archived ? [template, ...templates] : templates;
+  const savedFrame = frame && !frames.some(({ id }) => id === frame.id) ? frame : undefined;
 
   function changeSelection(change: SelectionChange) {
     const result = requestSelection(change);
@@ -38,36 +41,25 @@ export function CardConfiguration() {
           ))}
         </div>
       </fieldset>
-      <label className="grid min-w-0 gap-1.5 text-sm font-medium">
-        Series
-        <span className="relative min-w-0">
-          <select value={selection.seriesId ?? ""} disabled={series.length === 0}
-            onChange={(event) => changeSelection({ kind: "series", seriesId: event.target.value })}
-            className="min-h-11 w-full min-w-0 appearance-none rounded-control border border-muted/70 bg-surface py-2 pr-9 pl-3 text-base font-normal text-foreground hover:border-primary disabled:opacity-55 sm:text-sm">
-            {selection.seriesId === null && <option value="" disabled>{series.length ? "Select a series" : "No series available"}</option>}
-            {series.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-          <ChevronDown aria-hidden="true" size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
-        </span>
-      </label>
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-medium">Templates</legend>
-        {templates.length === 0 ? <p className="text-sm text-muted">
-          {selection.seriesId === null ? "Choose a series to see its templates." : "This series has no templates."}
+        {gallery.length === 0 ? <p className="text-sm text-muted">
+          {selection.cardType === null ? "Choose a card type to see its templates." : "This card type has no templates."}
         </p> : (
-          <div className={galleryGrid}>
-            {templates.map((item) => (
-              <Choice key={item.id} id={item.id} name={`${prefix}-template`} label={item.name}
+          <div className={templateGrid}>
+            {gallery.map((item) => (
+              <Choice key={item.id} id={item.id} name={`${prefix}-template`} label={item.name} thumbnailPadding="p-1"
                 checked={item.id === selection.templateId} choose={() => changeSelection({ kind: "template", templateId: item.id })}>
                 <AssetThumbnail asset={item.background} thumbnail={item.thumbnail} dimensions={item.dimensions}
-                  description={`${item.name} thumbnail`} eager={item.id === selection.templateId} />
+                  description="" galleryCard eager={item.id === selection.templateId} />
               </Choice>
             ))}
           </div>
         )}
       </fieldset>
       <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">{template?.provisional ? "Provisional frame choices" : "Compatible frames"}</legend>
+        <legend className="mb-2 text-sm font-medium">Compatible frames</legend>
+        {savedFrame && <p className="mb-2 text-sm text-muted">Using saved frame {savedFrame.name}. Choose a frame below to switch.</p>}
         {!template || frames.length === 0 ? <p className="text-sm text-muted">
           {template ? "This template has no compatible frames." : "Choose a template to see its frames."}
         </p> : (
@@ -92,7 +84,7 @@ export function CardConfiguration() {
   );
 }
 
-function Choice({ id, name, label, description, checked, choose, children }: {
+function Choice({ id, name, label, description, checked, choose, children, thumbnailPadding = "p-1.5" }: {
   id: string;
   name: string;
   label: string;
@@ -100,25 +92,27 @@ function Choice({ id, name, label, description, checked, choose, children }: {
   checked: boolean;
   choose: () => void;
   children?: ReactNode;
+  thumbnailPadding?: "p-1" | "p-1.5";
 }) {
   const title = `${name}-${id}-title`;
+  const visualOnly = Boolean(children);
   return (
     <label className="relative block min-w-0 cursor-pointer">
       <input type="radio" name={name} value={id} checked={checked} onChange={choose} className="peer sr-only"
         aria-labelledby={title} aria-describedby={description ? `${title}-description` : undefined} />
-      <span className={`grid h-full min-h-11 gap-2 rounded-control border border-muted/60 bg-surface hover:border-primary
+      <span className={`relative grid h-full min-h-11 gap-2 rounded-control border border-muted/60 bg-surface hover:border-primary
         peer-checked:border-primary peer-checked:bg-primary/8 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary
-        ${children ? "p-1.5" : "content-center px-2.5 py-2"}`}>
+        ${visualOnly ? thumbnailPadding : "content-center px-2.5 py-2"}`}>
         {children}
-        <span className={`flex min-w-0 items-start justify-between gap-1.5 text-sm ${children ? "px-0.5 pb-0.5" : "items-center"}`}>
-          <span className="min-w-0">
+        <span className={`flex min-w-0 items-start justify-between gap-1.5 text-sm ${visualOnly ? "pointer-events-none absolute top-2 right-2" : "items-center"}`}>
+          <span className={visualOnly ? "sr-only" : "min-w-0"}>
             <span id={title} className={`block break-words ${checked ? "font-semibold" : "font-medium"}`}>{label}</span>
             {description && <span id={`${title}-description`} className="mt-0.5 block break-words text-xs text-muted">{description}</span>}
           </span>
-          <span aria-hidden="true" className={`grid size-4 shrink-0 place-items-center self-start rounded-full border
+          {(!visualOnly || checked) && <span aria-hidden="true" className={`grid size-4 shrink-0 place-items-center self-start rounded-full border
             ${checked ? "border-primary bg-primary text-primary-foreground" : "border-muted/70"}`}>
             {checked && <Check size={12} strokeWidth={2.5} />}
-          </span>
+          </span>}
         </span>
       </span>
     </label>

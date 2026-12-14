@@ -246,7 +246,7 @@ export function CalibrationControls({ draft, target, faces, update }: {
       </>;
     }
     case "stars":
-      return stars.mode === "fixed" && <Rectangle value={stars.layout} update={(layout) => update({ ...draft, stars: { ...stars, layout } })} />;
+      return stars.mode !== "embedded" && <Rectangle value={stars.layout} update={(layout) => update({ ...draft, stars: { ...stars, layout } })} />;
     case "order":
       return <ol className="grid gap-1.5">
         {renderOrder.map((layer, index) => <li key={layer} className="flex items-center justify-between gap-2 text-sm">

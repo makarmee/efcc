@@ -22,23 +22,23 @@ The production models and registry use TypeScript and Zod. The existing `/protot
 
 `CardType → CardSeries → CardTemplate → CardFrame`
 
-A series identifies its card type. A template identifies its series and lists compatible frame IDs in display order. The template also identifies one compatible frame as its default. A template derives its card type through its series.
+A series identifies its card type. The editor lists current templates from every series in the selected card type. Selecting a template resolves its series automatically. A template identifies its series and lists compatible frame IDs in display order. The template also identifies one compatible frame as its default. A template derives its card type through its series.
 
 Epic and Big Time support multiple images. Show Time and Highlight use exactly one image in a completed card. A template can set a stricter image range.
 
-An `AssetReference` has a kind and a local public path. The general schema uses `/assets/`. Template backgrounds and frames can also reference the original raster paths under `/backgrounds/`, and template fonts can reference the supplied root-level font paths. Supplied backgrounds and frame assets carry stable IDs independent of their paths and catalog display names. Frames can include a descriptive booster label. The frame artwork contains the boosters. [Supplied artwork mappings](production-assets.md)
+An `AssetReference` has a kind and a local public path. The general schema uses `/assets/`. Supplied backgrounds and frames can reference local files under `/backgrounds/` and `/frames/`. Local fonts resolve under `/fonts/`. Archived card assets use `/assets/legacy-card-art/`. Supplied backgrounds and frame assets carry stable IDs independent of their paths and catalog display names. Frames can include a descriptive booster label. The frame artwork contains the boosters. [Supplied artwork mappings](production-assets.md)
 
 The [development catalog](../src/domain/cards/fixtures/development-catalog.mts) uses original placeholder graphics from `public/assets/template-fixtures/`. Production catalog entries require approved assets. Catalog schema validation checks path format and asset kind. The fixture tests check that the referenced files exist.
 
 ## Template configuration
 
-A template defines a fixed background, compatible frames, card dimensions, and image limits. It also defines typography, the team mark location, the image fit rectangle size, and the rendering order. A thumbnail is optional.
+A template defines a fixed background, compatible frames, card dimensions, and image limits. It also defines typography, the team mark location, the image fit rectangle size, and the rendering order. A thumbnail is optional. A template can be archived and still resolve by ID. The editor shows it when it is part of the active saved project. Highlight uses a frame-dependent star mode that draws the separate decoration when the selected frame contains zero stars. [Current compatibility matrix](phase-13.3.md#template-and-frame-matrix)
 
 The `teamMark` rectangle specifies `x`, `y`, `width`, and `height`. It can also specify `align`, `verticalAlign`, and `rotation`. Contain fitting defaults to center alignment on both axes. Rotation uses degrees around the rectangle origin. Optional `flagBorder` and `crestBorder` settings specify independent hex colors and widths in logical pixels. An omitted or zero-width border is hidden.
 
 Each text field has a font family, optional local font asset, numeric weight, hex color, and minimum, default, and maximum font sizes. Its layout defines an origin, alignment, orientation, rotation, and optional width and height. Optional `stroke` specifies a color and width. Optional `shadow` specifies a color, opacity, blur and offsets. Horizontal text has a rotation of zero. Rotated text uses degrees. The editor exposes the font size. A Big Time template also defines date typography.
 
-The 19 supplied templates share the Big Time rating, position, flag and crest layout. Epic uses the Big Time horizontal name. Show Time and Highlight share a fixed top-to-bottom name layout. The date applies only to Big Time. Catalog entries can override the shared layout and typography for a specific template.
+Current and archived supplied templates share the Big Time rating, position, flag and crest layout. Epic uses the Big Time horizontal name. Show Time and Highlight share a fixed top-to-bottom name layout. The date applies only to Big Time. Catalog entries can override the shared layout and typography for a specific template.
 
 All calibrated fields set `fontSize.step` to 1. `fontSize.legacyRange` preserves earlier accepted values. Show Time also uses `fontSize.legacyWholePixelRange` to restore its previous integer bands. Both apply to restored records and history snapshots. New size edits must satisfy the active range and step. A saved value outside the current edit band remains exportable until the user changes or resets it. Switching to a template that cannot edit that value uses the existing confirmation flow. `layout.teamMark.crestSlot` can override the flag slot rectangle for crests. [Shared anchors and ranges](visual-fidelity.md#phase-1314-unified-card-layout)
 

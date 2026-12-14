@@ -5,18 +5,20 @@ import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { AssetReference } from "../../domain/cards/template.mts";
 import { getThumbnailSources } from "./card-configuration-model.mts";
 
-export function AssetThumbnail({ asset, thumbnail, dimensions, description, transparent = false, eager = false }: {
+export function AssetThumbnail({ asset, thumbnail, dimensions, description, transparent = false, eager = false, galleryCard = false }: {
   asset: AssetReference;
   thumbnail?: AssetReference;
   dimensions: CardDimensions;
   description: string;
   transparent?: boolean;
   eager?: boolean;
+  galleryCard?: boolean;
 }) {
   const sources = getThumbnailSources(asset.path, thumbnail?.path);
   return (
-    <div className={`grid h-28 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-md border border-border/35 bg-background ${transparent ? "asset-checkerboard" : ""}`}>
-      <div className="relative h-full min-h-0 max-w-full" style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}>
+    <div className={`grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-md border border-border/35 bg-background
+      ${galleryCard ? "aspect-[12/17] w-full" : "h-28"} ${transparent ? "asset-checkerboard" : ""}`}>
+      <div className="relative h-full min-h-0 w-full">
         <ThumbnailImage key={JSON.stringify(sources)} sources={sources} dimensions={dimensions} description={description} eager={eager} />
       </div>
     </div>
@@ -50,7 +52,7 @@ function ThumbnailImage({ sources, dimensions, description, eager, compact = fal
       </span>;
     }
     return (
-      <span role="img" aria-label={`${description} unavailable`} className="flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs text-muted">
+      <span role="img" aria-label={description ? `${description} unavailable` : "Artwork unavailable"} className="flex size-full flex-col items-center justify-center gap-1 px-1 text-center text-xs text-muted">
         <ImageOff aria-hidden="true" size={18} /> Preview unavailable
       </span>
     );

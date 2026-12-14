@@ -2,17 +2,17 @@
 
 ## Component structure
 
-The homepage renders the editor session. The root layout supplies the theme provider. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at Epic 27. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
+The homepage renders the editor session. The root layout supplies the theme provider. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
 
 ## Card Configuration
 
-`CardConfiguration` reads the current selection and its compatible choices from the store. It displays card types as radio buttons and series as a dropdown. Templates and compatible frames use separate radio galleries. The registry supplies the available options and defaults.
+`CardConfiguration` reads the current selection and its compatible choices from the store. Card type, template, and frame each use native radio groups. The template gallery shows every current template for the selected type across internal series. A selected template resolves its internal series automatically. Template and frame tiles display artwork with a checkmark on the selected tile. Screen readers receive the template or frame name and any frame booster description.
 
 Select a radio option by clicking or tapping its tile. When a radio button has focus, use the arrow keys to select the next or previous option. The selected tile shows a checkmark. Gallery columns adapt to the panel width.
 
-`AssetThumbnail` uses local images and preserves the template aspect ratio. The selected template image loads eagerly. Other images load near the viewport. When available, the component tries the optional thumbnail first. When the thumbnail fails, it tries the background or frame asset. If that asset also fails, the tile shows “Preview unavailable” and remains selectable. Frame previews use a checkerboard to show transparency. Booster labels come from the catalog when available.
+`AssetThumbnail` uses local images and fits artwork proportionally inside consistent thumbnail slots. The selected template image loads eagerly. Other images load near the viewport. When available, the component tries the optional thumbnail first. When the thumbnail fails, it tries the background or frame asset. If that asset also fails, the tile shows “Preview unavailable” and remains selectable. Frame previews use a checkerboard to show transparency. Booster labels come from the catalog when available.
 
-The development catalog includes an Epic frame-study series with plain, accent, and warm studies. The warm study has alternate artwork, dimensions, typography, and layer order. These fixtures exercise selection and preview behavior.
+A saved project can display its archived template or its previously selected frame. The new frame choices come from the template?s compatibility list.
 
 ## Selection transitions
 
@@ -28,8 +28,6 @@ The dialog shows each custom font size and the target range if available. The co
 Select **Cancel** or press Escape to keep the current project. The dialog moves focus to its heading and returns focus to the selection control on dismissal. If another project edit invalidates the request, the dialog shows an expired-request message. Close it and request the selection again.
 
 Big Time accepts a draft with no date. Card Configuration shows that a date is required before export.
-
-The development catalog includes an Epic frame-study series. Its two templates reuse the existing plain and accent frame assets. The study series lets users exercise series, template, and frame compatibility in the editor.
 
 ## Responsive layout
 
@@ -78,7 +76,7 @@ See the [image editor guide](image-editor.md) for validation, image retention, c
 
 `PreviewWorkspace` measures its available space with `ResizeObserver`. The canvas loads through a browser-only dynamic import. The workspace shows a loading message or an asset error as applicable.
 
-`CardCanvas` uses the template dimensions and draws elements in the template layer order. It draws the selected frame. If the template uses fixed stars, the canvas draws the separate star asset. A frame with embedded stars supplies the entire star element. Player text uses the template layout, alignment, rotation, and font styles.
+`CardCanvas` uses the template dimensions and draws elements in the template layer order. It draws the selected frame. The canvas draws the separate star asset for fixed-star templates and for the plain Highlight frame. Frames with embedded stars supply the entire star element. Player text uses the template layout, alignment, rotation, and font styles.
 
 The preview draws the original text at its chosen size. The canvas clips text at defined template bounds and at the card edges. A warning above the card identifies overflow. The preview keeps the card dimensions stable and preserves the original text and size in the project.
 
@@ -106,14 +104,14 @@ The save status beneath the header shows restoration, pending changes, saving, a
 
 | Control | Availability |
 | --- | --- |
-| Card type, series, template, frame | Supplied artwork and development fixture choices |
+| Card type, template, frame | Supplied artwork and compatible frames. Archived templates appear when a saved card uses one. |
 | Light, Dark, System | Available through the existing theme provider |
 | Zoom and Fit | Available in the preview |
 | Reset All | Available with confirmation |
 | Undo and Redo | Available in the header for retained edits |
 | Export | Download a PNG from the header at 1×, 2×, or 3× template resolution |
 | Player information and font sizes | Available in Player Information and Typography |
-| Club or national team | Search and select imported national flags or fictional club fixtures. [Team asset catalog](team-assets.md) |
+| Club or national team | Search and select imported national flags, fictional club fixtures, or real crests when the local evaluation pack is enabled. [Team asset catalog](team-assets.md) |
 | Image editing | Upload, order, transform, and crop transparent PNG layers |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 

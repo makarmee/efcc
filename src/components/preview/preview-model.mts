@@ -108,6 +108,11 @@ type DeferredLayer = { kind: "deferred"; id: "player-images" };
 type TeamLayer = { kind: "team"; id: "team"; layout: TeamMarkLayout };
 export type PreviewLayer = AssetLayer | TextLayer | DeferredLayer | TeamLayer;
 
+export function getSeparateStars(template: CardTemplate, frame: CardFrame) {
+  const { stars } = template;
+  if (stars.mode !== "embedded" && frame.embeddedStars === 0) return stars;
+}
+
 export function getPreviewLayers(
   template: CardTemplate,
   frame: CardFrame,
@@ -135,11 +140,11 @@ export function getPreviewLayers(
         layers.push({ kind: "asset", id, path: frame.asset.path, ...card,
           ...(template.layout.frameFit && { contain: template.layout.frameFit }) });
         break;
-      case "stars":
-        if (template.stars.mode === "fixed") {
-          layers.push({ kind: "asset", id, path: template.stars.asset.path, ...template.stars.layout });
-        }
+      case "stars": {
+        const stars = getSeparateStars(template, frame);
+        if (stars) layers.push({ kind: "asset", id, path: stars.asset.path, ...stars.layout });
         break;
+      }
       case "player-images":
         layers.push({ kind: "deferred", id });
         break;

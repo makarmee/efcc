@@ -38,21 +38,24 @@ export const templateCatalogSchema = catalogStructureSchema.superRefine((catalog
       issue(["defaultFrameId"], "Choose the default frame from this template's compatible frames.");
     }
 
-    const expectedEmbeddedStars = template.stars.mode === "embedded" ? 5 : 0;
+    const starMode = template.stars.mode;
+    const expectedEmbeddedStars = starMode === "embedded" ? 5 : 0;
     const seenFrames = new Set<string>();
-    template.frameIds.forEach((id, frameIndex) => {
-      const path = ["frameIds", frameIndex];
+    function checkFrame(id: string, frameIndex: number, frameList: "frameIds" | "savedFrameIds") {
+      const path = [frameList, frameIndex];
       const frame = framesById.get(id);
       if (seenFrames.has(id)) issue(path, `Duplicate frame reference "${id}".`);
       if (!frame) {
         issue(path, `Unknown frame "${id}".`);
-      } else if (frame.embeddedStars !== expectedEmbeddedStars) {
+      } else if (starMode !== "frame-fallback" && frame.embeddedStars !== expectedEmbeddedStars) {
         issue(path, expectedEmbeddedStars === 5
           ? "This template needs a frame with five embedded stars."
           : "Choose a frame without embedded stars for a template with a fixed star element.");
       }
       seenFrames.add(id);
-    });
+    }
+    template.frameIds.forEach((id, index) => checkFrame(id, index, "frameIds"));
+    template.savedFrameIds?.forEach((id, index) => checkFrame(id, index, "savedFrameIds"));
 
     const order = new Set(template.renderOrder);
     if (order.size !== template.renderOrder.length) {
@@ -64,8 +67,8 @@ export const templateCatalogSchema = catalogStructureSchema.superRefine((catalog
     for (const layer of BASE_RENDERING_LAYERS) {
       if (!order.has(layer)) issue(["renderOrder"], `Add the required "${layer}" layer.`);
     }
-    if (order.has("stars") !== (template.stars.mode === "fixed")) {
-      issue(["renderOrder"], "Include the stars layer only for a fixed star element.");
+    if (order.has("stars") !== (starMode !== "embedded")) {
+      issue(["renderOrder"], "Include the stars layer when the template defines separate star artwork.");
     }
     if (!series) return;
 

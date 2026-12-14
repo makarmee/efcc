@@ -2,7 +2,11 @@
 
 **Public release remains blocked.** The tested local editor and production build meet the verified technical checks, and the PNG fallback defect is fixed. Artwork and font redistribution, embedded branding, and approved original club crests remain unresolved. The [QA report](testing-and-optimization.md) records the supported observations. The [SRS matrix](requirements-traceability.md) records coverage requirement by requirement.
 
-## Verified locally
+## Phase 13.3 local verification
+
+The current galleries contain 28 templates across all four card types and nine frame files. The four Epic and Big Time choices are shared. Existing template and frame records remain resolvable. The SHA-256 baseline covers the supplied artwork, archived rendering assets, fixtures and flags. [Inventory, screenshots, and verification](phase-13.3.md)
+
+## Phase 13 verification
 
 - [x] The editor opened all four supported card types. All 19 supplied templates and four frame IDs rendered in the development Lab. Stable identifiers and recorded asset hashes were preserved.
 - [x] Production Edge downloaded PNGs for all four types. Epic and Big Time matched preview pixels at 1×, 2× and 3× for both production ratios. The prototype remained available.
@@ -17,7 +21,7 @@
 | Severity | Open issue | Evidence and impact | Next action |
 | --- | --- | --- | --- |
 | High | Card artwork and font redistribution | The local intake contains no verified rights grant for public hosting or distribution of affected output. Individual files under `public/` can be retrieved directly from the host. | Obtain written clearance for each relevant artwork and font use, or replace affected assets with approved material before a public release. |
-| High | Embedded branding and the SRS logo exclusion | The frame plaque has stylized e-like booster marks and the two World Cup backgrounds have a prominent mark. The SRS logo exclusion remains unresolved. | Have the owner identify the marks against the rule and approve compatible alternate artwork where required. |
+| High | Embedded branding and the SRS logo exclusion | The booster plaques have stylized emblems, and several current and archived backgrounds contain wordmarks or event branding. The SRS logo exclusion remains unresolved. | Have the owner identify the marks against the rule and approve compatible alternate artwork where required. |
 | High | Third-party club artwork | Phase 13.2 integrates real club crests for local evaluation. The upstream MIT notice leaves the rights to underlying artwork unresolved. The public build excludes the local crest pack by default. | Obtain permission for the intended artwork use, or publish only specifically cleared replacements. Review SRS FR-031, FR-036, and AC-009 again before release. |
 | Medium | Provisional artwork and other card families | Phase 13.1.3 measured the five supplied Show Time and Big Time references and calibrated typography and team placement. The comparisons use synthetic portraits and the supplied frame. Epic and Highlight typography, final frame pairing, portrait fidelity, and exact team artwork remain provisional. | Obtain appropriate Epic and Highlight references and approved imagery for further visual calibration. Keep existing project IDs and transforms. |
 | Medium | Physical devices and browser breadth | Edge and Firefox coverage is confined to the documented Windows runs. Chrome, Safari, physical touch, virtual keyboards and OS Web Share targets were unavailable. | Run the export, touch, file picker, viewport, and native share checks on desktop Chrome, macOS Safari, Android Chrome and iOS Safari. |
@@ -32,4 +36,4 @@
 
 Keep `EFCC_LOCAL_CLUBS` unset in release builds and at runtime. Publish tracked source without the ignored `build/local-clubs` directory. Verify the crest route returns HTTP 404 and the editor lists only its bundled club fixtures. [Local evaluation and verification](club-catalog.md)
 
-The current intake preserves supplied artwork and leaves Ballon d’Or and World Class unclassified. Phase 13 ended with local verification and documentation.
+The Phase 13.3 intake classifies the byte-identical Ballon d’Or background as Big Time based on its new supplied filename. World Class files are absent from the new intake. Phase 13.3 ends with local verification and documentation.

@@ -1,0 +1,3399 @@
+{
+  "phase": "13.3",
+  "algorithm": "SHA-256",
+  "previousBaseline": [
+    {
+      "file": "public/assets/clubs/fixtures/alder-rovers.svg",
+      "sha256": "91f20b3d93456b7cabf2e659f9bd86b7f8f790ff4ea92b79dc6046740f4a12d5",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/atletico-bruma.svg",
+      "sha256": "4469ad020671cc4a97b8409e1f7b463c39c511c192b3b9cba43e391765c3f9b6",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/bruma-athletic.svg",
+      "sha256": "53586db476c2fc830eb7b28f5f9127f1170f2136e47a2b56ee8019c6a8d66d1b",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/cedar-vale.svg",
+      "sha256": "08fb83091c3021dab0cef785a4070341b44af249b64bd69e79c53ac7ea432029",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/harbor-alder.svg",
+      "sha256": "873f3be973d8b513f91c3e0445413c821d41371ac008c9a2ad44449aa6a93df8",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/harbor-quay.svg",
+      "sha256": "d1a6826c4aa905dda3e383002eb554f1768fe708b3f8cd7dea10981d642080b7",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/summit-sporting.svg",
+      "sha256": "4c26ddc165e4f605ef51134eabb79bc059571fce356b52ab9d02dfea94277a86",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/fixtures/costa-bruma.svg",
+      "sha256": "84be34fbbd3b435cb51a51a878905274ac32604d988cc13e1b21e84411963431",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/fixtures/north-quay.svg",
+      "sha256": "c034c84b8170ab3e5f06db982b97dca854facb5a4911c0388ac983d5852a5461",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/fixtures/summit-isles.svg",
+      "sha256": "8109b7ea92958d6103074905b8408694f986a3824abcddced81283e4a70a430a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/background-warm-study.svg",
+      "sha256": "1a51d217ee32fdd0d7e8d269f6a5ccc66ac6001a827976463e95ee1ca126d625",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/background.svg",
+      "sha256": "caedd35ba71fcb5f6d96f1932becbb4be41c1f7c2b0f4fcf9d49e2bd71f7591a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/five-stars.svg",
+      "sha256": "b3e6e888fe300c1614aeb09426b7330831075ccb5458dfc33959cd25d4e2bf49",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-accent.svg",
+      "sha256": "54962d243820006b896ad43bb937b0b6ee65d49b41055eeaf83d41abb282a9e0",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-plain.svg",
+      "sha256": "a5f540e1cabec1eefdba8354f40095eb9e0a1a04ed517e68e033a171c5a316b9",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-stars.svg",
+      "sha256": "58d822514b5efa230454c296d27d938640dc30443757570dfc90d19736cb9b3a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/template-fixtures/thumbnail-warm-study.svg",
+      "sha256": "b0a3f73b7205f55c535d6f5a8bdc1071b6cebb0dcd6cf2642190e554a23017d8",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/backgrounds/ballondor25.webp",
+      "sha256": "21d9b3236c0e85bb44212037205f962e0f92bebb1b7b81855b71e1d387c5b8d3",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/bigtime3.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/ballondor26.webp",
+      "sha256": "21d9b3236c0e85bb44212037205f962e0f92bebb1b7b81855b71e1d387c5b8d3",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/bigtime3.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/bigtime24.webp",
+      "sha256": "a9a8af3cefb28edae38f9185b6aa4b7ac3c1f40518e49123eb3694a9a30a6544",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/bigtime6.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/bigtime25.webp",
+      "sha256": "e39af50fde2746c62a38ac2d88e80811778b3455498ea599b815776a6b60c04b",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/bigtime4.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/bigtime26.webp",
+      "sha256": "9b197d0122079a1f919fb80b47a7434b13f7e132809bf903fbff71c331c46f3b",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/bigtime26.webp"
+    },
+    {
+      "file": "public/backgrounds/bigtime27.webp",
+      "sha256": "9b197d0122079a1f919fb80b47a7434b13f7e132809bf903fbff71c331c46f3b",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/bigtime27.webp"
+    },
+    {
+      "file": "public/backgrounds/bigtimeworldcup26.webp",
+      "sha256": "a743e74b46acb59cf59b4e5a85554f04ee4c8ff280f40452b60778255453e760",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highight4.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/epic24.webp",
+      "sha256": "45a65e68fd8a23b04c224fd8cfdab4d6655f554326994f75d472fbf7dd54a730",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/epic4.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/epic25.webp",
+      "sha256": "45a65e68fd8a23b04c224fd8cfdab4d6655f554326994f75d472fbf7dd54a730",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/epic4.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/epic26.webp",
+      "sha256": "956fe9a03dbd3ba1e2113512b948adbb438e657b634432abff1690d70b1e6b06",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/epic26.webp"
+    },
+    {
+      "file": "public/backgrounds/epic27.webp",
+      "sha256": "d77affb6975ad7b5866ac7ea36fe3e3a5e1ea36629c2a2a9ef74ecccdc07fbd4",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highlight7.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/frameblue.webp",
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/frameblue.webp"
+    },
+    {
+      "file": "public/backgrounds/frameblueblue.webp",
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/frameblueblue.webp"
+    },
+    {
+      "file": "public/backgrounds/framebluegold.webp",
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/framebluegold.webp"
+    },
+    {
+      "file": "public/backgrounds/frameblueorange.webp",
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/frameblueorange.webp"
+    },
+    {
+      "file": "public/backgrounds/highlight1.webp",
+      "sha256": "febdb3b2681edded94c124865e58f4733da8bb01de3703a78dd8f024b326e7c6",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highlight5.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/highlight3.png",
+      "sha256": "b6725883e21e3911d02ec0492694a005ee716f463f5bca7555e048c9b6c50d8f",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highlight2.png"
+      ]
+    },
+    {
+      "file": "public/backgrounds/hightlight2.webp",
+      "sha256": "4d0360cd36c5730b5bd7682f1b74c13f2e66836e95bab4d2278dd69c296755d4",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highlight3.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/showtime22.webp",
+      "sha256": "28f9e5f7fa6407101bdd582a9d377e3b66baae0e1431f915deacf72b3c6ec82b",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/showtime22.webp"
+    },
+    {
+      "file": "public/backgrounds/showtime23.webp",
+      "sha256": "29dd43de33ba1288c6d452eddbab2264869971ff21ea237e05bf8f6a6128bf65",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/showtime23.webp"
+    },
+    {
+      "file": "public/backgrounds/showtime24.webp",
+      "sha256": "2d224ff0e85366b84e19cd7fd60b5180ad64a3077fdbf40c8a88b4af4ea568cb",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/showtime5.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/showtime25.webp",
+      "sha256": "3da93daabeb565afaa318bb6dea6bdde04fc87b11cc1643c8b0a773a44cac801",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/showtime1 (1).webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/showtime26.webp",
+      "sha256": "ff96bc914d53009d9f2b656d0a65bb7e75ead549607e35f1b67076f9be08801c",
+      "status": "archived",
+      "archive": "public/assets/legacy-card-art/showtime26.webp"
+    },
+    {
+      "file": "public/backgrounds/showtime27.webp",
+      "sha256": "7c3c77bfbaff35c6eca5a7ec6ab5f863755935662148089ccd0dc0cc2751d1b1",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highlight8.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/showtimeworldcup26.webp",
+      "sha256": "a743e74b46acb59cf59b4e5a85554f04ee4c8ff280f40452b60778255453e760",
+      "status": "relocated",
+      "exactMatches": [
+        "public/backgrounds/highight4.webp"
+      ]
+    },
+    {
+      "file": "public/backgrounds/worldclass26.webp",
+      "sha256": "ff8940dbde6a901400606dda65a886d17b0a6d54254e3d32e36b6d156b7cb790",
+      "status": "removed"
+    },
+    {
+      "file": "public/backgrounds/worldclass27.webp",
+      "sha256": "ff8940dbde6a901400606dda65a886d17b0a6d54254e3d32e36b6d156b7cb790",
+      "status": "removed"
+    },
+    {
+      "file": "public/eFootballSans-Bold.eot",
+      "sha256": "451cc7831d012c6bb3d8ad1adbed0b93361670efb6a0c0da1529cbb1e1dce165",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Bold.eot"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Bold.ttf",
+      "sha256": "9c7461c12ec9ca7f332feea028b4d368df0a96d479878cd1531f8f052fcff444",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Bold.ttf"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Bold.woff",
+      "sha256": "a4458591bbb10ffb767b9805c0fa5fb9f1e8d0f08c64965869b94f3b18f9b362",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Bold.woff"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Bold.woff2",
+      "sha256": "0d41d511c0cddd6a5f2756a8c425c06ac250243cbe0dc27a9765e128e5f805c2",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Bold.woff2"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Light.eot",
+      "sha256": "741339cf1201e9a7881f43cc341a5e5efc99955a558e91bcdccd8b71626219d2",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Light.eot"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Light.ttf",
+      "sha256": "74450ee59ff855f80055a7d64ed42c287bcc325c20da990d44fdaa4ec7a764cb",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Light.ttf"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Light.woff",
+      "sha256": "16c478a910246aa1bf59c34956adc8dca7cbc762070dbe2cf121b43b56ebaecc",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Light.woff"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Light.woff2",
+      "sha256": "590d50d10a248521d77601ebfe704c68b1a4db3c5024742860146c042a41cfa5",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Light.woff2"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Regular.eot",
+      "sha256": "f977adac9040537eba3de71819f160784af0d6a657bfc818945056db8877cdc5",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Regular.eot"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Regular.ttf",
+      "sha256": "e2a78ce88dfc340822fde75db2d83f4aa4b0d80496b256db7600a371b6e225c1",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Regular.ttf"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Regular.woff",
+      "sha256": "5a61b1c9aa6507574f989db8fc937bb2820ea80af72f0e26d2b365d55d102120",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Regular.woff"
+      ]
+    },
+    {
+      "file": "public/eFootballSans-Regular.woff2",
+      "sha256": "be30f548b0bb940889e92a297d4ea77b772e96b17af4ef04a78bcb972291be17",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballSans-Regular.woff2"
+      ]
+    },
+    {
+      "file": "public/eFootballStencil-Regular.eot",
+      "sha256": "32e31bbe029d03502a6ce319d56ff7bc2ed53dd12e7aef7e9a19b8958a126044",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballStencil-Regular.eot"
+      ]
+    },
+    {
+      "file": "public/eFootballStencil-Regular.ttf",
+      "sha256": "28e71cc75d07d62991a4d55aa894e4a422e5e8374e1f3fd2982e5ad815fbc01b",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballStencil-Regular.ttf"
+      ]
+    },
+    {
+      "file": "public/eFootballStencil-Regular.woff",
+      "sha256": "4b1f17cab2972a5d57c69555385143f0a544302dc454b28f980e4ccdc8659ff0",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballStencil-Regular.woff"
+      ]
+    },
+    {
+      "file": "public/eFootballStencil-Regular.woff2",
+      "sha256": "ec21f97891d495f069f2dd6647b098a7e3bd9e6c0ca8e9bd001cd7101848e4b2",
+      "status": "relocated",
+      "exactMatches": [
+        "public/fonts/eFootballStencil-Regular.woff2"
+      ]
+    },
+    {
+      "file": "public/file.svg",
+      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/globe.svg",
+      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/next.svg",
+      "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/stylesheet.css",
+      "sha256": "f9485ebe51f6115c7d2f4ec9dab4ab3071223a82cf38bfe006ecd105b083daeb",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/vercel.svg",
+      "sha256": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/window.svg",
+      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/af.svg",
+      "sha256": "313a7dd89f3d4bdceae673908ede1bca4a2f1aa0ea3562d8e96fe430d3b4c690",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ar.svg",
+      "sha256": "da39bfbe83fd35fae781f605c4a297b632f03ccf72d4cb0499e86dac8370663d",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/au.svg",
+      "sha256": "322fe42c349f03dcb7266cd74191223f2c036c723cbf06b72fe3a58f8c4af22a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/be.svg",
+      "sha256": "d6aff6fa4c913404eafd53f91c0a9b240fcecaddc8f0ac2160d362e38469342c",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/br.svg",
+      "sha256": "b0a912826c3ffd7287435ebed66e18fe058e992309c00dc10b430dd41a29ba91",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ca.svg",
+      "sha256": "345ec9dac057e203f1331b2d3f9f473789864edaee1182a26bc261356bcf72f1",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ch.svg",
+      "sha256": "ac676cd39d7032988598ef2dd73f6bebcd767738e3e469705d6a437835ac485c",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ci.svg",
+      "sha256": "7a09020c7263a1c35a2fab646bdb4ee16fcc06a292f63d5a1d9f1feb2501ecd2",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/cn.svg",
+      "sha256": "94d920e95e23b944c47cb6b37da1796f7ef060877cd7f7395c6f3db7257e87ee",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/co.svg",
+      "sha256": "78c7f9ab5e00c4a9930f44b8c773724678821a1cbe02e14ef3fdfdc8e339f887",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/de.svg",
+      "sha256": "9b64b096a76f28555c24097ddd98eda7e0f759aae7454449a8108846b2550166",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/dk.svg",
+      "sha256": "d2847c0bd7a1fb97977ee51f2f618c5ebc5898dd66ef9804f187613c27bdca1a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/eg.svg",
+      "sha256": "1f418e17240c1ff39a1bcc021314d9eb8fa3029cb48ea9d9b8fdd2e4dbce37c5",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/es.svg",
+      "sha256": "2ef8bb53b96c20d99c27b3ee36e4723a78429c6077f8d4658f63085b110bea20",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/fr.svg",
+      "sha256": "d4ac2224848ee65ccacbaeddae54809db7e7347274e25add1f762c8a2fbf7da9",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/gb-eng.svg",
+      "sha256": "53797ba9e2dd9b18cd5344255f4e9ae9fad743ecb628fc9feb98abea4f48f90e",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/gb-nir.svg",
+      "sha256": "bdb3cf53507be52c7a292977e1528f95e57a6f23ecb6b00152b60170e3051b06",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/gb-sct.svg",
+      "sha256": "7b55bce70824742222ccd804a4bc3d0e0f0f9416d103d05a46dd60825ce559f7",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/gb-wls.svg",
+      "sha256": "61ad944644250599da53b344e16bb40529677a7f35b84aaf6bc81fd18eb09e24",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/hr.svg",
+      "sha256": "f6db0eb906b48dc7b4d6da48e8a73ccedff47ee2f972d0cca16d231913880154",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ie.svg",
+      "sha256": "94c1e5b74a8c86f661e3a89008c4a1e059e8f4ff39dcaae157aed139e48bd4be",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/it.svg",
+      "sha256": "9fa88118818d9b64838f578e2babcca3d0630aed21b5c33b34aff7ac5ce506bc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/jp.svg",
+      "sha256": "bfea80baf9989383dc4bf7ca594ed95be0df0ff125bfc88d0bfa878eb0198022",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/kr.svg",
+      "sha256": "39c217eb3f69199af64bdd02f911ab09c09441efc254dec522a3730f01d2b76d",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/ma.svg",
+      "sha256": "28cfcdecf9675b0a14fbfae176324aea03711edab1a13592cfb7d58e6772b25c",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/mx.svg",
+      "sha256": "9dbc8ad8b35e52ce7cb686d5cd93bd95e4c0dd8505c184186a740148ffd34901",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/nl.svg",
+      "sha256": "8f691f17fe70894537af8e92f2ca47761d353639b0defc15cbe561eb503ab010",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/no.svg",
+      "sha256": "e15687acb9338c969671c498668b5b1e657063f493d4b79b37469f42259002c0",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/nz.svg",
+      "sha256": "8fca747e1e3790d7a4b7392dbcd1ca64a623abb94268db98cbaf0695040d985e",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/pt.svg",
+      "sha256": "a7a2cf0b44aaaaf4f3bdc0ee0fa308ec7085bdfedd3f72da1473d43fd2a569fb",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/se.svg",
+      "sha256": "b3b5071e6c1d4a0e3db828bab5c7dfd68d0e90fcf3b25b15e9a2c4f96c1f79c9",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/sn.svg",
+      "sha256": "9d0d1c0fde69de391646fbc0e857ef357370d4196731e4e1c621a85e8f111156",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/us.svg",
+      "sha256": "e7be4240cf57987926673708f09233be1ab6bdf35acc7b86bd32a263f197a2a7",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production/uy.svg",
+      "sha256": "47656c0bf4961a1f7233841eb78756cd45d074e7d4061b8a1217bba7754a30fe",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/af.svg",
+      "sha256": "0232e3553749f5010e78566dd270ded9e2e00eb7386c137d08738ecfc278dad0",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ar.svg",
+      "sha256": "cb6050f545cff954c635a906a352d4b5a389193728c5686cd4ec63a12a678f08",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/au.svg",
+      "sha256": "6dbf26a2254325832ff714f0f5f5875054a05d7c7e4b540e5097ccc3e5442a28",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/be.svg",
+      "sha256": "ba60828a8d29d0e0fc10a8187650c9dbe4c5e4b0a14f4f1135b04706723f627d",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/br.svg",
+      "sha256": "575ab789b4debbcf4ba10561fd9c8a16ca037b3384914e686b4bc597bb0bc5e2",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ca.svg",
+      "sha256": "f2b1a3d94b306b82f6202eabbec300f61bd23a240123c61487800700ee3330db",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ch.svg",
+      "sha256": "be4b8257f7ce4ea46d7f97b3ad9b3a9222be4dd10f9d8aa83b9716e2fca9b5ce",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ci.svg",
+      "sha256": "9a3fcc9a5a00331cc623b2ad0042ef8facb8dfea66c11928795f8bca7c855ed9",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/cn.svg",
+      "sha256": "ceb9bb5aac8ab99f0d7277590cf093bb5e10c1e797b87137cc615cc5e5f25960",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/co.svg",
+      "sha256": "68cb47cdfd14fc579b00b97aa30d317f85123121971f91497f668283039ca340",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/de.svg",
+      "sha256": "d28f236458ad3f349cdf0f483963583b36db9fb21c449243eaa154a2022d0ffc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/dk.svg",
+      "sha256": "4d7c9c448af5fbec2a418496c14249b9f022f11fcd32fa94a391c5fe8651ca28",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/eg.svg",
+      "sha256": "7a1175837d5cac1f6c438114a3edf8c4154904233ab309ad90e9ce2d0b36bbd3",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/es.svg",
+      "sha256": "1dbbe11cf6b7fb28f13fd04a04eb217cb666353af7da0053fce0bb0363476700",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/fr.svg",
+      "sha256": "a459a088011643bdb70a7822f8336f97146be0a9dbdbecec2704e77746482765",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-eng.svg",
+      "sha256": "2dd36838e27dfdd3a70160a69b2f7272b4776286598276b8870bddb527dda287",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-nir.svg",
+      "sha256": "0df06270296e6f2f468a3e6df0bc0513b612b2fe99c6009a8fa3ab169e1fe7d1",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-sct.svg",
+      "sha256": "19ed371e15a7cd92772081ce2ca9f24983273a12c99f6f7db48d4c7b424b3433",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-wls.svg",
+      "sha256": "78074fdd0b1e6612d0e325f3757140f6eaf2a3f1d0a20231891be6ae6799b6e6",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/hr.svg",
+      "sha256": "2e03ec6631d37a5040fe7ff53e9ac02af4ce4b2da101de18120d6c62c4ddf49b",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ie.svg",
+      "sha256": "5ef7d43473f3d9ca4312ffa54af0f109bdcba51952f623d233c6845000cc3380",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/it.svg",
+      "sha256": "03086f2e38f798754fee6c078bce35b807b600acb15a7ed1155fdf3a20d55abe",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/jp.svg",
+      "sha256": "2bd3a486bf7a5be31a4ed510b78dc404bf1d5b43d36d0708e9437cbc41c44fb3",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/kr.svg",
+      "sha256": "0334f3ab7f8b8fcf1dc48841b38a00e2b3e13efc9b8100d038a2f350e5032c0b",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/ma.svg",
+      "sha256": "8f1a0be29fef5aa340082603049fd8968ce6fbe43a35519c8686c0c4067a98db",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/mx.svg",
+      "sha256": "4b11aef12fea2325fe2af86288099a050d3bd37f04de4148282f5727e2d9407d",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/nl.svg",
+      "sha256": "d99b87e81ac93d1ce0cd5b22df5eab3b219f49f7373ff1bfee2d2629d3b52653",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/no.svg",
+      "sha256": "3cad6f8854fa9967452e758a3f72fdbf7be072202b6bac07216380499adb7bdc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/nz.svg",
+      "sha256": "a224eaec35565c40d27ae25ec840bf01cba02fb49dcd74fe58adfc1d70f8190f",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/pt.svg",
+      "sha256": "447e9ee995b6601fd28fc9fbba4f9b2b656fd007642dc5bdac0f75d8ce6b5899",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/se.svg",
+      "sha256": "73e67d57e9ea2340ea776e67e52cb4aaac8511a3431374aeca75e872d9e0f35f",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/sn.svg",
+      "sha256": "fcfeff2f9f17c999eabdddc2547dbf0a128e52e421465cf159abb4f5dcaa5f27",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/us.svg",
+      "sha256": "633325cbe879d698584238b9955d850b4a34e7c5dcfb7622bad50cec119214e5",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-square/uy.svg",
+      "sha256": "560c003da350e22cdcaf66ee3d47bc2b0b2e6c6d4d0fa3ebb3dbf734cf6f3d8e",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/af.svg",
+      "sha256": "0d8788035316c8e96fa053e211c750dd68f3a02f5a2eb01062a480e550db11b7",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ar.svg",
+      "sha256": "8dae553ca883879a308e7b41808254136482efa6d4213c6e98dd46203a5f1e23",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/au.svg",
+      "sha256": "613f1e87feddddb0373e14b0d3bf82ae174bbcebff8f437aa32ca5f69151094c",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/be.svg",
+      "sha256": "01c259c1c8eee53d4fab23268fe468ea612669099df6bae60d5f56cbcfe90b55",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/br.svg",
+      "sha256": "082d142a6c3e0788cc8d8ccc734d747a3eb4d9723bbfe7d4dfc14c135ec414ce",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ca.svg",
+      "sha256": "442876a617aae05ea15e8d2aecf63735a68afa699857b2d43852166f236fc773",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ch.svg",
+      "sha256": "47547c9ed8b7b29b0358379ab1e5ecdedcabee05f056da4d29e45be004a2c2f4",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ci.svg",
+      "sha256": "610d893124070b8228b719a3d2cee6e490a49356e97b607fa7ce3d36baf75fa7",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/cn.svg",
+      "sha256": "91ad4db937b974372d536f014cd7f6aabe8b3da24ce9634b7ffc6ba098764542",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/co.svg",
+      "sha256": "67829482ee26c10c576a306b1009eb35fd50760c0874ebf8adcca7c025a276cb",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/de.svg",
+      "sha256": "2c28b28980548860c4ec5f8c43c0ae6468aad4ef81675f4d6f0c65ae7e544ebc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/dk.svg",
+      "sha256": "66ed9c4bdc83a8999bf34cadb152610c3c89757c10b9dba5565e5cd1f8ba331f",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/eg.svg",
+      "sha256": "0a65d7354b2d0252ac455b161dbcbef9f7300ce9a1ff8a801ac3d1275393ef8b",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/es.svg",
+      "sha256": "5c9ac213b4d573e4afcc1b43584c410387f9fca7118eb62ac6fcb40e9cde014e",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/fr.svg",
+      "sha256": "f1d4b8928223c86cfe83b7687aea637e83f2a7eb6284f894c3483fe99bd52755",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-eng.svg",
+      "sha256": "7a7212ff021bf9a4a3e7efbeb055329b50a6f5046fe7167a4f237c146c66d39a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-nir.svg",
+      "sha256": "26a7a29b2f9eae8ffd822a4d0a6b356b409f179a144ed6e431cbded5a3d7b982",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-sct.svg",
+      "sha256": "e29e601fac650147ea6ec7268cc01177380bf47fd31bc945cf4535f25435f4e1",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-wls.svg",
+      "sha256": "d6d302407b40aef903e821b9be36a2d2d54de11ba4aa2a82473e8e9bae851543",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/hr.svg",
+      "sha256": "4fe0e2a8a60cf891bafda41cce950a0a620259908ffd7ea534facdff2a091010",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ie.svg",
+      "sha256": "086cd5fe2f06cf86874cda4091bb7b9d312b2ab673fd8e2dbd4730d8fd381957",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/it.svg",
+      "sha256": "8568a6591935acc09c40998d1c1326234ccabfe888bcf62acde43bba0a366163",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/jp.svg",
+      "sha256": "f21575f8af13d5abb088c526aaadb8c28a72ee60ed3f1b6f8bb3ee10d4efef16",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/kr.svg",
+      "sha256": "13b1e66130197a6431c4f3824c1dd9116e1ec4fbb1a00a3afc14bfc60f1c62be",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/ma.svg",
+      "sha256": "49e3f42afcc8a7c3b121f06e5d0940f0dc37155259c90c837f00f493df89871a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/mx.svg",
+      "sha256": "f6cc8f01e5255142d25f7f6b94524a0302669100244ed2d3f2087e571f26ee43",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/nl.svg",
+      "sha256": "0971466f203e705e0966c477f30e1e251ec5cad4c5ab836ccd496614c63dd2dc",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/no.svg",
+      "sha256": "d555594d78f6ed4a1412e182646f71ca52b2c1b4d16f8e2bc362c3ecc287913a",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/nz.svg",
+      "sha256": "aa4ba96faa5d8bf17f5029b08c7c0bf7fe2f2fb449ba9fda71e77bc656450397",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/pt.svg",
+      "sha256": "e089bed010ee5708299b418ebd1c23c08ba288532eeeec4b3b470f70750eae15",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/se.svg",
+      "sha256": "213d0734806bdc0ffbb835f896745b85a04b996fc745ee94c19a5b149935e07c",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/sn.svg",
+      "sha256": "d7853f0780a66c0b039b17476d8d1aca192cf196dea3b4560d79b304ded1f4af",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/us.svg",
+      "sha256": "83be3af4565067221eae69d9dbec1b8f37bce19ff75bcb2867ba4915806f5ed1",
+      "status": "unchanged"
+    },
+    {
+      "file": "public/assets/flags/production-native/uy.svg",
+      "sha256": "90cf80b8c7afcd785bb1cedfe779fe348f241e51320d98a044eb72ee8d4346e5",
+      "status": "unchanged"
+    }
+  ],
+  "publicFiles": [
+    {
+      "file": "public/assets/clubs/fixtures/alder-rovers.svg",
+      "bytes": 260,
+      "sha256": "91f20b3d93456b7cabf2e659f9bd86b7f8f790ff4ea92b79dc6046740f4a12d5"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/atletico-bruma.svg",
+      "bytes": 369,
+      "sha256": "4469ad020671cc4a97b8409e1f7b463c39c511c192b3b9cba43e391765c3f9b6"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/bruma-athletic.svg",
+      "bytes": 329,
+      "sha256": "53586db476c2fc830eb7b28f5f9127f1170f2136e47a2b56ee8019c6a8d66d1b"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/cedar-vale.svg",
+      "bytes": 250,
+      "sha256": "08fb83091c3021dab0cef785a4070341b44af249b64bd69e79c53ac7ea432029"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/harbor-alder.svg",
+      "bytes": 289,
+      "sha256": "873f3be973d8b513f91c3e0445413c821d41371ac008c9a2ad44449aa6a93df8"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/harbor-quay.svg",
+      "bytes": 278,
+      "sha256": "d1a6826c4aa905dda3e383002eb554f1768fe708b3f8cd7dea10981d642080b7"
+    },
+    {
+      "file": "public/assets/clubs/fixtures/summit-sporting.svg",
+      "bytes": 256,
+      "sha256": "4c26ddc165e4f605ef51134eabb79bc059571fce356b52ab9d02dfea94277a86"
+    },
+    {
+      "file": "public/assets/flags/fixtures/costa-bruma.svg",
+      "bytes": 243,
+      "sha256": "84be34fbbd3b435cb51a51a878905274ac32604d988cc13e1b21e84411963431"
+    },
+    {
+      "file": "public/assets/flags/fixtures/north-quay.svg",
+      "bytes": 250,
+      "sha256": "c034c84b8170ab3e5f06db982b97dca854facb5a4911c0388ac983d5852a5461"
+    },
+    {
+      "file": "public/assets/flags/fixtures/summit-isles.svg",
+      "bytes": 251,
+      "sha256": "8109b7ea92958d6103074905b8408694f986a3824abcddced81283e4a70a430a"
+    },
+    {
+      "file": "public/assets/flags/production-native/af.svg",
+      "bytes": 190250,
+      "sha256": "0d8788035316c8e96fa053e211c750dd68f3a02f5a2eb01062a480e550db11b7"
+    },
+    {
+      "file": "public/assets/flags/production-native/ar.svg",
+      "bytes": 3991,
+      "sha256": "8dae553ca883879a308e7b41808254136482efa6d4213c6e98dd46203a5f1e23"
+    },
+    {
+      "file": "public/assets/flags/production-native/au.svg",
+      "bytes": 1334,
+      "sha256": "613f1e87feddddb0373e14b0d3bf82ae174bbcebff8f437aa32ca5f69151094c"
+    },
+    {
+      "file": "public/assets/flags/production-native/be.svg",
+      "bytes": 196,
+      "sha256": "01c259c1c8eee53d4fab23268fe468ea612669099df6bae60d5f56cbcfe90b55"
+    },
+    {
+      "file": "public/assets/flags/production-native/br.svg",
+      "bytes": 4150,
+      "sha256": "082d142a6c3e0788cc8d8ccc734d747a3eb4d9723bbfe7d4dfc14c135ec414ce"
+    },
+    {
+      "file": "public/assets/flags/production-native/ca.svg",
+      "bytes": 646,
+      "sha256": "442876a617aae05ea15e8d2aecf63735a68afa699857b2d43852166f236fc773"
+    },
+    {
+      "file": "public/assets/flags/production-native/ch.svg",
+      "bytes": 187,
+      "sha256": "47547c9ed8b7b29b0358379ab1e5ecdedcabee05f056da4d29e45be004a2c2f4"
+    },
+    {
+      "file": "public/assets/flags/production-native/ci.svg",
+      "bytes": 200,
+      "sha256": "610d893124070b8228b719a3d2cee6e490a49356e97b607fa7ce3d36baf75fa7"
+    },
+    {
+      "file": "public/assets/flags/production-native/cn.svg",
+      "bytes": 556,
+      "sha256": "91ad4db937b974372d536f014cd7f6aabe8b3da24ce9634b7ffc6ba098764542"
+    },
+    {
+      "file": "public/assets/flags/production-native/co.svg",
+      "bytes": 223,
+      "sha256": "67829482ee26c10c576a306b1009eb35fd50760c0874ebf8adcca7c025a276cb"
+    },
+    {
+      "file": "public/assets/flags/production-native/de.svg",
+      "bytes": 185,
+      "sha256": "2c28b28980548860c4ec5f8c43c0ae6468aad4ef81675f4d6f0c65ae7e544ebc"
+    },
+    {
+      "file": "public/assets/flags/production-native/dk.svg",
+      "bytes": 247,
+      "sha256": "66ed9c4bdc83a8999bf34cadb152610c3c89757c10b9dba5565e5cd1f8ba331f"
+    },
+    {
+      "file": "public/assets/flags/production-native/eg.svg",
+      "bytes": 23431,
+      "sha256": "0a65d7354b2d0252ac455b161dbcbef9f7300ce9a1ff8a801ac3d1275393ef8b"
+    },
+    {
+      "file": "public/assets/flags/production-native/es.svg",
+      "bytes": 50174,
+      "sha256": "5c9ac213b4d573e4afcc1b43584c410387f9fca7118eb62ac6fcb40e9cde014e"
+    },
+    {
+      "file": "public/assets/flags/production-native/fr.svg",
+      "bytes": 200,
+      "sha256": "f1d4b8928223c86cfe83b7687aea637e83f2a7eb6284f894c3483fe99bd52755"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-eng.svg",
+      "bytes": 233,
+      "sha256": "7a7212ff021bf9a4a3e7efbeb055329b50a6f5046fe7167a4f237c146c66d39a"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-nir.svg",
+      "bytes": 552,
+      "sha256": "26a7a29b2f9eae8ffd822a4d0a6b356b409f179a144ed6e431cbded5a3d7b982"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-sct.svg",
+      "bytes": 290,
+      "sha256": "e29e601fac650147ea6ec7268cc01177380bf47fd31bc945cf4535f25435f4e1"
+    },
+    {
+      "file": "public/assets/flags/production-native/gb-wls.svg",
+      "bytes": 16822,
+      "sha256": "d6d302407b40aef903e821b9be36a2d2d54de11ba4aa2a82473e8e9bae851543"
+    },
+    {
+      "file": "public/assets/flags/production-native/hr.svg",
+      "bytes": 68069,
+      "sha256": "4fe0e2a8a60cf891bafda41cce950a0a620259908ffd7ea534facdff2a091010"
+    },
+    {
+      "file": "public/assets/flags/production-native/ie.svg",
+      "bytes": 200,
+      "sha256": "086cd5fe2f06cf86874cda4091bb7b9d312b2ab673fd8e2dbd4730d8fd381957"
+    },
+    {
+      "file": "public/assets/flags/production-native/it.svg",
+      "bytes": 200,
+      "sha256": "8568a6591935acc09c40998d1c1326234ccabfe888bcf62acde43bba0a366163"
+    },
+    {
+      "file": "public/assets/flags/production-native/jp.svg",
+      "bytes": 191,
+      "sha256": "f21575f8af13d5abb088c526aaadb8c28a72ee60ed3f1b6f8bb3ee10d4efef16"
+    },
+    {
+      "file": "public/assets/flags/production-native/kr.svg",
+      "bytes": 576,
+      "sha256": "13b1e66130197a6431c4f3824c1dd9116e1ec4fbb1a00a3afc14bfc60f1c62be"
+    },
+    {
+      "file": "public/assets/flags/production-native/ma.svg",
+      "bytes": 238,
+      "sha256": "49e3f42afcc8a7c3b121f06e5d0940f0dc37155259c90c837f00f493df89871a"
+    },
+    {
+      "file": "public/assets/flags/production-native/mx.svg",
+      "bytes": 159763,
+      "sha256": "f6cc8f01e5255142d25f7f6b94524a0302669100244ed2d3f2087e571f26ee43"
+    },
+    {
+      "file": "public/assets/flags/production-native/nl.svg",
+      "bytes": 200,
+      "sha256": "0971466f203e705e0966c477f30e1e251ec5cad4c5ab836ccd496614c63dd2dc"
+    },
+    {
+      "file": "public/assets/flags/production-native/no.svg",
+      "bytes": 268,
+      "sha256": "d555594d78f6ed4a1412e182646f71ca52b2c1b4d16f8e2bc362c3ecc287913a"
+    },
+    {
+      "file": "public/assets/flags/production-native/nz.svg",
+      "bytes": 1768,
+      "sha256": "aa4ba96faa5d8bf17f5029b08c7c0bf7fe2f2fb449ba9fda71e77bc656450397"
+    },
+    {
+      "file": "public/assets/flags/production-native/pt.svg",
+      "bytes": 11590,
+      "sha256": "e089bed010ee5708299b418ebd1c23c08ba288532eeeec4b3b470f70750eae15"
+    },
+    {
+      "file": "public/assets/flags/production-native/se.svg",
+      "bytes": 241,
+      "sha256": "213d0734806bdc0ffbb835f896745b85a04b996fc745ee94c19a5b149935e07c"
+    },
+    {
+      "file": "public/assets/flags/production-native/sn.svg",
+      "bytes": 627,
+      "sha256": "d7853f0780a66c0b039b17476d8d1aca192cf196dea3b4560d79b304ded1f4af"
+    },
+    {
+      "file": "public/assets/flags/production-native/us.svg",
+      "bytes": 766,
+      "sha256": "83be3af4565067221eae69d9dbec1b8f37bce19ff75bcb2867ba4915806f5ed1"
+    },
+    {
+      "file": "public/assets/flags/production-native/uy.svg",
+      "bytes": 8722,
+      "sha256": "90cf80b8c7afcd785bb1cedfe779fe348f241e51320d98a044eb72ee8d4346e5"
+    },
+    {
+      "file": "public/assets/flags/production-square/af.svg",
+      "bytes": 18984,
+      "sha256": "0232e3553749f5010e78566dd270ded9e2e00eb7386c137d08738ecfc278dad0"
+    },
+    {
+      "file": "public/assets/flags/production-square/ar.svg",
+      "bytes": 3440,
+      "sha256": "cb6050f545cff954c635a906a352d4b5a389193728c5686cd4ec63a12a678f08"
+    },
+    {
+      "file": "public/assets/flags/production-square/au.svg",
+      "bytes": 1244,
+      "sha256": "6dbf26a2254325832ff714f0f5f5875054a05d7c7e4b540e5097ccc3e5442a28"
+    },
+    {
+      "file": "public/assets/flags/production-square/be.svg",
+      "bytes": 302,
+      "sha256": "ba60828a8d29d0e0fc10a8187650c9dbe4c5e4b0a14f4f1135b04706723f627d"
+    },
+    {
+      "file": "public/assets/flags/production-square/br.svg",
+      "bytes": 6746,
+      "sha256": "575ab789b4debbcf4ba10561fd9c8a16ca037b3384914e686b4bc597bb0bc5e2"
+    },
+    {
+      "file": "public/assets/flags/production-square/ca.svg",
+      "bytes": 632,
+      "sha256": "f2b1a3d94b306b82f6202eabbec300f61bd23a240123c61487800700ee3330db"
+    },
+    {
+      "file": "public/assets/flags/production-square/ch.svg",
+      "bytes": 288,
+      "sha256": "be4b8257f7ce4ea46d7f97b3ad9b3a9222be4dd10f9d8aa83b9716e2fca9b5ce"
+    },
+    {
+      "file": "public/assets/flags/production-square/ci.svg",
+      "bytes": 280,
+      "sha256": "9a3fcc9a5a00331cc623b2ad0042ef8facb8dfea66c11928795f8bca7c855ed9"
+    },
+    {
+      "file": "public/assets/flags/production-square/cn.svg",
+      "bytes": 749,
+      "sha256": "ceb9bb5aac8ab99f0d7277590cf093bb5e10c1e797b87137cc615cc5e5f25960"
+    },
+    {
+      "file": "public/assets/flags/production-square/co.svg",
+      "bytes": 286,
+      "sha256": "68cb47cdfd14fc579b00b97aa30d317f85123121971f91497f668283039ca340"
+    },
+    {
+      "file": "public/assets/flags/production-square/de.svg",
+      "bytes": 236,
+      "sha256": "d28f236458ad3f349cdf0f483963583b36db9fb21c449243eaa154a2022d0ffc"
+    },
+    {
+      "file": "public/assets/flags/production-square/dk.svg",
+      "bytes": 232,
+      "sha256": "4d7c9c448af5fbec2a418496c14249b9f022f11fcd32fa94a391c5fe8651ca28"
+    },
+    {
+      "file": "public/assets/flags/production-square/eg.svg",
+      "bytes": 8730,
+      "sha256": "7a1175837d5cac1f6c438114a3edf8c4154904233ab309ad90e9ce2d0b36bbd3"
+    },
+    {
+      "file": "public/assets/flags/production-square/es.svg",
+      "bytes": 82142,
+      "sha256": "1dbbe11cf6b7fb28f13fd04a04eb217cb666353af7da0053fce0bb0363476700"
+    },
+    {
+      "file": "public/assets/flags/production-square/fr.svg",
+      "bytes": 231,
+      "sha256": "a459a088011643bdb70a7822f8336f97146be0a9dbdbecec2704e77746482765"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-eng.svg",
+      "bytes": 229,
+      "sha256": "2dd36838e27dfdd3a70160a69b2f7272b4776286598276b8870bddb527dda287"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-nir.svg",
+      "bytes": 23917,
+      "sha256": "0df06270296e6f2f468a3e6df0bc0513b612b2fe99c6009a8fa3ab169e1fe7d1"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-sct.svg",
+      "bytes": 236,
+      "sha256": "19ed371e15a7cd92772081ce2ca9f24983273a12c99f6f7db48d4c7b424b3433"
+    },
+    {
+      "file": "public/assets/flags/production-square/gb-wls.svg",
+      "bytes": 9004,
+      "sha256": "78074fdd0b1e6612d0e325f3757140f6eaf2a3f1d0a20231891be6ae6799b6e6"
+    },
+    {
+      "file": "public/assets/flags/production-square/hr.svg",
+      "bytes": 31279,
+      "sha256": "2e03ec6631d37a5040fe7ff53e9ac02af4ce4b2da101de18120d6c62c4ddf49b"
+    },
+    {
+      "file": "public/assets/flags/production-square/ie.svg",
+      "bytes": 289,
+      "sha256": "5ef7d43473f3d9ca4312ffa54af0f109bdcba51952f623d233c6845000cc3380"
+    },
+    {
+      "file": "public/assets/flags/production-square/it.svg",
+      "bytes": 289,
+      "sha256": "03086f2e38f798754fee6c078bce35b807b600acb15a7ed1155fdf3a20d55abe"
+    },
+    {
+      "file": "public/assets/flags/production-square/jp.svg",
+      "bytes": 485,
+      "sha256": "2bd3a486bf7a5be31a4ed510b78dc404bf1d5b43d36d0708e9437cbc41c44fb3"
+    },
+    {
+      "file": "public/assets/flags/production-square/kr.svg",
+      "bytes": 853,
+      "sha256": "0334f3ab7f8b8fcf1dc48841b38a00e2b3e13efc9b8100d038a2f350e5032c0b"
+    },
+    {
+      "file": "public/assets/flags/production-square/ma.svg",
+      "bytes": 246,
+      "sha256": "8f1a0be29fef5aa340082603049fd8968ce6fbe43a35519c8686c0c4067a98db"
+    },
+    {
+      "file": "public/assets/flags/production-square/mx.svg",
+      "bytes": 80200,
+      "sha256": "4b11aef12fea2325fe2af86288099a050d3bd37f04de4148282f5727e2d9407d"
+    },
+    {
+      "file": "public/assets/flags/production-square/nl.svg",
+      "bytes": 233,
+      "sha256": "d99b87e81ac93d1ce0cd5b22df5eab3b219f49f7373ff1bfee2d2629d3b52653"
+    },
+    {
+      "file": "public/assets/flags/production-square/no.svg",
+      "bytes": 318,
+      "sha256": "3cad6f8854fa9967452e758a3f72fdbf7be072202b6bac07216380499adb7bdc"
+    },
+    {
+      "file": "public/assets/flags/production-square/nz.svg",
+      "bytes": 2134,
+      "sha256": "a224eaec35565c40d27ae25ec840bf01cba02fb49dcd74fe58adfc1d70f8190f"
+    },
+    {
+      "file": "public/assets/flags/production-square/pt.svg",
+      "bytes": 8369,
+      "sha256": "447e9ee995b6601fd28fc9fbba4f9b2b656fd007642dc5bdac0f75d8ce6b5899"
+    },
+    {
+      "file": "public/assets/flags/production-square/se.svg",
+      "bytes": 223,
+      "sha256": "73e67d57e9ea2340ea776e67e52cb4aaac8511a3431374aeca75e872d9e0f35f"
+    },
+    {
+      "file": "public/assets/flags/production-square/sn.svg",
+      "bytes": 413,
+      "sha256": "fcfeff2f9f17c999eabdddc2547dbf0a128e52e421465cf159abb4f5dcaa5f27"
+    },
+    {
+      "file": "public/assets/flags/production-square/us.svg",
+      "bytes": 650,
+      "sha256": "633325cbe879d698584238b9955d850b4a34e7c5dcfb7622bad50cec119214e5"
+    },
+    {
+      "file": "public/assets/flags/production-square/uy.svg",
+      "bytes": 1721,
+      "sha256": "560c003da350e22cdcaf66ee3d47bc2b0b2e6c6d4d0fa3ebb3dbf734cf6f3d8e"
+    },
+    {
+      "file": "public/assets/flags/production/LICENSE.txt",
+      "bytes": 1087,
+      "sha256": "8f1195d55a2fd315a07d812328470ca9ba2abb78c8d317ff19619d5125e00cea"
+    },
+    {
+      "file": "public/assets/flags/production/af.svg",
+      "bytes": 19192,
+      "sha256": "313a7dd89f3d4bdceae673908ede1bca4a2f1aa0ea3562d8e96fe430d3b4c690"
+    },
+    {
+      "file": "public/assets/flags/production/ar.svg",
+      "bytes": 3461,
+      "sha256": "da39bfbe83fd35fae781f605c4a297b632f03ccf72d4cb0499e86dac8370663d"
+    },
+    {
+      "file": "public/assets/flags/production/au.svg",
+      "bytes": 1251,
+      "sha256": "322fe42c349f03dcb7266cd74191223f2c036c723cbf06b72fe3a58f8c4af22a"
+    },
+    {
+      "file": "public/assets/flags/production/be.svg",
+      "bytes": 302,
+      "sha256": "d6aff6fa4c913404eafd53f91c0a9b240fcecaddc8f0ac2160d362e38469342c"
+    },
+    {
+      "file": "public/assets/flags/production/br.svg",
+      "bytes": 7140,
+      "sha256": "b0a912826c3ffd7287435ebed66e18fe058e992309c00dc10b430dd41a29ba91"
+    },
+    {
+      "file": "public/assets/flags/production/ca.svg",
+      "bytes": 625,
+      "sha256": "345ec9dac057e203f1331b2d3f9f473789864edaee1182a26bc261356bcf72f1"
+    },
+    {
+      "file": "public/assets/flags/production/ch.svg",
+      "bytes": 290,
+      "sha256": "ac676cd39d7032988598ef2dd73f6bebcd767738e3e469705d6a437835ac485c"
+    },
+    {
+      "file": "public/assets/flags/production/ci.svg",
+      "bytes": 277,
+      "sha256": "7a09020c7263a1c35a2fab646bdb4ee16fcc06a292f63d5a1d9f1feb2501ecd2"
+    },
+    {
+      "file": "public/assets/flags/production/cn.svg",
+      "bytes": 789,
+      "sha256": "94d920e95e23b944c47cb6b37da1796f7ef060877cd7f7395c6f3db7257e87ee"
+    },
+    {
+      "file": "public/assets/flags/production/co.svg",
+      "bytes": 286,
+      "sha256": "78c7f9ab5e00c4a9930f44b8c773724678821a1cbe02e14ef3fdfdc8e339f887"
+    },
+    {
+      "file": "public/assets/flags/production/de.svg",
+      "bytes": 228,
+      "sha256": "9b64b096a76f28555c24097ddd98eda7e0f759aae7454449a8108846b2550166"
+    },
+    {
+      "file": "public/assets/flags/production/dk.svg",
+      "bytes": 236,
+      "sha256": "d2847c0bd7a1fb97977ee51f2f618c5ebc5898dd66ef9804f187613c27bdca1a"
+    },
+    {
+      "file": "public/assets/flags/production/eg.svg",
+      "bytes": 8717,
+      "sha256": "1f418e17240c1ff39a1bcc021314d9eb8fa3029cb48ea9d9b8fdd2e4dbce37c5"
+    },
+    {
+      "file": "public/assets/flags/production/es.svg",
+      "bytes": 80958,
+      "sha256": "2ef8bb53b96c20d99c27b3ee36e4723a78429c6077f8d4658f63085b110bea20"
+    },
+    {
+      "file": "public/assets/flags/production/fr.svg",
+      "bytes": 241,
+      "sha256": "d4ac2224848ee65ccacbaeddae54809db7e7347274e25add1f762c8a2fbf7da9"
+    },
+    {
+      "file": "public/assets/flags/production/gb-eng.svg",
+      "bytes": 239,
+      "sha256": "53797ba9e2dd9b18cd5344255f4e9ae9fad743ecb628fc9feb98abea4f48f90e"
+    },
+    {
+      "file": "public/assets/flags/production/gb-nir.svg",
+      "bytes": 22277,
+      "sha256": "bdb3cf53507be52c7a292977e1528f95e57a6f23ecb6b00152b60170e3051b06"
+    },
+    {
+      "file": "public/assets/flags/production/gb-sct.svg",
+      "bytes": 228,
+      "sha256": "7b55bce70824742222ccd804a4bc3d0e0f0f9416d103d05a46dd60825ce559f7"
+    },
+    {
+      "file": "public/assets/flags/production/gb-wls.svg",
+      "bytes": 9096,
+      "sha256": "61ad944644250599da53b344e16bb40529677a7f35b84aaf6bc81fd18eb09e24"
+    },
+    {
+      "file": "public/assets/flags/production/hr.svg",
+      "bytes": 30727,
+      "sha256": "f6db0eb906b48dc7b4d6da48e8a73ccedff47ee2f972d0cca16d231913880154"
+    },
+    {
+      "file": "public/assets/flags/production/ie.svg",
+      "bytes": 289,
+      "sha256": "94c1e5b74a8c86f661e3a89008c4a1e059e8f4ff39dcaae157aed139e48bd4be"
+    },
+    {
+      "file": "public/assets/flags/production/it.svg",
+      "bytes": 289,
+      "sha256": "9fa88118818d9b64838f578e2babcca3d0630aed21b5c33b34aff7ac5ce506bc"
+    },
+    {
+      "file": "public/assets/flags/production/jp.svg",
+      "bytes": 470,
+      "sha256": "bfea80baf9989383dc4bf7ca594ed95be0df0ff125bfc88d0bfa878eb0198022"
+    },
+    {
+      "file": "public/assets/flags/production/kr.svg",
+      "bytes": 1060,
+      "sha256": "39c217eb3f69199af64bdd02f911ab09c09441efc254dec522a3730f01d2b76d"
+    },
+    {
+      "file": "public/assets/flags/production/ma.svg",
+      "bytes": 247,
+      "sha256": "28cfcdecf9675b0a14fbfae176324aea03711edab1a13592cfb7d58e6772b25c"
+    },
+    {
+      "file": "public/assets/flags/production/mx.svg",
+      "bytes": 84753,
+      "sha256": "9dbc8ad8b35e52ce7cb686d5cd93bd95e4c0dd8505c184186a740148ffd34901"
+    },
+    {
+      "file": "public/assets/flags/production/nl.svg",
+      "bytes": 225,
+      "sha256": "8f691f17fe70894537af8e92f2ca47761d353639b0defc15cbe561eb503ab010"
+    },
+    {
+      "file": "public/assets/flags/production/no.svg",
+      "bytes": 318,
+      "sha256": "e15687acb9338c969671c498668b5b1e657063f493d4b79b37469f42259002c0"
+    },
+    {
+      "file": "public/assets/flags/production/nz.svg",
+      "bytes": 2120,
+      "sha256": "8fca747e1e3790d7a4b7392dbcd1ca64a623abb94268db98cbaf0695040d985e"
+    },
+    {
+      "file": "public/assets/flags/production/pt.svg",
+      "bytes": 8001,
+      "sha256": "a7a2cf0b44aaaaf4f3bdc0ee0fa308ec7085bdfedd3f72da1473d43fd2a569fb"
+    },
+    {
+      "file": "public/assets/flags/production/se.svg",
+      "bytes": 209,
+      "sha256": "b3b5071e6c1d4a0e3db828bab5c7dfd68d0e90fcf3b25b15e9a2c4f96c1f79c9"
+    },
+    {
+      "file": "public/assets/flags/production/sn.svg",
+      "bytes": 420,
+      "sha256": "9d0d1c0fde69de391646fbc0e857ef357370d4196731e4e1c621a85e8f111156"
+    },
+    {
+      "file": "public/assets/flags/production/us.svg",
+      "bytes": 648,
+      "sha256": "e7be4240cf57987926673708f09233be1ab6bdf35acc7b86bd32a263f197a2a7"
+    },
+    {
+      "file": "public/assets/flags/production/uy.svg",
+      "bytes": 1724,
+      "sha256": "47656c0bf4961a1f7233841eb78756cd45d074e7d4061b8a1217bba7754a30fe"
+    },
+    {
+      "file": "public/assets/legacy-card-art/bigtime26.webp",
+      "bytes": 112324,
+      "sha256": "9b197d0122079a1f919fb80b47a7434b13f7e132809bf903fbff71c331c46f3b"
+    },
+    {
+      "file": "public/assets/legacy-card-art/bigtime27.webp",
+      "bytes": 112324,
+      "sha256": "9b197d0122079a1f919fb80b47a7434b13f7e132809bf903fbff71c331c46f3b"
+    },
+    {
+      "file": "public/assets/legacy-card-art/epic26.webp",
+      "bytes": 103662,
+      "sha256": "956fe9a03dbd3ba1e2113512b948adbb438e657b634432abff1690d70b1e6b06"
+    },
+    {
+      "file": "public/assets/legacy-card-art/frameblue.webp",
+      "bytes": 352390,
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5"
+    },
+    {
+      "file": "public/assets/legacy-card-art/frameblueblue.webp",
+      "bytes": 352390,
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5"
+    },
+    {
+      "file": "public/assets/legacy-card-art/framebluegold.webp",
+      "bytes": 352390,
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5"
+    },
+    {
+      "file": "public/assets/legacy-card-art/frameblueorange.webp",
+      "bytes": 352390,
+      "sha256": "97ef5d759a5e85de83a9fc6bf94f479b10ea2204f035c6d6fc935600f77724d5"
+    },
+    {
+      "file": "public/assets/legacy-card-art/showtime22.webp",
+      "bytes": 17340,
+      "sha256": "28f9e5f7fa6407101bdd582a9d377e3b66baae0e1431f915deacf72b3c6ec82b"
+    },
+    {
+      "file": "public/assets/legacy-card-art/showtime23.webp",
+      "bytes": 68824,
+      "sha256": "29dd43de33ba1288c6d452eddbab2264869971ff21ea237e05bf8f6a6128bf65"
+    },
+    {
+      "file": "public/assets/legacy-card-art/showtime26.webp",
+      "bytes": 105436,
+      "sha256": "ff96bc914d53009d9f2b656d0a65bb7e75ead549607e35f1b67076f9be08801c"
+    },
+    {
+      "file": "public/assets/template-fixtures/background-warm-study.svg",
+      "bytes": 421,
+      "sha256": "1a51d217ee32fdd0d7e8d269f6a5ccc66ac6001a827976463e95ee1ca126d625"
+    },
+    {
+      "file": "public/assets/template-fixtures/background.svg",
+      "bytes": 336,
+      "sha256": "caedd35ba71fcb5f6d96f1932becbb4be41c1f7c2b0f4fcf9d49e2bd71f7591a"
+    },
+    {
+      "file": "public/assets/template-fixtures/five-stars.svg",
+      "bytes": 448,
+      "sha256": "b3e6e888fe300c1614aeb09426b7330831075ccb5458dfc33959cd25d4e2bf49"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-accent.svg",
+      "bytes": 373,
+      "sha256": "54962d243820006b896ad43bb937b0b6ee65d49b41055eeaf83d41abb282a9e0"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-plain.svg",
+      "bytes": 247,
+      "sha256": "a5f540e1cabec1eefdba8354f40095eb9e0a1a04ed517e68e033a171c5a316b9"
+    },
+    {
+      "file": "public/assets/template-fixtures/frame-stars.svg",
+      "bytes": 574,
+      "sha256": "58d822514b5efa230454c296d27d938640dc30443757570dfc90d19736cb9b3a"
+    },
+    {
+      "file": "public/assets/template-fixtures/thumbnail-warm-study.svg",
+      "bytes": 550,
+      "sha256": "b0a3f73b7205f55c535d6f5a8bdc1071b6cebb0dcd6cf2642190e554a23017d8"
+    },
+    {
+      "file": "public/backgrounds/bigtime1.png",
+      "bytes": 413569,
+      "sha256": "9c2a051174da0504d65a7c8bfefd0554f488b58efff13db8c332e26d5604ec07"
+    },
+    {
+      "file": "public/backgrounds/bigtime10.png",
+      "bytes": 2220314,
+      "sha256": "0e51f2db0dc1e49315cc27a9a0ef8e4a29080850eccc88b7924d959b252b1817"
+    },
+    {
+      "file": "public/backgrounds/bigtime11.png",
+      "bytes": 1671144,
+      "sha256": "575b6755cd85bc5e8a78cdbd9f78c24bd2bb71de0b885280d7909298335dbdb2"
+    },
+    {
+      "file": "public/backgrounds/bigtime2.png",
+      "bytes": 1362302,
+      "sha256": "e783ba7331ef49d45fd6d6b590e8c55cc94f08cf3dd5f592a7275da1aaf0a9ec"
+    },
+    {
+      "file": "public/backgrounds/bigtime3.webp",
+      "bytes": 95934,
+      "sha256": "21d9b3236c0e85bb44212037205f962e0f92bebb1b7b81855b71e1d387c5b8d3"
+    },
+    {
+      "file": "public/backgrounds/bigtime4.webp",
+      "bytes": 116686,
+      "sha256": "e39af50fde2746c62a38ac2d88e80811778b3455498ea599b815776a6b60c04b"
+    },
+    {
+      "file": "public/backgrounds/bigtime5.jpg",
+      "bytes": 367774,
+      "sha256": "cf67c8a9691523dd2666527aac2cdc5e1f7a7312ad7031649cf0dda7efd8b772"
+    },
+    {
+      "file": "public/backgrounds/bigtime6.webp",
+      "bytes": 113410,
+      "sha256": "a9a8af3cefb28edae38f9185b6aa4b7ac3c1f40518e49123eb3694a9a30a6544"
+    },
+    {
+      "file": "public/backgrounds/bigtime7.jpg",
+      "bytes": 114167,
+      "sha256": "678f8ec820d062959d5a66a93eb33c6e280a79fe4169e6e460c1c537a6f0148e"
+    },
+    {
+      "file": "public/backgrounds/bigtime8.png",
+      "bytes": 597545,
+      "sha256": "b6ddfbbf002c928a9fb19e6127ff6dde1bbd9487863247378efbac8e1e1689eb"
+    },
+    {
+      "file": "public/backgrounds/bigtime9.png",
+      "bytes": 2078793,
+      "sha256": "32f2f5da0f17db15e8e54d0c54e12a1fa7c27c8ba5f61fcb8ee3199e88d71eca"
+    },
+    {
+      "file": "public/backgrounds/epic1.png",
+      "bytes": 2663975,
+      "sha256": "e2fd530f57d6ed32640e0e352fff06692028183b84b9f2d2ec8f29f0be805ad6"
+    },
+    {
+      "file": "public/backgrounds/epic2.png",
+      "bytes": 1811614,
+      "sha256": "3cf961bcc794d7b5b237aed496343a134a40a20d2a56937bcad044e70923cfdd"
+    },
+    {
+      "file": "public/backgrounds/epic3.png",
+      "bytes": 1891038,
+      "sha256": "76e5489598e1ecc62bbe04f0b1a5f0fd4f47ba76d7e844e9c752343f3422e95c"
+    },
+    {
+      "file": "public/backgrounds/epic4.webp",
+      "bytes": 62136,
+      "sha256": "45a65e68fd8a23b04c224fd8cfdab4d6655f554326994f75d472fbf7dd54a730"
+    },
+    {
+      "file": "public/backgrounds/epic5.jpg",
+      "bytes": 468708,
+      "sha256": "16a2369e2f59dbbff30f807ccc6ce8b6af689f68dc612b15b0cbdfe3bab7886b"
+    },
+    {
+      "file": "public/backgrounds/highight4.webp",
+      "bytes": 27272,
+      "sha256": "a743e74b46acb59cf59b4e5a85554f04ee4c8ff280f40452b60778255453e760"
+    },
+    {
+      "file": "public/backgrounds/highlight1.jpg",
+      "bytes": 9051,
+      "sha256": "37763397488dae798709c612bb00a657468303a6bff03f8cbdbccfb1c8db7764"
+    },
+    {
+      "file": "public/backgrounds/highlight2.png",
+      "bytes": 172692,
+      "sha256": "b6725883e21e3911d02ec0492694a005ee716f463f5bca7555e048c9b6c50d8f"
+    },
+    {
+      "file": "public/backgrounds/highlight3.webp",
+      "bytes": 9430,
+      "sha256": "4d0360cd36c5730b5bd7682f1b74c13f2e66836e95bab4d2278dd69c296755d4"
+    },
+    {
+      "file": "public/backgrounds/highlight5.webp",
+      "bytes": 31450,
+      "sha256": "febdb3b2681edded94c124865e58f4733da8bb01de3703a78dd8f024b326e7c6"
+    },
+    {
+      "file": "public/backgrounds/highlight7.webp",
+      "bytes": 47450,
+      "sha256": "d77affb6975ad7b5866ac7ea36fe3e3a5e1ea36629c2a2a9ef74ecccdc07fbd4"
+    },
+    {
+      "file": "public/backgrounds/highlight8.webp",
+      "bytes": 36890,
+      "sha256": "7c3c77bfbaff35c6eca5a7ec6ab5f863755935662148089ccd0dc0cc2751d1b1"
+    },
+    {
+      "file": "public/backgrounds/showtime1 (1).webp",
+      "bytes": 38758,
+      "sha256": "3da93daabeb565afaa318bb6dea6bdde04fc87b11cc1643c8b0a773a44cac801"
+    },
+    {
+      "file": "public/backgrounds/showtime2.jpeg",
+      "bytes": 1359142,
+      "sha256": "6b96140095e441e1a6fe7036f7f6f9a9a45693be98d47dd0f4efe890f13de833"
+    },
+    {
+      "file": "public/backgrounds/showtime3.png",
+      "bytes": 1596654,
+      "sha256": "56156508170eca80fc087b7cc7dbda9999b1a6d1b0e0dd02ec30c43e7324299a"
+    },
+    {
+      "file": "public/backgrounds/showtime4.png",
+      "bytes": 566364,
+      "sha256": "fff5bf686e2bcb12eddc190d14b955605ea131f0a145b39a9d5541df7a07239b"
+    },
+    {
+      "file": "public/backgrounds/showtime5.webp",
+      "bytes": 61972,
+      "sha256": "2d224ff0e85366b84e19cd7fd60b5180ad64a3077fdbf40c8a88b4af4ea568cb"
+    },
+    {
+      "file": "public/file.svg",
+      "bytes": 391,
+      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.eot",
+      "bytes": 119786,
+      "sha256": "451cc7831d012c6bb3d8ad1adbed0b93361670efb6a0c0da1529cbb1e1dce165"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.ttf",
+      "bytes": 119588,
+      "sha256": "9c7461c12ec9ca7f332feea028b4d368df0a96d479878cd1531f8f052fcff444"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.woff",
+      "bytes": 53080,
+      "sha256": "a4458591bbb10ffb767b9805c0fa5fb9f1e8d0f08c64965869b94f3b18f9b362"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.woff2",
+      "bytes": 37600,
+      "sha256": "0d41d511c0cddd6a5f2756a8c425c06ac250243cbe0dc27a9765e128e5f805c2"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.eot",
+      "bytes": 120086,
+      "sha256": "741339cf1201e9a7881f43cc341a5e5efc99955a558e91bcdccd8b71626219d2"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.ttf",
+      "bytes": 119880,
+      "sha256": "74450ee59ff855f80055a7d64ed42c287bcc325c20da990d44fdaa4ec7a764cb"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.woff",
+      "bytes": 53212,
+      "sha256": "16c478a910246aa1bf59c34956adc8dca7cbc762070dbe2cf121b43b56ebaecc"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.woff2",
+      "bytes": 37544,
+      "sha256": "590d50d10a248521d77601ebfe704c68b1a4db3c5024742860146c042a41cfa5"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.eot",
+      "bytes": 119402,
+      "sha256": "f977adac9040537eba3de71819f160784af0d6a657bfc818945056db8877cdc5"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.ttf",
+      "bytes": 119208,
+      "sha256": "e2a78ce88dfc340822fde75db2d83f4aa4b0d80496b256db7600a371b6e225c1"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.woff",
+      "bytes": 53992,
+      "sha256": "5a61b1c9aa6507574f989db8fc937bb2820ea80af72f0e26d2b365d55d102120"
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.woff2",
+      "bytes": 38472,
+      "sha256": "be30f548b0bb940889e92a297d4ea77b772e96b17af4ef04a78bcb972291be17"
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.eot",
+      "bytes": 127746,
+      "sha256": "32e31bbe029d03502a6ce319d56ff7bc2ed53dd12e7aef7e9a19b8958a126044"
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.ttf",
+      "bytes": 127540,
+      "sha256": "28e71cc75d07d62991a4d55aa894e4a422e5e8374e1f3fd2982e5ad815fbc01b"
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.woff",
+      "bytes": 56748,
+      "sha256": "4b1f17cab2972a5d57c69555385143f0a544302dc454b28f980e4ccdc8659ff0"
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.woff2",
+      "bytes": 39804,
+      "sha256": "ec21f97891d495f069f2dd6647b098a7e3bd9e6c0ca8e9bd001cd7101848e4b2"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_blue.png",
+      "bytes": 475244,
+      "sha256": "7418182cf145bf59c6d8a0fed1f238f2da583f48bbbbf7538c07eadc565541e8"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_orange.png",
+      "bytes": 481124,
+      "sha256": "aa19ae177288e4b0c0137ce5f5a22894308306936366aa9f07c1c4ebebea997f"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_yellow.png",
+      "bytes": 481393,
+      "sha256": "4a28d16b737187947456aad28f5504ba145cbfe1ebfb0c823fc1842597180ef6"
+    },
+    {
+      "file": "public/frames/epic_single_blue.png",
+      "bytes": 464344,
+      "sha256": "35e670094ac39c8f31031dbf4f9a48268eb2f04662c25a10301f58db5cbd51ac"
+    },
+    {
+      "file": "public/frames/highlight.png",
+      "bytes": 69929,
+      "sha256": "f82b2439b28f0fc219340eca7a94f68c7d74c9a421a8b7b0e72c7c95c1b6048d"
+    },
+    {
+      "file": "public/frames/highlight_single_blue.png",
+      "bytes": 295026,
+      "sha256": "571b07231513646711fc2a8aa84e5dc044405e5d0fae9a8559400a0e2ab1412d"
+    },
+    {
+      "file": "public/frames/showtime_blue_blue.png",
+      "bytes": 307311,
+      "sha256": "0cf97e9d9451647944021559da1546895824a8db47c98432aded4636f697d97c"
+    },
+    {
+      "file": "public/frames/showtime_blue_orange.png",
+      "bytes": 320272,
+      "sha256": "6b037df312dd93d4d5eb43881f4b2a177b4332f19d850fb7c1a3db276e98d807"
+    },
+    {
+      "file": "public/frames/showtime_blue_yellow.png",
+      "bytes": 320194,
+      "sha256": "e641baaab61997ac6dff036b194ecd34bc1e2dd4957de2c97bb638ba60b7e5e8"
+    },
+    {
+      "file": "public/globe.svg",
+      "bytes": 1035,
+      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf"
+    },
+    {
+      "file": "public/next.svg",
+      "bytes": 1375,
+      "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc"
+    },
+    {
+      "file": "public/stylesheet.css",
+      "bytes": 1972,
+      "sha256": "f9485ebe51f6115c7d2f4ec9dab4ab3071223a82cf38bfe006ecd105b083daeb"
+    },
+    {
+      "file": "public/vercel.svg",
+      "bytes": 128,
+      "sha256": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4"
+    },
+    {
+      "file": "public/window.svg",
+      "bytes": 385,
+      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1"
+    }
+  ],
+  "images": [
+    {
+      "file": "public/backgrounds/bigtime1.png",
+      "format": "png",
+      "width": 480,
+      "height": 680,
+      "encodedAlpha": false,
+      "opaque": 326400,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        479,
+        679
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "efe7b7cb1e137542cd2f7c9b162bd0503208bbac1b989f47dc795cee91766150"
+    },
+    {
+      "file": "public/backgrounds/bigtime10.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": false,
+      "opaque": 1571950,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "afd6a4f2b000a3b76fb7be5f1a43e53e83840c23ff9eb0652ad0735b4fc4cdcf"
+    },
+    {
+      "file": "public/backgrounds/bigtime11.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": false,
+      "opaque": 1571950,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "44d6e301d1bc1b8779e633dab67a58ab1a18d52238a015b095e46af0166dad77"
+    },
+    {
+      "file": "public/backgrounds/bigtime2.png",
+      "format": "png",
+      "width": 1088,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1671168,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1087,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "2956bafbfdce684c6d6009e59648329b6edb8ac6f0e24d1f8300c422b4824bfb"
+    },
+    {
+      "file": "public/backgrounds/bigtime3.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 344,
+      "encodedAlpha": false,
+      "opaque": 82560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        343
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "b8ae3ad03c7cda9a8c74e0c954daff02f055f1232a71687c29f24fe9e7acf6f6"
+    },
+    {
+      "file": "public/backgrounds/bigtime4.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 344,
+      "encodedAlpha": false,
+      "opaque": 82560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        343
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "2b68a396edf228dae879c5ef86f8bf5daaf9c5e6f8db99d5e5442d3b6db4e415"
+    },
+    {
+      "file": "public/backgrounds/bigtime5.jpg",
+      "format": "jpeg",
+      "width": 1300,
+      "height": 1834,
+      "encodedAlpha": false,
+      "opaque": 2384200,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1299,
+        1833
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "dc897986c44ad2a3697715a1ec0538a5a3fae6bf0916828365877aa2ee1fe80d"
+    },
+    {
+      "file": "public/backgrounds/bigtime6.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 344,
+      "encodedAlpha": false,
+      "opaque": 82560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        343
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "2fe969c1008274084cf9704a8744aff123e742b38fa01f36fa6b0c6f22fb8e5a"
+    },
+    {
+      "file": "public/backgrounds/bigtime7.jpg",
+      "format": "jpeg",
+      "width": 864,
+      "height": 1235,
+      "encodedAlpha": false,
+      "opaque": 1067040,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        863,
+        1234
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "87a7a79b1ad3d5053fc20fdda1b315611215591b99d05ed901a1308ae1cbb578"
+    },
+    {
+      "file": "public/backgrounds/bigtime8.png",
+      "format": "png",
+      "width": 1088,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1671168,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1087,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "7866b613961602ff83039ecf865275d2efce83da669926ec074dd7d1682436f6"
+    },
+    {
+      "file": "public/backgrounds/bigtime9.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": false,
+      "opaque": 1571950,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "553f5acec681f9f16e98576851d111f50768cf721121310a39816c395b7c384e"
+    },
+    {
+      "file": "public/backgrounds/epic1.png",
+      "format": "png",
+      "width": 1089,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1672704,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1088,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "4c2e1e4df24c8ddf8c8736e9667f161b399365d8036fb31a81fef0a7ddbf0175"
+    },
+    {
+      "file": "public/backgrounds/epic2.png",
+      "format": "png",
+      "width": 1089,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1672704,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1088,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "da6baf56153669eb81ab9ebbbdb008e02fad404514fbc4696ec7a3f91f836d6b"
+    },
+    {
+      "file": "public/backgrounds/epic3.png",
+      "format": "png",
+      "width": 1085,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1666560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1084,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "678878b4e19c0d25082f9755bd50f55046bbf562aa6654f5a2c9f05a606186e9"
+    },
+    {
+      "file": "public/backgrounds/epic4.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 344,
+      "encodedAlpha": false,
+      "opaque": 82560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        343
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "47327076ea4cb3f66d600aab0531bdab8e25e65de7946efedd05e0f80fa2c7c7"
+    },
+    {
+      "file": "public/backgrounds/epic5.jpg",
+      "format": "jpeg",
+      "width": 2888,
+      "height": 4096,
+      "encodedAlpha": false,
+      "opaque": 11829248,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        2887,
+        4095
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "36b87bfbb1b85ffd7378402582b21a56a13ad577ff627684086247ae4089c564"
+    },
+    {
+      "file": "public/backgrounds/highight4.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "dea3d51fb59450a5637b902ccb8274e7ad293e2b99e6c267e9fc325e22c14935"
+    },
+    {
+      "file": "public/backgrounds/highlight1.jpg",
+      "format": "jpeg",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "edc0026463d2e2bec0b9ab20e6e9de7b57eec253c07d42b5ece1f048aab95609"
+    },
+    {
+      "file": "public/backgrounds/highlight2.png",
+      "format": "png",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": true,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "1a99340c216bebb6a78100534646124d57bd4aa33a47d214eb9f294d14c1fe5d"
+    },
+    {
+      "file": "public/backgrounds/highlight3.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "85d2807436da9aedb1602238e8acd18df4ef58f1b72fb48e45d9848a627c14f6"
+    },
+    {
+      "file": "public/backgrounds/highlight5.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "009be5d09e0e945d5b666793486879a753c941e5e1103147ff21eaa0ff8894be"
+    },
+    {
+      "file": "public/backgrounds/highlight7.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "efd44e79c3ea5ee5fabef8347c6fef1dec5a627f8313300337dc19bfd12f0b39"
+    },
+    {
+      "file": "public/backgrounds/highlight8.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "bbc305c82eb443e4d9fd123a4c3ab20b583cb6e547ad761a084ba321bdd6c79e"
+    },
+    {
+      "file": "public/backgrounds/showtime1 (1).webp",
+      "format": "webp",
+      "width": 240,
+      "height": 340,
+      "encodedAlpha": false,
+      "opaque": 81600,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        339
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "e06789455c938334985bde70a2b8e433703c1befda024f35c01f47f85170ce3d"
+    },
+    {
+      "file": "public/backgrounds/showtime2.jpeg",
+      "format": "jpeg",
+      "width": 2149,
+      "height": 3048,
+      "encodedAlpha": false,
+      "opaque": 6550152,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        2148,
+        3047
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "ff26e66779b8884004eb4de44158004e40c31005399f50b4d47ecf83d318181c"
+    },
+    {
+      "file": "public/backgrounds/showtime3.png",
+      "format": "png",
+      "width": 1090,
+      "height": 1536,
+      "encodedAlpha": false,
+      "opaque": 1674240,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1089,
+        1535
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "1b328408776c90794e807672ec04630c65e4f3d8b8b5f58c0aecadde841c5f83"
+    },
+    {
+      "file": "public/backgrounds/showtime4.png",
+      "format": "png",
+      "width": 480,
+      "height": 678,
+      "encodedAlpha": true,
+      "opaque": 325440,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        479,
+        677
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "be252132fabe11896ef0d4d2dbfb6d3466e4e0c435d16bafad0b3ec37fb60a28"
+    },
+    {
+      "file": "public/backgrounds/showtime5.webp",
+      "format": "webp",
+      "width": 240,
+      "height": 344,
+      "encodedAlpha": false,
+      "opaque": 82560,
+      "clear": 0,
+      "partial": 0,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        239,
+        343
+      ],
+      "centerAlpha": 255,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pixelSha256": "dbac5e7909c483d7e6ed26c88da44994a1e5dba8cca9d2fa575e12a31113ef3a"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_blue.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 43,
+      "clear": 1259637,
+      "partial": 312270,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        194,
+        145,
+        227,
+        204
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        78.32,
+        95.11,
+        93.78,
+        53.29
+      ],
+      "pixelSha256": "230ead8858eab9642ef1c0dc966bfcd5cde798fcd5af38a0dac4c36588163a33"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_orange.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 43,
+      "clear": 1259637,
+      "partial": 312270,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        194,
+        145,
+        227,
+        204
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        78.32,
+        95.11,
+        93.78,
+        53.29
+      ],
+      "pixelSha256": "bf54b0fd5c11a516b44898662bc7c76a59d3ab1510e102762fee597ef7e08dd4"
+    },
+    {
+      "file": "public/frames/epic_lime_blue_yellow.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 43,
+      "clear": 1259637,
+      "partial": 312270,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        194,
+        145,
+        227,
+        204
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        78.32,
+        95.11,
+        93.78,
+        53.29
+      ],
+      "pixelSha256": "e3fcbd1507c97eeee8827f93a98f296daa69fe4e7eb2f71c4363569ea7a2b720"
+    },
+    {
+      "file": "public/frames/epic_single_blue.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 43,
+      "clear": 1259637,
+      "partial": 312270,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        194,
+        145,
+        227,
+        204
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        78.32,
+        95.11,
+        93.78,
+        53.29
+      ],
+      "pixelSha256": "f993012f96c89c84a39da9553dfd48d6c5879934b5ac9eeb095c232c728491b7"
+    },
+    {
+      "file": "public/frames/highlight.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 53533,
+      "clear": 1474689,
+      "partial": 43728,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        215,
+        215,
+        245,
+        255
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        91.32,
+        96.49,
+        96.38,
+        91.06
+      ],
+      "pixelSha256": "3f24469f85174f8e655966f69e31f834e8f468ccdad1f6cc0610ee170e0965a1"
+    },
+    {
+      "file": "public/frames/highlight_single_blue.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 289,
+      "clear": 1333212,
+      "partial": 238449,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        87.32,
+        95.42,
+        94.82,
+        61.66
+      ],
+      "pixelSha256": "7b8af85dce4602490dd40f1b1287c05b56461c20a494d8800915e9999ca8def0"
+    },
+    {
+      "file": "public/frames/showtime_blue_blue.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 289,
+      "clear": 1333212,
+      "partial": 238449,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        87.32,
+        95.42,
+        94.82,
+        61.66
+      ],
+      "pixelSha256": "b91ddfb72950e7a6cbadf7897677993649bbc265c9063c66f606e2e04a09eba1"
+    },
+    {
+      "file": "public/frames/showtime_blue_orange.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 289,
+      "clear": 1333212,
+      "partial": 238449,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        87.32,
+        95.42,
+        94.82,
+        61.66
+      ],
+      "pixelSha256": "9ce2393e6719356808f3d663ed8f08c4abb4285bdd4aad651f70f24414bd467b"
+    },
+    {
+      "file": "public/frames/showtime_blue_yellow.png",
+      "format": "png",
+      "width": 1055,
+      "height": 1490,
+      "encodedAlpha": true,
+      "opaque": 289,
+      "clear": 1333212,
+      "partial": 238449,
+      "alphaBoundsInclusive": [
+        0,
+        0,
+        1054,
+        1489
+      ],
+      "centerAlpha": 0,
+      "cornerAlpha": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "exifOrientation": null,
+      "clearPercentByQuarter": [
+        87.32,
+        95.42,
+        94.82,
+        61.66
+      ],
+      "pixelSha256": "070f3d79992d039ce8b9fd374ae48163d45f27e132c9fab0205bd9ffa3db577b"
+    }
+  ],
+  "fonts": [
+    {
+      "file": "public/fonts/eFootballSans-Bold.eot",
+      "format": "eot",
+      "family": "eFootball Sans",
+      "style": "Bold",
+      "weight": 700,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.ttf",
+      "format": "ttf",
+      "family": "eFootball Sans",
+      "style": "Bold",
+      "weight": 700,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.woff",
+      "format": "woff",
+      "family": "eFootball Sans",
+      "style": "Bold",
+      "weight": 700,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Bold.woff2",
+      "format": "woff2",
+      "family": "eFootball Sans",
+      "style": "Bold",
+      "weight": 700,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.eot",
+      "format": "eot",
+      "family": "eFootball Sans",
+      "style": "Light",
+      "weight": 300,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.ttf",
+      "format": "ttf",
+      "family": "eFootball Sans",
+      "style": "Light",
+      "weight": 300,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.woff",
+      "format": "woff",
+      "family": "eFootball Sans",
+      "style": "Light",
+      "weight": 300,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Light.woff2",
+      "format": "woff2",
+      "family": "eFootball Sans",
+      "style": "Light",
+      "weight": 300,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.eot",
+      "format": "eot",
+      "family": "eFootball Sans",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.ttf",
+      "format": "ttf",
+      "family": "eFootball Sans",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.woff",
+      "format": "woff",
+      "family": "eFootball Sans",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballSans-Regular.woff2",
+      "format": "woff2",
+      "family": "eFootball Sans",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.eot",
+      "format": "eot",
+      "family": "eFootball Stencil",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.ttf",
+      "format": "ttf",
+      "family": "eFootball Stencil",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.woff",
+      "format": "woff",
+      "family": "eFootball Stencil",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    },
+    {
+      "file": "public/fonts/eFootballStencil-Regular.woff2",
+      "format": "woff2",
+      "family": "eFootball Stencil",
+      "style": "Regular",
+      "weight": 400,
+      "fsType": 0,
+      "codepoints": 747,
+      "scripts": {
+        "Latin": 293,
+        "Greek": 72,
+        "Cyrillic": 122,
+        "Arabic": 0,
+        "Hebrew": 0,
+        "Han": 0,
+        "Hiragana": 0,
+        "Katakana": 0,
+        "Hangul": 0,
+        "Thai": 0,
+        "Devanagari": 0
+      }
+    }
+  ]
+}

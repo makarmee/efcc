@@ -1,5 +1,11 @@
 # EFCC visual fidelity
 
+## Phase 13.3 artwork
+
+The 28 current backgrounds use the calibrated 480 × 680 or 480 × 688 card geometry listed below. The renderer fits new backgrounds and 1055 × 1490 frames proportionally and aligns both to the bottom. The new frames draw at about 678 px high at 480 px wide. The visible artwork clip follows those bounds. Saved projects with historical frames use their original 1452 × 2048 artwork and clip.
+
+The approved portrait fit, flag and crest slots, text positions, sizes, alignment, outlines, and shadows use the same coordinates and styles. Highlight’s plain frame draws five separate stars near the lower edge at X 166 and Y 645 on its 480 × 680 canvas. Its booster frame embeds all five stars. Preview and PNG generation use the same composition. [Phase 13.3 verification](phase-13.3.md)
+
 ## Phase 13.1.4 unified card layout
 
 All 19 supplied templates use the calibrated Big Time rating, position, and team rectangles. The origin follows the bottom-aligned fitted frame. Each Y value is listed for 480 × 680 and 480 × 688, respectively.

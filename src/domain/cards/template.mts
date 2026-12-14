@@ -16,8 +16,8 @@ function assetOf<Kind extends AssetReference["kind"]>(kind: Kind) {
   return assetReferenceSchema.extend({ kind: z.literal(kind) });
 }
 
-const suppliedArtworkPath = /^\/backgrounds\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:webp|png)$/;
-const suppliedFontPath = /^\/eFootball(?:Sans|Stencil)-[a-zA-Z]+\.(?:woff2?|ttf)$/;
+const suppliedArtworkPath = /^\/(?:backgrounds|frames)\/[a-zA-Z0-9][a-zA-Z0-9_-]*(?: \([0-9]+\))?\.(?:webp|png|jpe?g)$/;
+const suppliedFontPath = /^\/(?:fonts\/)?eFootball(?:Sans|Stencil)-[a-zA-Z]+\.(?:woff2?|ttf)$/;
 const localFontPath = z.string().regex(new RegExp(`${publicAssetPath.source}|${suppliedFontPath.source}`));
 
 function cardArtwork<Kind extends "background" | "frame">(kind: Kind) {
@@ -187,7 +187,7 @@ export type RenderingLayer = z.infer<typeof renderingLayerSchema>;
 const starsSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("embedded") }),
   z.strictObject({
-    mode: z.literal("fixed"),
+    mode: z.enum(["fixed", "frame-fallback"]),
     count: z.literal(5),
     asset: assetOf("decoration"),
     layout: rectangleSchema,
@@ -209,7 +209,9 @@ export const cardTemplateSchema = z.strictObject({
   cornerRadius: z.number().nonnegative().optional(),
   background: cardArtwork("background"),
   provisional: z.literal(true).optional(),
+  archived: z.literal(true).optional(),
   frameIds: z.array(idSchema).min(1).readonly(),
+  savedFrameIds: z.array(idSchema).readonly().optional(),
   defaultFrameId: idSchema,
   imageConstraints: imageConstraintsSchema,
   typography: templateTypographySchema,

@@ -8,7 +8,7 @@ import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-pro
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
-import { getPreviewLayers } from "./preview-model.mts";
+import { getPreviewLayers, getSeparateStars } from "./preview-model.mts";
 import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback, type ArtworkRetention } from "./rendering-assets.mts";
 
 function useCardAsset(path?: string, retention: ArtworkRetention = "recent", attempt = 0) {
@@ -51,7 +51,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const teamArtwork = useCardAsset(team && getTeamArtwork(team).path, "observed", teamAttempt);
   const background = useCardAsset(template.background.path);
   const border = useCardAsset(frame.asset.path);
-  const starsPath = template.stars.mode === "fixed" ? template.stars.asset.path : undefined;
+  const starsPath = getSeparateStars(template, frame)?.asset.path;
   const stars = useCardAsset(starsPath);
   const layers = useMemo(() => getPreviewLayers(template, frame, player, sizes), [template, frame, player, sizes]);
   const managedFonts = layers.some(needsFontPreparation);

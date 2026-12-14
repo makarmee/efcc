@@ -315,7 +315,10 @@ test("series and template transitions choose compatible defaults and reject cros
   const series = transitionSelection(expanded, draft, { kind: "series", seriesId: alternate.seriesId });
   assert.equal(series.status, "applied");
   assert.equal(series.draft.selection.templateId, alternate.id);
-  assert.equal(transitionSelection(expanded, draft, { kind: "template", templateId: alternate.id }).status, "conflict");
+  const acrossSeries = transitionSelection(expanded, draft, { kind: "template", templateId: alternate.id });
+  assert.equal(acrossSeries.status, "applied");
+  assert.deepEqual(acrossSeries.draft.selection, series.draft.selection);
+  assert.equal(transitionSelection(expanded, draft, { kind: "template", templateId: "fixture-show-time" }).status, "conflict");
   assert.equal(transitionSelection(expanded, draft, { kind: "frame", frameId: "fixture-frame-stars" }).status, "conflict");
 });
 
