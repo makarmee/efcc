@@ -23,7 +23,7 @@ export default function CreditsPage() {
         </section>
         <section>
           <h2>Club crests</h2>
-          <p>The optional, local-evaluation crest pack comes from JoseArroyave/football-logos. The repository includes an MIT notice. Club artwork may carry separate copyright and trademark rights, and redistribution clearance for the crest pack is unresolved. The standard build omits this library from the selector. <a href={footballLogos}>Pinned football-logos source and notice</a></p>
+          <p>The bundled crest pack comes from JoseArroyave/football-logos. The repository includes an MIT notice. Club artwork may carry separate copyright and trademark rights, and redistribution clearance for the crest pack is unresolved. <a href={footballLogos}>Pinned football-logos source and notice</a></p>
         </section>
         <section>
           <h2>Card artwork and type</h2>

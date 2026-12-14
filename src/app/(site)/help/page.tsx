@@ -58,7 +58,7 @@ const questions = [
   ["Where is my project saved?", "Your current project and its portraits are stored in this browser’s IndexedDB. Return using the same browser profile and website address. Clearing this site’s data removes the saved project."],
   ["Can I use EFCC on mobile?", "Yes. The preview sits above the Card, Player, Team, Images, and Text tabs on smaller screens."],
   ["How do I export a high-resolution card?", "Open Export and choose 2× or 3× to multiply the template’s width and height before downloading."],
-  ["Why might some club crests be unavailable?", "The real club crest pack is restricted to local evaluation. The standard build offers the available club fixtures and national flags."],
+  ["Why might some club crests be unavailable?", "The bundled crest pack covers selected clubs. Builds with that pack disabled offer fictional club fixtures and national flags."],
   ["Is EFCC affiliated with Konami?", "EFCC is an independent fan project with no affiliation, endorsement, or sponsorship from Konami."],
 ] as const;
 

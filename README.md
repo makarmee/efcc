@@ -36,7 +36,7 @@ Open the editor, choose a card style, and add a transparent PNG portrait and pla
 
 Set `EFCC_SITE_URL` in the production build and runtime environments to the final public HTTPS origin, with no path, query, fragment, or credentials. Next.js uses it for canonical URLs, social images, and the seven-page sitemap. An unset value serves `noindex, nofollow`, a crawl-disallowing `robots.txt`, and an empty sitemap. Development and crest evaluation builds use the same crawler directives.
 
-Leave `EFCC_LOCAL_CLUBS` unset in the public build and at runtime. Keep the ignored `build/local-clubs/` pack outside the release package. The standard build offers national flags and fictional club crests. Real club logos are available only in local evaluation. [Crest pack](docs/club-catalog.md)
+Development and production builds use the same 4,245-club pack under `assets/club-crests/`. Set `EFCC_LOCAL_CLUBS=0` at build and start for a fixtures-only build with national flags. Keep the crest pack out of publicly distributed artifacts until its artwork is cleared. [Crest pack](docs/club-catalog.md)
 
 Use a Node.js deployment that supports the Next.js image optimizer and serve the public origin over HTTPS. If you use a CDN, preserve Next.js cache headers and request variants and purge cached pages when publishing a build. For a local production preview, build and start the server on loopback.
 

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { fitTeamMark, getTeamBorder } from "../src/components/preview/preview-model.mts";
 import { getLocalClubFile, localClubDataSchema, withLocalClubs } from "../src/domain/cards/local-club-catalog.mts";
@@ -20,6 +22,25 @@ const local = localClubDataSchema.parse({
   ],
 });
 const catalog = withLocalClubs(mainTeamCatalog, local);
+
+test("the bundled catalog preserves all 4,245 club IDs and crests from the pinned import", () => {
+  const pack = new URL("../assets/club-crests/", import.meta.url);
+  const catalog = localClubDataSchema.parse(JSON.parse(readFileSync(new URL("catalog.json", pack), "utf8")));
+  const report = JSON.parse(readFileSync(new URL("import-report.json", pack), "utf8")) as {
+    commit: string;
+    imported: { id: string; file: string; bytes: number; sha256: string }[];
+  };
+  assert.equal(report.commit, "5ab11fed47427b3003f4b276554491fe683387b1");
+  assert.equal(catalog.clubs.length, 4245);
+  assert.deepEqual(catalog.clubs.map(([id]) => id).sort(), report.imported.map(({ id }) => id).sort());
+  assert.deepEqual(readdirSync(new URL("assets/", pack)).sort(), catalog.clubs.map(([id]) => `${id}.svg`).sort());
+  for (const { id, file, bytes, sha256 } of report.imported) {
+    assert.equal(file, `assets/${id}.svg`);
+    const crest = readFileSync(new URL(file, pack));
+    assert.equal(crest.length, bytes, file);
+    assert.equal(createHash("sha256").update(crest).digest("hex"), sha256, file);
+  }
+});
 
 test("the compact import extends the existing catalog with local URLs, stable IDs and verified aliases", () => {
   assert.deepEqual(teamCatalogSchema.parse(catalog), catalog);

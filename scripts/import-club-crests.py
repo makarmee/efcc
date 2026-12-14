@@ -1,4 +1,4 @@
-"""Import the pinned Football Logos SVG inventory into the ignored EFCC build directory."""
+"""Import the pinned Football Logos SVG inventory into EFCC's bundled club crest pack."""
 
 import argparse
 import base64
@@ -18,7 +18,7 @@ from xml.parsers import expat
 
 UPSTREAM = "https://github.com/JoseArroyave/football-logos"
 COMMIT = "5ab11fed47427b3003f4b276554491fe683387b1"
-DESTINATION = Path(__file__).resolve().parents[1] / "build" / "local-clubs"
+DESTINATION = Path(__file__).resolve().parents[1] / "assets" / "club-crests"
 MAX_BYTES = 8 * 1024 * 1024
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
@@ -403,7 +403,7 @@ def main():
     parser.add_argument("source", type=Path, help="Pinned GitHub source ZIP or clean Git checkout")
     args = parser.parse_args()
     DESTINATION.parent.mkdir(exist_ok=True)
-    staging = DESTINATION.parent / f"local-club-import-{uuid.uuid4().hex}"
+    staging = DESTINATION.parent / f".club-crest-import-{uuid.uuid4().hex}"
     staging.mkdir()
     previous = staging / "previous"
     try:

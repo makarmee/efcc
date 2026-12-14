@@ -140,9 +140,16 @@ async function main() {
     }
     assert.equal(new Set(Object.values(report.routes).map(page => page.description)).size, 7);
     for (const route of [
-      "/prototype", "/template-lab", "/guide-capture", "/assets/clubs/local/club-england-arsenal-582ac4ca7e52fe78.svg",
+      "/prototype", "/template-lab", "/guide-capture",
     ]) {
       assert.equal((await fetch(origin + route)).status, 404, route);
+    }
+    const crest = await fetch(origin + "/assets/clubs/local/club-england-arsenal-582ac4ca7e52fe78.svg");
+    const fixturesOnly = process.env.EFCC_QA_FIXTURES_ONLY === "1";
+    assert.equal(crest.status, fixturesOnly ? 404 : 200);
+    if (!fixturesOnly) {
+      assert.match(crest.headers.get("content-type"), /^image\/svg\+xml/);
+      assert.match(crest.headers.get("content-security-policy"), /\bsandbox\b/);
     }
     const favicon = await fetch(origin + "/favicon.ico");
     assert.equal(favicon.status, 200);

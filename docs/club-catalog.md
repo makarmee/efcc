@@ -1,10 +1,10 @@
-# Local club crest catalog
+# Club crest catalog
 
-EFCC uses the existing Team tab, team registry, and Big Time-derived crest slot for imported club artwork. Club and National team remain separate search modes and share one saved selection. Search matches club names, country or association names and codes, and verified aliases. It ignores accents and case, ranks exact matches before prefixes and substrings, and uses club name, country and ID to break ties. The selector starts with six results and displays at most 24 at once. Thumbnails use native lazy loading. The preview and PNG renderer load the selected crest from the same origin and contain it in the 100 × 100 slot without adding a background or border.
+EFCC uses the existing Team tab, team registry, and Big Time-derived crest slot for imported club artwork. Club and National team remain separate search modes and share one saved selection. Search matches club names, country or association names and codes, and verified aliases. It ignores accents and case, ranks exact matches before prefixes and substrings, and uses club name, country and ID to break ties. The selector shows up to five suggestions with an empty query and up to five ranked results from the full catalog during search. Thumbnails use native lazy loading. The preview and PNG renderer load the selected crest from the same origin and contain it in the 100 × 100 slot without adding a background or border.
 
 ## Inventory
 
-The pinned tree contains **4,765 SVGs** across 229 source groups. The importer produced **4,245 club entries** across 107 country and territory groups. The 520 exclusions comprise 509 national, federation, or competition marks, two other known non-club or fictional marks, eight SVGs with unsupported or unsafe markup or references, and one alternate Bayern crest. The source contains zero byte-identical SVG files. No additional ambiguous country-and-name pair required exclusion in this revision. The full report lists every source path and groups the imported counts by country. [Import report and country coverage](../build/local-clubs/import-report.json)
+The pinned tree contains **4,765 SVGs** across 229 source groups. The importer produced **4,245 club entries** across 107 country and territory groups. The 520 exclusions comprise 509 national, federation, or competition marks, two other known non-club or fictional marks, eight SVGs with unsupported or unsafe markup or references, and one alternate Bayern crest. The source contains zero byte-identical SVG files. No additional ambiguous country-and-name pair required exclusion in this revision. The full report lists every source path and groups the imported counts by country. [Import report and country coverage](../assets/club-crests/import-report.json)
 
 The SVGs occupy **174,027,152 bytes (166.0 MiB)**. The complete evaluation pack occupies 176,745,052 bytes. The browser-facing catalog is 319,120 bytes as JSON, or 111,833 bytes with gzip. [Pack measurements and checksums](../build/phase-13.2/club-pack-verification.json)
 
@@ -27,20 +27,22 @@ The compact catalog records each club ID, source-derived name, country key, and 
 
 | Output | Contents |
 | --- | --- |
-| `build/local-clubs/catalog.json` | Country dictionary and compact rows with club ID, display name, country key, and optional verified aliases |
-| `build/local-clubs/assets/` | Validated, same-origin SVGs indexed by stable club ID |
-| `build/local-clubs/import-report.json` | Pinned provenance, original file path, source and output SHA-256, dimensions, individual exclusions, exact duplicate groups, and counts by country or territory |
-| `build/local-clubs/LICENSE` and `README.md` | Original upstream notices and description |
+| `assets/club-crests/catalog.json` | Country dictionary and compact rows with club ID, display name, country key, and optional verified aliases |
+| `assets/club-crests/assets/` | Validated SVGs indexed by stable club ID |
+| `assets/club-crests/import-report.json` | Pinned provenance, original file path, source and output SHA-256, dimensions, individual exclusions, exact duplicate groups, and counts by country or territory |
+| `assets/club-crests/LICENSE` and `README.md` | Original upstream notices and description |
 
 To review a newer revision, update the importer's pinned commit after reviewing the source and its notice. Re-import, compare the reports and stable IDs, and verify changed names or ambiguous entries against a reliable source before accepting them. Restart a running editor after replacing the catalog so its server cache reopens the new files. Keep the old workspace pack until any renamed source entries are reconciled with saved club IDs.
 
-## Local evaluation and release exclusion
+## Build and release packaging
 
-Development loads the pack when present. A production-format local evaluation needs `EFCC_LOCAL_CLUBS=1` at both build and start. Bind the server to loopback. A default production build omits catalog entries and serves HTTP 404 for the local crest route. The generated assets and catalog live under Git-ignored `build/`, outside Next.js's static `public/` tree. Publish the repository from tracked files and leave the pack and evaluation flag out of release artifacts. Existing flags and fictional clubs are available without the local pack. A project saved with a local club needs the pack to resolve that ID. The persistence recovery state protects the saved record if the ID is unavailable.
+Development and production use the bundled pack by default. The editor loads the catalog from `assets/club-crests/`, and the existing `/assets/clubs/local/[file]` route serves the crests by stable ID. Next.js includes the catalog, SVGs, and upstream notice in that route's production file trace. The old ignored `build/local-clubs/` import is not used.
+
+Set `EFCC_LOCAL_CLUBS=0` both at build and at start for a fixtures-only deployment. Omit `assets/club-crests/` from artifacts distributed before clearance. The crest route returns HTTP 404 in fixtures-only mode, and the selector continues to offer national flags and fictional club fixtures. A project saved with a real club needs the pack to resolve its club ID. The persistence recovery state protects the record when that ID is unavailable.
 
 The upstream MIT notice covers the repository's software and documentation. The rights to the underlying club artwork remain unresolved and the crests are for local development and evaluation. Review [release readiness](release-readiness.md) before any proposed publication.
 
-## Local verification
+## Phase 13.2 verification
 
 Headless Edge tested all 14 named representative clubs plus searches covering Brazil, Japan, Ghana and Australia. It verified country, accent and alias matching, the result limit, keyboard navigation, a 390 px viewport, and flag-to-crest changes with undo, redo and IndexedDB reload. It also simulated a missing crest, confirmed export reported the unavailable artwork, and recovered with the existing Retry team artwork action. The test observed zero crest requests at editor startup and zero external runtime requests. [Desktop selector](../build/phase-13.2/production-final/club-selector-desktop.png) · [Mobile selector](../build/phase-13.2/production-final/club-selector-mobile.png) · [Edge log](../build/phase-13.2/production-final/editor-regression.log)
 

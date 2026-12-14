@@ -33,7 +33,7 @@ export function withLocalClubs(base: TeamCatalog, data: LocalClubData): TeamCata
     ...(aliases && { aliases }),
   }));
   return {
-    label: "Club crests are available for local evaluation.",
+    label: "Club crests are available in this build.",
     entries: [...base.entries, ...clubs],
   };
 }

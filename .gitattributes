@@ -1,2 +1,3 @@
 public/assets/flags/production/* -text
 public/assets/flags/production-world/* -text
+assets/club-crests/assets/*.svg -text

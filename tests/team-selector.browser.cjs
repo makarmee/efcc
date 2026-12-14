@@ -9,8 +9,8 @@ const output = path.resolve(process.env.EFCC_QA_OUTPUT ?? "build/phase-13.4");
 const nationalInput = 'aside input[type="search"]';
 const modeLabel = 'aside fieldset label:has(input[name$="-mode"])';
 const option = 'aside [role="option"]';
-const publicBuild = process.env.EFCC_QA_PUBLIC_BUILD === "1";
-const defaultClubs = publicBuild
+const fixturesOnly = process.env.EFCC_QA_FIXTURES_ONLY === "1";
+const defaultClubs = fixturesOnly
   ? ["Alder Rovers", "Atlético de Bruma", "Bruma Athletic", "Cedar Vale FC", "Harbor United"]
   : ["Real Madrid", "Barcelona", "Manchester United", "Bayern Munich", "AC Milan"];
 const defaultNations = ["Argentina", "Brazil", "France", "Portugal", "Germany"];
@@ -165,9 +165,9 @@ async function main() {
       await click("aside button", "Clear selection");
     }
     await browse();
-    const clubPath = publicBuild ? "/assets/clubs/fixtures/" : "/assets/clubs/local/";
+    const clubPath = fixturesOnly ? "/assets/clubs/fixtures/" : "/assets/clubs/local/";
     await verifyDefaults(defaultClubs, clubPath);
-    await search(publicBuild ? "a" : "england");
+    await search(fixturesOnly ? "a" : "england");
     assert.equal((await resultNames()).length, 5);
     await updateQuery("");
     await verifyDefaults(defaultClubs, clubPath);
@@ -185,7 +185,19 @@ async function main() {
       assert.ok(results.performance.nationalOpen.flagRequests <= 5 && results.performance.nationalOpen.allLocal);
     }
     await switchMode("Club", viewport + "-no-selection-national-to-club", true);
-    await choose(publicBuild ? "Quayside Harbor" : "Arsenal", publicBuild ? "Harbor United" : "Arsenal");
+    await choose(fixturesOnly ? "Quayside Harbor" : "Arsenal", fixturesOnly ? "Harbor United" : "Arsenal");
+    if (!mobile && !fixturesOnly) {
+      await waitFor(() => document.querySelector("[data-save-status]")?.dataset.saveStatus === "saved");
+      await send("Page.reload");
+      await ready();
+      await openTeamPanel(false);
+      await waitFor(() => {
+        const team = document.querySelector('[aria-label="Current team"]');
+        const crest = team?.querySelector("img");
+        return team?.textContent.includes("Arsenal") && crest?.naturalWidth > 0
+          && crest.currentSrc.endsWith("/club-england-arsenal-582ac4ca7e52fe78.svg");
+      });
+    }
     await browse();
     await switchMode("National team", viewport + "-club-selected");
     await choose("Brazil", "Brazil");
@@ -303,9 +315,8 @@ async function main() {
     if (theme) assert.equal(await run(() => document.documentElement.dataset.theme), theme);
     await verifySwitches(true);
     if (theme) assert.equal(await run(() => document.documentElement.dataset.theme), theme);
-    if (publicBuild) {
-      assert.equal(await run(async () => (await fetch("/assets/clubs/local/club-spain-real-madrid-e7c1d729b4466811.svg")).status), 404);
-    }
+    const crestStatus = await run(async () => (await fetch("/assets/clubs/local/club-spain-real-madrid-e7c1d729b4466811.svg")).status);
+    assert.equal(crestStatus, fixturesOnly ? 404 : 200);
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
     await waitFor(() => Boolean(document.querySelector("aside details")));
     await run(async () => {

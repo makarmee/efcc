@@ -6,7 +6,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "image/svg+xml",
-      "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:",
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-cache",
     },

@@ -19,6 +19,7 @@
 
 # production
 /build
+/assets/.club-crest-import-*/
 
 # misc
 .DS_Store

@@ -1,8 +1,18 @@
+const clubCrestsEnabled = process.env.EFCC_LOCAL_CLUBS !== "0";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: clubCrestsEnabled ? {
+    "/assets/clubs/local/*": [
+      "./assets/club-crests/assets/*.svg",
+      "./assets/club-crests/catalog.json",
+      "./assets/club-crests/LICENSE",
+    ],
+  } : {},
+  outputFileTracingExcludes: clubCrestsEnabled ? {} : { "/*": ["./assets/club-crests/**"] },
   images: {
     localPatterns: [
       { pathname: "/hero/**", search: "" },
@@ -19,6 +29,12 @@ const nextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
       ],
+    }, {
+      source: "/assets/clubs/local/:file",
+      headers: [{
+        key: "Content-Security-Policy",
+        value: "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'",
+      }],
     }];
   },
   turbopack: {
