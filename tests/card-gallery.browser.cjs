@@ -42,12 +42,12 @@ async function connect(port) {
 }
 
 const output = path.resolve(process.env.EFCC_QA_OUTPUT ?? "build/phase-13.3");
-fs.mkdirSync(output,{recursive:true});
 const origin = process.env.EFCC_QA_URL ?? "http://localhost:3000/";
 const groups = {epic:[5,4],"big-time":[11,4],"show-time":[5,3],highlight:[7,2]};
 const portrait = path.resolve("src/components/template-lab/amber-player.png");
 
 async function main() {
+  fs.mkdirSync(output,{recursive:true});
   const c = await connect(Number(process.env.EFCC_QA_EDGE_PORT ?? 9313));
   const {send,eval:run,waitFor} = c;
   const errors = [];
@@ -327,4 +327,5 @@ async function main() {
     c.ws.close();
   }
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports = {connect};
+if (require.main === module) main().catch(error=>{console.error(error);process.exitCode=1;});

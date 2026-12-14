@@ -151,10 +151,10 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           close();
         }
       }}>
-      <fieldset className="grid min-w-0 grid-cols-2 gap-1 rounded-control border border-border/55 bg-surface p-1">
+      <fieldset className="relative grid min-w-0 grid-cols-2 gap-1 rounded-control border border-border/55 bg-surface p-1">
         <legend className="sr-only">Team type</legend>
         {teamModes.map(({ kind, label }) => (
-          <label key={kind} className="min-w-0 cursor-pointer">
+          <label key={kind} className="relative min-w-0 cursor-pointer">
             <input type="radio" className="peer sr-only" name={`${id}-mode`} checked={mode === kind}
               onChange={() => { setMode(kind); updateQuery(""); }} />
             <span className="grid min-h-11 content-center rounded-md px-1.5 text-center text-sm leading-tight text-muted peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary peer-checked:shadow-[inset_0_-2px_0_var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-primary">

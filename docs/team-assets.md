@@ -2,18 +2,23 @@
 
 ## Current coverage
 
-The main editor offers **34 real football association flag choices**, three national fixtures and seven club fixtures. Phase 13.1.2 supersedes the square requirement. The active assets use the selected original proportions from country-flags commit `c09927e63705529bbf59ca6684cd9b23225dddad`, with 11 distinct ratios. The original 640 × 480 and 512 × 512 flag-icons files preserve their paths, hashes and MIT notice. [Pinned SVGs](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad/svg) · [Source rights statement](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/README.md) · [Source and rights manifest](team-asset-sources.json)
+Phase 13.4 brings the active real catalog to **220 national and association flag choices**. The selector also keeps three fictional national fixtures. All 34 previous active SVGs and their original 640 × 480 and square archives retain their paths and hashes. The expansion covers every FIFA member association along with the UN states that fall outside that membership. [UN membership roster](https://ask.un.org/faq/14345) · [UN observer states](https://www.un.org/en/model-united-nations/un-glance) · [FIFA Member Associations](https://inside.fifa.com/associations)
 
-| Region | National choices |
+| Coverage | Choices |
 | --- | --- |
-| Africa | Côte d'Ivoire, Egypt, Morocco, Senegal |
-| Asia | Afghanistan, China PR, Japan, Korea Republic |
-| Europe | Belgium, Croatia, Denmark, England, France, Germany, Italy, Netherlands, Northern Ireland, Norway, Portugal, Republic of Ireland, Scotland, Spain, Sweden, Switzerland, Wales |
-| North America | Canada, Mexico, United States |
-| South America | Argentina, Brazil, Colombia, Uruguay |
-| Oceania | Australia, New Zealand |
+| UN member states | 193 |
+| UN observer states | 2, Palestine and Vatican City / Holy See |
+| UK home associations | 4, England, Northern Ireland, Scotland, and Wales |
+| Other territorial football associations | 18, American Samoa, Anguilla, Aruba, Bermuda, British Virgin Islands, Cayman Islands, Curaçao, Faroe Islands, Gibraltar, Guam, Hong Kong, Macau, Montserrat, New Caledonia, Puerto Rico, Tahiti, Turks and Caicos Islands, and U.S. Virgin Islands |
+| Separately represented football associations | 3, Cook Islands, Kosovo, and Taiwan / Chinese Taipei |
 
-The region labels follow the source country index. Football confederations use their own membership categories. Phase 13.2 adds real club searches to the local evaluation editor. The default production catalog continues to offer the fictional clubs. Public redistribution of the real crests remains unresolved. [Local club catalog](club-catalog.md) · [Source and rights manifest](team-asset-sources.json) · [FIFA Member Associations (2026/12)](https://inside.fifa.com/about-fifa/associations)
+The coverage categories and ISO and football codes are recorded per entry in the manifest. Kosovo uses its FIFA identifier and offers `XK` as a search alias. Taiwan’s entry shows the Taiwan flag and accepts Chinese Taipei in search. Tahiti shows the French Polynesia flag. New Caledonia shows the French tricolour supplied by the pinned source. Other territories, older alternatives, and federation crests are outside this flag selection. The real crest pack remains a local evaluation option. [Source and rights manifest](team-asset-sources.json) · [Local club catalog](club-catalog.md) · [UN M49 country and area names](https://unstats.un.org/unsd/methodology/m49/) · [ISO 3166](https://www.iso.org/iso-3166-country-codes.html)
+
+## Global flag acquisition
+
+The pinned flag-icons v7.8.0 tree contains 278 4:3 variants and 278 square variants. Its Gabon, DR Congo, San Marino, and Vatican City variants match the independently pinned proportions. The other 182 new files use country-flags native SVGs at `c09927e63705529bbf59ca6684cd9b23225dddad`. Every addition has a pinned source URL, source SHA-256, local SHA-256, viewBox and decode audit in the manifest. The local copies add proportional intrinsic dimensions. For Kiribati and Zimbabwe, static class styles were converted to equivalent presentation attributes for validation. [Pinned flag-icons tree](https://github.com/lipis/flag-icons/tree/02abcfbeab8f666ff7ba9080adcfb799f56f66a8) · [Pinned native source](https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad/svg) · [Source and rights manifest](team-asset-sources.json)
+
+The flag-icons MIT notice remains under `public/assets/flags/production/LICENSE.txt`. The native source describes its Wikimedia-derived artwork as public domain and mentions possible use restrictions. Both source statements apply to the artwork as documented by their maintainers. Review the intended flag and emblem use separately before public release. [Pinned MIT license](https://github.com/lipis/flag-icons/blob/02abcfbeab8f666ff7ba9080adcfb799f56f66a8/LICENSE) · [Pinned native source rights statement](https://github.com/hampusborgos/country-flags/blob/c09927e63705529bbf59ca6684cd9b23225dddad/README.md) · [Local source notice](../public/assets/flags/production-world/NOTICE.txt)
 
 ## Source review
 
@@ -37,11 +42,11 @@ The four UK association mappings are explicit. England uses `eng` → `gb-eng.sv
 
 [The catalog schema](../src/domain/cards/team-catalog.mts) accepts a serializable list of team entries. A national entry can register an active `nativeAsset` alongside its original `asset` and archived `squareAsset`. The selector, preview, Lab and export share the same resolver and prefer `nativeAsset`, falling back to `asset` for fixtures. Clubs keep a single crest asset. Existing team IDs are stable and saved cards reopen with the active flag without a migration.
 
-Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Imported national IDs are `nation-<football-association-code>`, such as `nation-arg` and `nation-nir`. The club importer derives its initial ID from the country and source name. The selector shows country or association context when names repeat. Projects store the selected kind and ID. Review any source rename against existing IDs before updating the catalog. [Club ID generation](club-catalog.md)
+Use a stable lowercase ID made of letters, digits, and hyphen- or underscore-separated segments. Older national IDs keep their football association codes, such as `nation-ger` and `nation-nir`. New entries use an ISO alpha-3 code when available, such as `nation-gbr`, or a documented association identifier such as `nation-kos`. Projects store the selected kind and ID. The club importer derives its initial ID from the country and source name. [Club ID generation](club-catalog.md)
 
 [The development catalog](../src/domain/cards/fixtures/development-teams.mts) includes seven fictional clubs and three fictional national teams. It covers accented names, aliases, similar names, two clubs named Harbor United, and varied image proportions. The original SVGs are under `public/assets/clubs/fixtures/` and `public/assets/flags/fixtures/`. [The combined catalog](../src/domain/cards/production-teams.mts) keeps these IDs alongside the imported flags under `public/assets/flags/production/`. Version 1 IndexedDB projects resolve the exact previous kind and ID. Existing fixture selections stay on their fixtures. Search, mode changes, failed lookups and unchanged selections leave history untouched. Selecting, replacing and clearing a team use the existing undoable project changes. [Project persistence](project-persistence.md)
 
-[The registry](../src/domain/cards/team-registry.mts) builds ID lookups and normalized search fields when the editor store starts. Search matches names, aliases, and association names or codes. It ignores case, accents, and extra whitespace. Exact matches precede prefix and partial matches. Ties use normalized names, associations, and stable IDs. The selector renders six results at first and can reveal six more at a time. Thumbnails load as rendered results approach the viewport.
+[The registry](../src/domain/cards/team-registry.mts) builds ID lookups and normalized search fields when the editor store starts. Search matches names, aliases, association codes, and ISO alpha-2 and alpha-3 where available. It ignores case, accents, and extra whitespace. Exact matches precede prefix and partial matches. Ties use normalized names, associations, and stable IDs. The selector renders six results at first, up to 24 per page. Thumbnails load as rendered results approach the viewport.
 
 The schema checks local paths and kinds. File availability is a separate check. A missing catalog entry fails project validation. For an unavailable file, Live Preview shows the missing artwork and offers **Retry team artwork**. Export waits for the actual selected image and fails if it cannot decode it. Team images share in-flight loading with export and leave the decoded-image cache when the preview stops observing that path. Thumbnails use native image loading. The canvas renderer still uses the template's configured team slot, contain fitting, rotation and layer order. Images are served from the application's local origin in editing and export. Full offline application startup is outside this implementation. [Export behavior](card-export.md)
 
@@ -54,11 +59,11 @@ The schema checks local paths and kinds. File availability is a separate check. 
 5. Save approved files under `public/assets/clubs/` or `public/assets/flags/` with stable filenames. Retain all required license notices. Map the file to a stable EFCC ID.
 6. Validate the catalog and asset existence. Check dimensions, transparency, and Canvas pixel access in the browser before release.
 
-The [static verifier](../scripts/verify-team-flags.ps1) uses a DTD-disabled XML parser and a static allowlist. Verify `production/` with the default setting, `production-square/` with `-AspectRatio 1x1`, and `production-native/` with `-AspectRatio native`. Each active SVG adds explicit intrinsic dimensions proportional to its viewBox. The manifest records absent source width and height attributes, local dimensions, ratios, viewBoxes, decoded artwork bounds and source and local digests. The 34 active SVGs decoded with full artwork bounds and zero fully transparent pixels. The Wales SVG had two partially transparent outer edge pixels. [Source and rights manifest](team-asset-sources.json)
+The [static verifier](../scripts/verify-team-flags.ps1) uses a DTD-disabled XML parser and a static allowlist. Verify `production/` with the default setting, `production-square/` with `-AspectRatio 1x1`, and `production-native/` and `production-world/` with `-AspectRatio native`. The 186 added SVGs decode with full artwork bounds. Only Nepal contains fully transparent pixels. Its transparency follows the pennants. [Source and rights manifest](team-asset-sources.json)
 
-To replace a flag, preserve the association ID and verify the native proportions, dimensions, bounds, and approved source before copying it. Keep the legacy files registered separately. Update the matching manifest entry with the revision, dimensions, digests and rights information. Retain notices and compare preview with the PNG export. The renderer contain-fits the image and draws a 1.5 logical px default stroke over its edge. The outer stroke bounds coincide with the fitted rectangle.
+To replace a flag, preserve the association ID and verify the proportions, dimensions, bounds, and approved source before copying it. Keep legacy files registered separately. Update the matching manifest entry with the revision, dimensions, digests and rights information. Retain notices and compare preview with the PNG export. Rectangular flags use a flush 1.5 logical px white inset stroke. Nepal uses the same inset width along a polygon tracing its two pennants. The 88 × 88 centered contain slot applies to both.
 
-## Active native proportions
+## Previously verified native proportions
 
 Ratios use width:height. Where an association has multiple variants, these are the proportions of the pinned source artwork used by EFCC. Northern Ireland retains the Ulster Banner sporting variant.
 

@@ -13,6 +13,7 @@ export type CompositionArtwork = {
   artwork: React.ComponentProps<typeof CardComposition>["artwork"];
   teamArtwork?: HTMLImageElement;
   teamKind?: React.ComponentProps<typeof CardComposition>["teamKind"];
+  flagGeometry?: React.ComponentProps<typeof CardComposition>["flagGeometry"];
   players: readonly CompositionPlayer[];
 };
 
@@ -46,7 +47,8 @@ export async function renderCardPng(plan: { template: CardTemplate; output: PngO
     flushSync(() => root.render(
       <Stage width={0} height={0}>
         <Layer ref={(node) => { layer = node; }} {...getCardClip(template)} listening={false}>
-          <CardComposition template={template} scene={scene} artwork={assets.artwork} teamArtwork={assets.teamArtwork} teamKind={assets.teamKind} fontsResolved
+          <CardComposition template={template} scene={scene} artwork={assets.artwork} teamArtwork={assets.teamArtwork} teamKind={assets.teamKind}
+            flagGeometry={assets.flagGeometry} fontsResolved
             players={assets.players.map((player) => (
               <StaticPlayerImage key={player.layer.id} {...player} fit={template.layout.imageFit} />
             ))} />

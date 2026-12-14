@@ -1,5 +1,6 @@
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import { formatCardDate, type PlayerInfo } from "../../domain/cards/player.mts";
+import type { NationalFlagGeometry } from "../../domain/cards/team-catalog.mts";
 import type { CardFrame, CardTemplate, ContainedArtwork, TeamMarkLayout, TemplateTypography, TextLayout, TypographySettings } from "../../domain/cards/template.mts";
 
 export const FIT_ZOOM = 1;
@@ -48,6 +49,13 @@ export function getFlagBorderRect(bounds: CardDimensions & { x: number; y: numbe
     height: bounds.height - strokeWidth,
     strokeWidth,
   };
+}
+
+export function getFlagOutlinePoints(
+  bounds: CardDimensions & { x: number; y: number },
+  outline: NonNullable<NationalFlagGeometry["outline"]>,
+) {
+  return outline.flatMap(({ x, y }) => [bounds.x + x * bounds.width, bounds.y + y * bounds.height]);
 }
 
 export function getContentClip(template: CardTemplate, frame?: CardDimensions) {

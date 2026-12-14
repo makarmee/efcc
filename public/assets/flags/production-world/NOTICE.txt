@@ -1,0 +1,15 @@
+EFCC Phase 13.4 flag sources
+
+Flag-icons by Panayiotis Lipiridis and contributors
+Pinned release v7.8.0, revision 02abcfbeab8f666ff7ba9080adcfb799f56f66a8
+https://github.com/lipis/flag-icons/tree/02abcfbeab8f666ff7ba9080adcfb799f56f66a8
+MIT copyright and permission notice: ../production/LICENSE.txt
+
+Country-flags by hampusborgos and contributors, with source artwork from
+Wikimedia Commons
+Pinned revision c09927e63705529bbf59ca6684cd9b23225dddad
+https://github.com/hampusborgos/country-flags/tree/c09927e63705529bbf59ca6684cd9b23225dddad
+The upstream README describes the flags as public-domain artwork and notes
+that restrictions on flag use can still apply.
+
+The EFCC team-asset-sources.json manifest records each file's source and digest.

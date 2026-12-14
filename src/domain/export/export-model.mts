@@ -1,6 +1,6 @@
 import { exportScaleSchema, type CardDimensions, type CardType, type ExportScale } from "../cards/card-rules.mts";
 import type { EditorState } from "../cards/editor-state.mts";
-import { getTeamArtwork } from "../cards/team-catalog.mts";
+import { getTeamArtwork, getTeamFlagGeometry, type NationalFlagGeometry } from "../cards/team-catalog.mts";
 import type { CardFrame, CardTemplate } from "../cards/template.mts";
 import type { EditorStore, EditorStoreState } from "../../stores/editor-store.mts";
 
@@ -60,6 +60,7 @@ export type ExportPlan = {
   template: CardTemplate;
   frame: CardFrame;
   teamArtwork: string;
+  flagGeometry?: NationalFlagGeometry;
   output: PngOutput;
 };
 
@@ -72,6 +73,7 @@ export function captureExportPlan(store: EditorStore, scale: unknown): ExportPla
   const team = store.selectors.teamEntry(state);
   if (!template || !frame || !team) throw new Error("Choose a template, frame, and team before exporting.");
   return { project: state.project, epoch: store.getProjectEpoch(), template, frame, teamArtwork: getTeamArtwork(team).path,
+    flagGeometry: getTeamFlagGeometry(team),
     output: getPngOutput(template.dimensions, scale) };
 }
 

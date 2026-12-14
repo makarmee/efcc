@@ -8,12 +8,12 @@ import { developmentCatalog } from "../src/domain/cards/fixtures/development-cat
 import { developmentTeams } from "../src/domain/cards/fixtures/development-teams.mts";
 import { mainTeamCatalog, productionTeams } from "../src/domain/cards/production-teams.mts";
 import { mainCardCatalog } from "../src/domain/cards/supplied-artwork-catalog.mts";
-import { getTeamArtwork, teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
+import { getTeamArtwork, getTeamFlagGeometry, teamCatalogSchema } from "../src/domain/cards/team-catalog.mts";
 import { createTeamRegistry } from "../src/domain/cards/team-registry.mts";
 import { ACTIVE_PROJECT, decodeProjectRecord, RECORD_VERSION } from "../src/domain/persistence/records.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 import { captureExportPlan } from "../src/domain/export/export-model.mts";
-import { fitTeamMark, getFlagBorderRect, getTeamBorder } from "../src/components/preview/preview-model.mts";
+import { fitTeamMark, getFlagBorderRect, getFlagOutlinePoints, getTeamBorder } from "../src/components/preview/preview-model.mts";
 
 const catalog = teamCatalogSchema.parse(mainTeamCatalog);
 const teams = createTeamRegistry(catalog);
@@ -22,7 +22,7 @@ const manifest = JSON.parse(readFileSync(new URL("../docs/team-asset-sources.jso
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 test("published national flags match audited paths and hashes with the upstream notice present", () => {
-  assert.equal(productionTeams.entries.length, 34);
+  assert.equal(productionTeams.entries.length, 220);
   assert.equal(manifest.importedNationalTeams.length, 34);
   const paths = new Set<string>();
   for (const asset of manifest.importedNationalTeams) {
@@ -164,8 +164,98 @@ test("national search supports normalized names, aliases, football codes, and se
     assert.equal(entry.asset.path, `/assets/flags/production/${file}.svg`);
     assert.equal(teams.searchNationalTeams(code)[0], entry);
   }
-  assert.equal(teams.resolveNationalTeam("nation-gbr"), undefined);
-  assert.equal(teams.listNationalTeams().length, 37);
+  assert.equal(teams.listNationalTeams().length, 223);
+});
+
+test("the world catalog covers the 193 UN members, both observer states, and all 211 FIFA associations", () => {
+  const expectedStates = `
+    AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ
+    CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET
+    FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT
+    JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME
+    MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH
+    PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY
+    SZ TD TG TH TJ TL TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW
+  `.trim().split(/\s+/);
+  const { entries, coverageCounts } = manifest.globalFlagCoverage;
+  const stateCodes = entries.filter(({ coverage }) => coverage === "un-member" || coverage === "un-observer")
+    .map(({ isoAlpha2 }) => isoAlpha2).sort();
+  assert.deepEqual(stateCodes, expectedStates);
+  assert.deepEqual(coverageCounts, {
+    "un-member": 193, "un-observer": 2, "uk-football-association": 4, "territory-football-association": 18, "separate-football-association": 3,
+  });
+  assert.equal(new Set(entries.map(({ id }) => id)).size, 220);
+  assert.equal(new Set(entries.filter(({ footballCode }) => footballCode).map(({ footballCode }) => footballCode)).size, 211);
+  for (const entry of entries) {
+    const resolved = teams.resolveNationalTeam(entry.id);
+    assert.ok(resolved, entry.id);
+    assert.equal(resolved.name, entry.name);
+    assert.equal(resolved.isoAlpha2, entry.isoAlpha2);
+    assert.equal(resolved.isoAlpha3, entry.isoAlpha3);
+    assert.equal(`public${getTeamArtwork(resolved).path}`, entry.activePath);
+  }
+  for (const [query, id] of [
+    [" uk ", "gbr"], ["GB", "gbr"], ["DÉU", "ger"], ["DE", "ger"], ["CHE", "sui"], ["IR", "irn"], ["NÉPÁL", "npl"],
+    ["State of Palestine", "pse"], ["Holy See", "vat"], ["Curaçao", "cuw"], ["Chinese Taipei", "twn"], ["French Polynesia", "pyf"],
+    ["ARU", "abw"], ["XK", "kos"], ["Czech Republic", "cze"], ["Turkey", "tur"],
+  ]) assert.equal(teams.searchNationalTeams(query)[0]?.id, `nation-${id}`);
+});
+
+test("the 186 additional SVGs match the audited assets and keep representative native ratios", () => {
+  const added = manifest.globalFlagCoverage.addedAssets;
+  assert.equal(added.length, 186);
+  assert.deepEqual(readdirSync(new URL("../public/assets/flags/production-world/", import.meta.url)).filter(file => file.endsWith(".svg")).sort(),
+    added.map(({ localPath }) => localPath.split("/").at(-1)).sort());
+  for (const variant of added) {
+    const team = teams.resolveNationalTeam(variant.id)!;
+    const file = readFileSync(new URL(`../${variant.localPath}`, import.meta.url));
+    assert.equal(file.length, variant.bytes, variant.id);
+    assert.equal(sha256(file), variant.sha256, variant.id);
+    assert.match(variant.sourceSha256, /^[a-f0-9]{64}$/);
+    assert.equal(`public${getTeamArtwork(team).path}`, variant.localPath);
+    assert.ok(file.toString("utf8").includes(`viewBox="${variant.viewBox}"`));
+    const [, , width, height] = variant.viewBox.split(" ").map(Number);
+    assert.equal(team.flagGeometry?.width, width);
+    assert.equal(team.flagGeometry?.height, height);
+  }
+  const ratios = new Map([...manifest.importedNativeFlags, ...added].map(({ id, ratio }) => [id, ratio]));
+  for (const [code, ratio] of [
+    ["afg","3:2"], ["irn","7:4"], ["bra","10:7"], ["arg","8:5"], ["jpn","3:2"], ["sui","1:1"],
+    ["npl","23857:29082"], ["qat","28:11"], ["usa","19:10"], ["gbr","2:1"], ["eng","5:3"], ["sco","5:3"],
+    ["wal","5:3"], ["nir","2:1"], ["pse","2:1"], ["vat","1:1"],
+  ]) assert.equal(ratios.get(`nation-${code}`), ratio, code);
+});
+
+test("Nepal's fitted pennants keep their concave outline after project restoration and at every export scale", () => {
+  const store = createEditorStore(cards, catalog);
+  const { actions } = store.getState();
+  actions.setPlayerName("Nepal");
+  actions.setOverallRating(108);
+  actions.setPlayerPosition("CF");
+  actions.addImageLayer({ id: "portrait", assetId: "original", transform: {
+    x: 225, y: 305, scale: 0.85, rotation: 7, flipped: false, crop: { x: 0, y: 0, width: 1, height: 1 },
+  } });
+  actions.selectNation("nation-npl");
+  const snapshot = store.getState().project;
+  const record = { id: ACTIVE_PROJECT, version: RECORD_VERSION, revision: 1, commitId: "nepal", savedAt: 1, snapshot };
+  assert.deepEqual(decodeProjectRecord(record, store.parseProject), record);
+  const geometry = getTeamFlagGeometry(teams.resolveNationalTeam("nation-npl"));
+  assert.ok(geometry?.outline);
+  for (const scale of [1, 2, 3]) {
+    const plan = captureExportPlan(store, scale);
+    assert.deepEqual(plan.flagGeometry, geometry);
+    assert.deepEqual(plan.project.images, snapshot.images);
+    const mark = plan.template.layout.teamMark;
+    assert.equal(getTeamBorder(mark, "nation")?.width, 1.5);
+    const fit = fitTeamMark(mark, geometry, "nation");
+    assert.equal(fit.height, 88);
+    assert.ok(fit.width < fit.height);
+    assert.equal(fit.x + fit.width / 2, 44);
+    const points = getFlagOutlinePoints(fit, geometry.outline);
+    assert.deepEqual(points.slice(0, 2), [fit.x, fit.y]);
+    assert.equal(points[3], points[5]);
+    assert.ok(points[4] < points[2], "The white inset stroke must follow the notch between pennants.");
+  }
 });
 
 test("local national asset schema rejects remote or malformed paths and collisions", () => {

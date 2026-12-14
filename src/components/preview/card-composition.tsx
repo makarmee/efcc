@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import type { SceneContext } from "konva/lib/Context";
-import { Group, Image as KonvaImage, Rect, Text } from "react-konva";
+import { Group, Image as KonvaImage, Line, Rect, Text } from "react-konva";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
+import type { NationalFlagGeometry } from "../../domain/cards/team-catalog.mts";
 import { getTeamMarkSlot, type CardTemplate } from "../../domain/cards/template.mts";
-import { fitTeamMark, getContentClip, getFlagBorderRect, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
+import { fitTeamMark, getContentClip, getFlagBorderRect, getFlagOutlinePoints, getPreviewTextPlacement, getTeamBorder, type PreviewLayer, type TextLayer } from "./preview-model.mts";
 import { cardFontFamily } from "./rendering-assets.mts";
 
 let textContext: CanvasRenderingContext2D | null | undefined;
@@ -45,12 +46,26 @@ export function getCardScene(layers: readonly PreviewLayer[], card: CardDimensio
   });
 }
 
-export function CardComposition({ template, scene, artwork, teamArtwork, teamKind, players, fontsResolved }: {
+function FlagOutlineBorder({ points, width, color }: { points: number[]; width: number; color: string }) {
+  return (
+    <Group clipFunc={(context) => {
+      context.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) context.lineTo(points[i], points[i + 1]);
+      context.closePath();
+    }}>
+      {/* Clipping the centered stroke leaves the configured border width inside the flag. */}
+      <Line id="team-border" points={points} closed stroke={color} strokeWidth={2 * width} />
+    </Group>
+  );
+}
+
+export function CardComposition({ template, scene, artwork, teamArtwork, teamKind, flagGeometry, players, fontsResolved }: {
   template: CardTemplate;
   scene: ReturnType<typeof getCardScene>;
   artwork: Partial<Record<"background" | "frame" | "stars", HTMLImageElement>>;
   teamArtwork?: HTMLImageElement;
   teamKind?: "nation" | "club";
+  flagGeometry?: NationalFlagGeometry;
   players: ReactNode;
   fontsResolved: boolean;
 }) {
@@ -73,7 +88,7 @@ export function CardComposition({ template, scene, artwork, teamArtwork, teamKin
       case "team": {
         const slot = getTeamMarkSlot(layer.layout, teamKind);
         const { x, y, rotation } = slot;
-        const fit = teamArtwork && fitTeamMark(slot, { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight }, teamKind);
+        const fit = teamArtwork && fitTeamMark(slot, flagGeometry ?? { width: teamArtwork.naturalWidth, height: teamArtwork.naturalHeight }, teamKind);
         const border = getTeamBorder(layer.layout, teamKind);
         return (
           <Group key={layer.id} id={layer.id} x={x} y={y} rotation={rotation} listening={false}>
@@ -81,8 +96,9 @@ export function CardComposition({ template, scene, artwork, teamArtwork, teamKin
               width={fit.width + border.width} height={fit.height + border.width}
               stroke={border.color} strokeWidth={border.width} />}
             {fit && <KonvaImage id="team-mark" image={teamArtwork} {...fit} />}
-            {fit && border && teamKind === "nation" && <Rect id="team-border" stroke={border.color}
-              {...getFlagBorderRect(fit, border.width)} />}
+            {fit && border && teamKind === "nation" && (flagGeometry?.outline
+              ? <FlagOutlineBorder points={getFlagOutlinePoints(fit, flagGeometry.outline)} {...border} />
+              : <Rect id="team-border" stroke={border.color} {...getFlagBorderRect(fit, border.width)} />)}
           </Group>
         );
       }

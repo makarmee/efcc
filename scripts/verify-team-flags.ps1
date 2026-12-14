@@ -11,7 +11,10 @@ $viewBox = if ($AspectRatio -eq '1x1') { '0 0 512 512' } else { '0 0 640 480' }
 $allowedTags = 'svg', 'g', 'defs', 'path', 'rect', 'circle', 'ellipse', 'polygon', 'clipPath', 'use', 'marker', 'linearGradient', 'radialGradient', 'stop'
 $allowedAttributes = 'viewBox', 'id', 'd', 'points', 'transform', 'width', 'height', 'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry',
   'fill', 'fill-rule', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'stroke-miterlimit',
-  'clip-path', 'marker-mid', 'markerWidth', 'markerHeight', 'gradientTransform', 'gradientUnits', 'offset', 'stop-color', 'href'
+  'clip-path', 'marker-mid', 'markerWidth', 'markerHeight', 'gradientTransform', 'gradientUnits', 'offset', 'stop-color', 'href',
+  'x1', 'x2', 'y1', 'y2', 'clip-rule', 'clipPathUnits', 'opacity', 'overflow', 'paint-order', 'color', 'stop-opacity',
+  'aria-label', 'stroke-dashoffset', 'shape-rendering', 'image-rendering', 'text-rendering', 'font-family', 'font-size',
+  'font-weight', 'letter-spacing', 'word-spacing'
 $idPattern = '[A-Za-z_][A-Za-z0-9_-]*'
 $settings = [System.Xml.XmlReaderSettings]::new()
 $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
@@ -39,13 +42,14 @@ function Assert-StaticFlag([string]$Markup) {
       [double]$Matches[3] -le 0 -or [double]$Matches[4] -le 0) {
       throw 'Native variants require a positive viewBox.'
     }
-    $viewWidth = [double]$Matches[3]
-    $viewHeight = [double]$Matches[4]
+    $viewWidth = [decimal]$Matches[3]
+    $viewHeight = [decimal]$Matches[4]
     if ($root.HasAttribute('width') -or $root.HasAttribute('height')) {
       $width = $root.GetAttribute('width')
       $height = $root.GetAttribute('height')
-      if ($width -cnotmatch '^[1-9][0-9]*$' -or $height -cnotmatch '^[1-9][0-9]*$' -or
-        [double]$width * $viewHeight -ne [double]$height * $viewWidth) {
+      if ($width -cnotmatch "^$number$" -or $height -cnotmatch "^$number$" -or
+        [decimal]$width -le 0 -or [decimal]$height -le 0 -or
+        [decimal]$width * $viewHeight -ne [decimal]$height * $viewWidth) {
         throw 'Intrinsic dimensions must preserve the native viewBox ratio.'
       }
     }
@@ -82,7 +86,7 @@ function Assert-StaticFlag([string]$Markup) {
           throw 'SVG references must point to local fragments.'
         }
         $references.Add($Matches[1])
-      } elseif ($name -cin @('fill', 'stroke', 'stop-color', 'clip-path', 'marker-mid')) {
+      } elseif ($name -cin @('fill', 'stroke', 'color', 'stop-color', 'clip-path', 'marker-mid')) {
         if ($value -cmatch "^url\(#($idPattern)\)$") { $references.Add($Matches[1]) }
         elseif ($value -cnotmatch '^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$') { throw 'Unsupported SVG paint or reference.' }
       } elseif ($value -notmatch '^[\w\s,().%+\-]+$') {

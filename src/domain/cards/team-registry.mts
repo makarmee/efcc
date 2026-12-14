@@ -10,7 +10,10 @@ function indexEntries<Entry extends TeamEntry>(entries: Entry[]) {
     entry,
     name: normalizeTeamQuery(entry.name),
     association: normalizeTeamQuery(entry.association.name),
-    fields: [entry.name, entry.association.name, entry.association.code, ...(entry.aliases ?? [])].map(normalizeTeamQuery),
+    fields: [
+      entry.name, entry.association.name, entry.association.code, ...(entry.aliases ?? []),
+      ...(entry.kind === "nation" ? [entry.isoAlpha2, entry.isoAlpha3] : []),
+    ].filter((field): field is string => Boolean(field)).map(normalizeTeamQuery),
   })).sort((left, right) => compare(left.name, right.name)
     || compare(left.association, right.association) || compare(left.entry.id, right.entry.id));
   const list = indexed.map(({ entry }) => entry);

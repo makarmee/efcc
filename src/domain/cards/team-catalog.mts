@@ -43,11 +43,21 @@ const teamEntry = {
 export const clubEntrySchema = z.strictObject({
   ...teamEntry, kind: z.literal("club"), asset: teamAsset("club-logo"), league: displayText.optional(),
 });
+const unit = z.number().min(0).max(1);
+const nationalFlagGeometrySchema = z.strictObject({
+  width: z.number().positive(),
+  height: z.number().positive(),
+  outline: z.array(z.strictObject({ x: unit, y: unit })).min(3).readonly().optional(),
+});
+export type NationalFlagGeometry = z.infer<typeof nationalFlagGeometrySchema>;
+
 export const nationalTeamEntrySchema = z.strictObject({
   ...teamEntry, kind: z.literal("nation"), asset: teamAsset("national-flag"),
   squareAsset: teamAsset("national-flag").optional(),
   nativeAsset: teamAsset("national-flag").optional(),
   isoAlpha2: z.string().regex(/^[A-Z]{2}$/).optional(),
+  isoAlpha3: z.string().regex(/^[A-Z]{3}$/).optional(),
+  flagGeometry: nationalFlagGeometrySchema.optional(),
   flagVariant: displayText.optional(),
 });
 export const teamEntrySchema = z.discriminatedUnion("kind", [clubEntrySchema, nationalTeamEntrySchema]);
@@ -57,6 +67,10 @@ export type TeamEntry = z.infer<typeof teamEntrySchema>;
 
 export function getTeamArtwork(entry: TeamEntry) {
   return entry.kind === "nation" ? entry.nativeAsset ?? entry.asset : entry.asset;
+}
+
+export function getTeamFlagGeometry(entry?: TeamEntry) {
+  return entry?.kind === "nation" ? entry.flagGeometry : undefined;
 }
 
 export const teamCatalogSchema = z.strictObject({

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Layer, Stage } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
-import { getTeamArtwork } from "../../domain/cards/team-catalog.mts";
+import { getTeamArtwork, getTeamFlagGeometry } from "../../domain/cards/team-catalog.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
@@ -110,6 +110,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
         }}>
           <Layer id="card-composition" {...getCardClip(template)}>
             <CardComposition template={template} scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined} teamKind={team?.kind}
+              flagGeometry={getTeamFlagGeometry(team)}
               fontsResolved={!managedFonts || fonts?.layers === layers}
               players={playerImages.map(({ layer, asset }) => asset?.status === "ready" && (
                 <PlayerImageNode key={layer.id} layer={layer} dimensions={asset.dimensions} resource={asset.resource}

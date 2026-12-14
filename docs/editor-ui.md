@@ -62,6 +62,8 @@ Open **Browse teams** in the desktop Club / National Team section or the mobile 
 
 Use Up and Down in the search field to move through results. Press Enter to select the active result, or the first result if none is active. Escape closes the search and restores focus to the browse button. The summary shows the team on the card and announces selection changes. Search, browsing mode, and closing the search leave the selection intact. **Clear selection** removes it.
 
+The team browser keeps each mode radio inside its visible label. Previously the desktop radio could be positioned against the document outside the sidebar. The browser scrolled the whole editor to focus it. Clicking a mode or using the radio arrow keys keeps the focus target and the preview in place. The results list resets for the new mode and still scrolls independently during keyboard navigation.
+
 The preview fits one crest or flag inside the template team box and preserves its proportions. The team artwork follows the template layer order. If its image is unavailable, the preview shows an artwork status. The rest of the card remains visible. See the [team assets guide](team-assets.md) for fixture details and asset approval requirements.
 
 ## Player Images

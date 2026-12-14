@@ -2,6 +2,10 @@
 
 **Public release remains blocked.** The tested local editor and production build meet the verified technical checks, and the PNG fallback defect is fixed. Artwork and font redistribution, embedded branding, and approved original club crests remain unresolved. The [QA report](testing-and-optimization.md) records the supported observations. The [SRS matrix](requirements-traceability.md) records coverage requirement by requirement.
 
+## Phase 13.4 local verification
+
+The team browser keeps the preview and sidebar steady when switching modes. The 220 real flags cover all 193 UN members, both observer states, and 25 separately represented football associations. National images load from local SVGs and preserve their source proportions. Release review still covers the depicted flags and variants, the intended distribution markets, and the real crest pack. [Phase 13.4 verification](phase-13.4.md) · [Artwork provenance and notices](team-assets.md)
+
 ## Phase 13.3 local verification
 
 The current galleries contain 28 templates across all four card types and nine frame files. The four Epic and Big Time choices are shared. Existing template and frame records remain resolvable. The SHA-256 baseline covers the supplied artwork, archived rendering assets, fixtures and flags. [Inventory, screenshots, and verification](phase-13.3.md)
