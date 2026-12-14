@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { Plus, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,13 +10,15 @@ export function SiteBrand() {
   );
 }
 
-export function CreateCardLink({ children = "Create Card", className = "" }: {
+export function CreateCardLink({ children = "Create Card", className = "", compact = false }: {
   children?: ReactNode;
   className?: string;
+  compact?: boolean;
 }) {
+  const Icon = compact ? Plus : WandSparkles;
   return (
     <Link href="/editor" prefetch={false} className={`site-button site-button-lime ${className}`}>
-      {children}<ArrowUpRight aria-hidden="true" size={17} />
+      <Icon aria-hidden="true" size={compact ? 16 : 18} /> {children}
     </Link>
   );
 }

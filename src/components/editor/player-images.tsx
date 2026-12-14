@@ -108,9 +108,9 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
       )}
       <div className="flex justify-end gap-1">
         <button type="button" title="Move forward" aria-label={`Move ${label} forward`} disabled={atFront}
-          className={fieldButtonClass} onClick={() => moveImageForward(layer.id)}><ArrowUp aria-hidden="true" size={15} /></button>
+          className={fieldButtonClass} onClick={() => moveImageForward(layer.id)}><ArrowUp aria-hidden="true" size={16} /></button>
         <button type="button" title="Move backward" aria-label={`Move ${label} backward`} disabled={atBack}
-          className={fieldButtonClass} onClick={() => moveImageBackward(layer.id)}><ArrowDown aria-hidden="true" size={15} /></button>
+          className={fieldButtonClass} onClick={() => moveImageBackward(layer.id)}><ArrowDown aria-hidden="true" size={16} /></button>
         <button type="button" title="Remove layer" aria-label={`Remove ${label}`}
           className={`${fieldButtonClass} enabled:hover:border-destructive enabled:hover:text-destructive`}
           onClick={(event) => {
@@ -121,7 +121,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
                 ?? panel?.querySelector<HTMLInputElement>('input[type="file"]:enabled');
               target?.focus();
             });
-          }}><Trash2 aria-hidden="true" size={15} /></button>
+          }}><Trash2 aria-hidden="true" size={16} /></button>
       </div>
     </div>
   );

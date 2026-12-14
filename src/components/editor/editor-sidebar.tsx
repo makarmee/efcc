@@ -41,8 +41,8 @@ export function EditorSidebar({ catalog }: { catalog: TemplateCatalog }) {
         {desktop ? sections.map(({ id, title, icon: Icon, Content }) => (
           <details key={id} open={id === "card" || undefined} className="group border-b border-border/40">
             <summary className="list-none cursor-pointer px-5 py-3.5 hover:bg-background focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
-              <h3 className="flex items-center gap-2.5 text-sm font-semibold">
-                <Icon aria-hidden="true" size={17} className="shrink-0 text-muted group-open:text-primary" />
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <Icon aria-hidden="true" size={18} className="shrink-0 text-muted group-open:text-primary" />
                 <span className="flex-1">{title}</span>
                 <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-muted group-open:rotate-180" />
               </h3>

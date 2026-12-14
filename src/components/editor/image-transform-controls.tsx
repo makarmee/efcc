@@ -8,7 +8,7 @@ import { CropPlayerImage } from "./crop-player-image";
 import { useImageAsset } from "./image-assets-provider";
 import { fieldButtonClass, textInputClass, useFieldInput } from "./use-field-input";
 
-const actionClass = "flex min-h-11 items-center justify-center gap-2 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45";
+const actionClass = "flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-muted/65 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45";
 const fields = [
   { field: "x", label: "Position X", units: "Logical pixels" },
   { field: "y", label: "Position Y", units: "Logical pixels" },
@@ -39,7 +39,7 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
         <button type="button" aria-pressed={layer.transform.flipped}
           className={`${actionClass} aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary`}
           onClick={() => updateImageTransform(layer.id, { flipped: !layer.transform.flipped })}>
-          <FlipHorizontal2 aria-hidden="true" size={15} /> Flip horizontal
+          <FlipHorizontal2 aria-hidden="true" size={16} className="shrink-0" /> Flip horizontal
         </button>
         <button type="button" aria-label="Reset flip" title="Reset flip" disabled={!layer.transform.flipped} className={fieldButtonClass}
           onClick={() => updateImageTransform(layer.id, { flipped: false })}><RotateCcw aria-hidden="true" size={16} /></button>
@@ -47,7 +47,7 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
       <div className="grid grid-cols-2 gap-2">
         <button ref={trigger} type="button" aria-haspopup="dialog" disabled={asset?.status !== "ready"} className={actionClass}
           onClick={() => setCropOpen(true)}>
-          <Crop aria-hidden="true" size={15} /> Crop image
+          <Crop aria-hidden="true" size={16} className="shrink-0" /> Crop image
         </button>
         <button type="button" className={actionClass}
           onClick={() => setImageCrop(layer.id, { x: 0, y: 0, width: 1, height: 1 })}>Reset crop</button>
@@ -99,7 +99,7 @@ function TransformNumber({ id, field, label, units, resetTo }: {
         <button type="button" aria-label={`Reset ${label}`} title={`Reset ${label}`} disabled={resetTo === undefined}
           className={fieldButtonClass}
           onClick={() => { if (resetTo !== undefined) change(String(resetTo)); }}>
-          <RotateCcw aria-hidden="true" size={14} />
+          <RotateCcw aria-hidden="true" size={16} />
         </button>
       </div>
       <p id={`${inputId}-units`} className="text-xs text-muted">{units}</p>

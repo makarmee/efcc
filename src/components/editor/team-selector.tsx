@@ -62,9 +62,9 @@ export function TeamSelector() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button ref={toggle} type="button" aria-expanded={open} aria-controls={open ? id : undefined}
-          className={`${buttonClass} flex items-center gap-2`} onClick={() => { setError(""); setOpen(!open); }}>
+          className={`${buttonClass} flex items-center gap-1.5`} onClick={() => { setError(""); setOpen(!open); }}>
           {open ? "Close team search" : "Browse teams"}
-          <ChevronDown aria-hidden="true" size={15} className={open ? "rotate-180" : undefined} />
+          <ChevronDown aria-hidden="true" size={16} className={open ? "rotate-180" : undefined} />
         </button>
         {selection && <button type="button" className={buttonClass}
           onClick={() => { clearTeamSelection(); setError(""); toggle.current?.focus(); }}>Clear selection</button>}

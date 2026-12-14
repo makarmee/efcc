@@ -18,7 +18,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <p>eFootball Card Creator</p>
           </div>
           <SiteFooterLinks />
-          <a href={developerProfile} className="site-credit"><ExternalLink aria-hidden="true" size={18} /> Mahdi on GitHub</a>
+          <a href={developerProfile} className="site-credit">Mahdi on GitHub <ExternalLink aria-hidden="true" size={16} /></a>
           <p className="site-footer-note">{unofficialProject}</p>
         </div>
       </footer>

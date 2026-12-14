@@ -112,7 +112,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
           setShareAvailable(canSharePng(navigator, window.isSecureContext));
           dialog.current.showModal();
           heading.current?.focus();
-        }}><Download aria-hidden="true" size={16} /> Export</button>
+        }}><Download aria-hidden="true" size={18} className="shrink-0" /> Export</button>
       <dialog id={id} ref={dialog} aria-labelledby={`${id}-title`} onClose={close}
         className="m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border/60 bg-surface p-0 text-foreground shadow-xl backdrop:bg-zinc-950/60">
         <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col">
@@ -169,10 +169,10 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
             <button type="button" onClick={() => dialog.current?.close()} className={secondary}>Close</button>
             {canShare && <button type="button" disabled={blocked || status.busy || sharing}
               onClick={() => { if (status.result) void share(); else void exporter.generate(scale); }} className={secondary}>
-              <Share2 aria-hidden="true" size={16} /> {status.result ? "Share PNG" : "Prepare to share"}
+              <Share2 aria-hidden="true" size={18} className="shrink-0" /> {status.result ? "Share PNG" : "Prepare to share"}
             </button>}
             <button type="button" disabled={blocked || status.busy || sharing} onClick={() => { void download(); }} className={primary}>
-              <Download aria-hidden="true" size={16} /> Download PNG
+              <Download aria-hidden="true" size={18} className="shrink-0" /> Download PNG
             </button>
           </footer>
         </div>

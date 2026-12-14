@@ -60,7 +60,7 @@ export function PreviewWorkspace() {
           </div>
           <button type="button" aria-label="Fit to view" title="Fit to view" disabled={!ready}
             onClick={() => setPreviewZoom(FIT_ZOOM)}
-            className="flex min-h-11 items-center gap-2 rounded-control border border-border/60 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45">
+            className="flex min-h-11 items-center gap-1.5 rounded-control border border-border/60 bg-surface px-3 text-sm font-medium enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-45">
             <Focus aria-hidden="true" size={16} /> Fit
           </button>
         </div>

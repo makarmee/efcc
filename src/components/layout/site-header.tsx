@@ -35,7 +35,7 @@ export function SiteHeader() {
         <nav aria-label="Main navigation" className="site-nav site-desktop-nav"><SiteLinks links={mainLinks} /></nav>
         <div className="site-header-actions">
           <div className="site-desktop-theme"><ThemeSwitcher /></div>
-          <CreateCardLink />
+          <CreateCardLink compact />
           <details className="site-mobile-menu" ref={menu}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !menu.current?.open) return;
@@ -43,7 +43,7 @@ export function SiteHeader() {
               summary.current?.focus();
             }}>
             <summary className="site-menu-button" ref={summary}>
-              <Menu aria-hidden="true" size={21} />
+              <Menu aria-hidden="true" size={20} />
               <span className="sr-only">Menu</span>
             </summary>
             <div className="site-mobile-panel">

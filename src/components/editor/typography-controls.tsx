@@ -19,7 +19,7 @@ export function TypographyControls() {
     <div className="grid min-w-0 gap-3">
       <div className="flex justify-end">
         <button type="button" onClick={() => resetAll()} className={resetClass}>
-          <RotateCcw aria-hidden="true" size={14} /> Reset all font sizes
+          <RotateCcw aria-hidden="true" size={16} /> Reset all font sizes
         </button>
       </div>
       {TEXT_FIELDS.map((field) => {
@@ -92,7 +92,7 @@ function FontSizeControl({ field, limits }: {
           </label>
           <button type="button" aria-label={`Reset ${label.toLowerCase()} font size`} className={resetClass}
             onClick={() => { reset(field); clear(); }}>
-            <RotateCcw aria-hidden="true" size={13} /> Reset
+            <RotateCcw aria-hidden="true" size={16} /> Reset
           </button>
         </div>
         <p id={`${id}-limits`} className="mt-1.5 text-xs text-muted">

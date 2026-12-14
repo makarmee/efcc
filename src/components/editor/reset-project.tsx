@@ -23,7 +23,7 @@ export function ResetProject() {
         }}
         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-border/60 bg-surface px-3 text-sm font-medium text-muted hover:border-destructive/60 hover:text-destructive"
       >
-        <RotateCcw aria-hidden="true" size={16} /> Reset All
+        <RotateCcw aria-hidden="true" size={18} /> Reset All
       </button>
       <dialog
         ref={dialog} id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}

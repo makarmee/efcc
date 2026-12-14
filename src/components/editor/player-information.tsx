@@ -65,7 +65,7 @@ function OverallRating() {
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2">
         <button type="button" aria-label="Decrease overall rating" disabled={rating === null || rating <= min}
           onClick={() => changeRating(String((rating ?? min) - 1))} className={fieldButtonClass}>
-          <Minus aria-hidden="true" size={17} />
+          <Minus aria-hidden="true" size={16} />
         </button>
         <input id={id} type="text" inputMode="numeric" value={active?.value ?? rating ?? ""}
           aria-required="true" aria-invalid={Boolean(active?.error)}
@@ -74,7 +74,7 @@ function OverallRating() {
           {...bindText(changeRating)} />
         <button type="button" aria-label="Increase overall rating" disabled={rating !== null && rating >= max}
           onClick={() => changeRating(String(rating === null ? min : rating + 1))} className={fieldButtonClass}>
-          <Plus aria-hidden="true" size={17} />
+          <Plus aria-hidden="true" size={16} />
         </button>
       </div>
       <p id={`${id}-hint`} className="text-xs text-muted">{min}–{max} · Whole numbers</p>

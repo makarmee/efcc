@@ -1,4 +1,4 @@
-import { ArrowRight, Download, Flag, ImagePlus, LayoutTemplate, Layers, ShieldCheck, SlidersHorizontal, Undo2 } from "lucide-react";
+import { BookOpen, Download, Flag, ImagePlus, LayoutTemplate, Layers, ShieldCheck, SlidersHorizontal, Undo2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { CreateCardLink } from "../../components/layout/site-brand";
@@ -44,7 +44,7 @@ export default function HomePage() {
             <p>Create custom eFootball-inspired player cards in a free browser editor. Bring a portrait and make the card yours.</p>
             <div className="site-hero-actions">
               <CreateCardLink>Create your card</CreateCardLink>
-              <Link href="/help" className="site-button site-button-hero">How it works <ArrowRight aria-hidden="true" size={17} /></Link>
+              <Link href="/help" className="site-button site-button-hero"><BookOpen aria-hidden="true" size={18} /> How it works</Link>
             </div>
             <p className="site-hero-note"><ShieldCheck aria-hidden="true" size={16} /> Free to use · No account required</p>
           </div>
@@ -100,7 +100,7 @@ export default function HomePage() {
         <div className="site-section-heading">
           <h2 id="workflow">From portrait to card</h2>
           <p>Five steps take you from a blank card to a finished PNG.</p>
-          <Link href="/help" className="site-text-link">Read the illustrated guide <ArrowRight aria-hidden="true" size={16} /></Link>
+          <Link href="/help" className="site-text-link"><BookOpen aria-hidden="true" size={16} /> Read the illustrated guide</Link>
         </div>
         <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
       </section>

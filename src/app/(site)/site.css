@@ -70,7 +70,7 @@
 }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--site-blue); background: var(--site-blue-tint); }
 .site-header-actions { display: flex; align-items: center; gap: .7rem; margin-left: auto; }
-.site-header .site-button { font-size: .875rem; padding-inline: .85rem; white-space: nowrap; }
+.site-header .site-button { gap: .375rem; font-size: .875rem; padding-inline: .85rem; white-space: nowrap; }
 .site-mobile-menu { display: none; }
 .site-menu-button {
   display: grid;
@@ -131,7 +131,7 @@
   background: color-mix(in srgb, var(--site-blue) 88%, var(--site-ink));
   border-color: var(--site-blue);
 }
-.site-button svg { flex: none; }
+.site-button svg, .site-text-link svg, .site-credit svg { flex: none; }
 
 .site-hero {
   --hero-surface: var(--site-paper);
@@ -241,7 +241,7 @@
 .site-final-panel { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1.4rem, 4vw, 3rem); border-radius: .9rem; background: linear-gradient(125deg, #14223a, #1c3155); color: #f1f5ff; }
 .site-final p { color: #c5d3ec; }
 .site-final .site-button { flex: none; }
-.site-text-link { display: inline-flex; align-items: center; width: fit-content; gap: .3rem; margin-top: .8rem; color: var(--site-blue); font-weight: 750; text-underline-offset: .23em; }
+.site-text-link { display: inline-flex; align-items: center; width: fit-content; gap: .375rem; margin-top: .8rem; color: var(--site-blue); font-weight: 750; text-underline-offset: .23em; }
 .site-text-link:hover { text-decoration: underline; }
 
 .site-footer { background: var(--site-panel); border-top: 1px solid var(--site-line); }
@@ -250,7 +250,7 @@
 .site-footer nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-self: start; }
 .site-footer nav a, .site-credit { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--site-muted); font-size: .88rem; font-weight: 650; }
 .site-footer nav a:hover, .site-footer nav a[aria-current="page"], .site-credit:hover { color: var(--site-blue); text-decoration: underline; text-underline-offset: .2em; }
-.site-credit { gap: .45rem; }
+.site-credit { gap: .375rem; }
 .site-footer-note { grid-column: 1 / -1; border-top: 1px solid var(--site-line); padding-top: 1rem; }
 
 .site-page-heading { background: var(--site-tint); border-bottom: 1px solid var(--site-line); }

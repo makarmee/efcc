@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { House } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
@@ -24,7 +24,7 @@ export function EditorHeader({ restoring, saveBeforeLeaving }: {
           }).finally(() => { leaving.current = false; });
         }}>
         <div className="grid size-9 shrink-0 place-items-center rounded-control bg-primary text-primary-foreground">
-          <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
+          <House aria-hidden="true" size={20} />
         </div>
         <div className="min-w-0">
           <h1 className="text-lg leading-none font-bold tracking-tight">EFCC</h1>
