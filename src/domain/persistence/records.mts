@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { idSchema } from "../cards/card-rules.mts";
 import { EDITOR_SCHEMA_VERSION, type EditorState } from "../cards/editor-state.mts";
+import { imageAssetIds } from "../cards/player-image.mts";
+import { ALPHA_MASK_MIME_TYPE } from "../images/alpha-mask.mts";
 import { MAX_PLAYER_IMAGE_BYTES, PLAYER_IMAGE_LIMITS, PLAYER_IMAGE_MIME_TYPES } from "../images/player-image-file.mts";
 
 export const DATABASE_NAME = "efcc";
@@ -18,17 +20,21 @@ const projectRecordSchema = z.strictObject({
   snapshot: z.unknown(),
 });
 
-export const assetRecordSchema = z.strictObject({
+const assetFields = {
   id: idSchema,
   name: z.string().min(1),
-  mimeType: z.enum(PLAYER_IMAGE_MIME_TYPES),
   dimensions: z.strictObject({
     width: positiveInteger.max(PLAYER_IMAGE_LIMITS.maxSide),
     height: positiveInteger.max(PLAYER_IMAGE_LIMITS.maxSide),
   }).refine(({ width, height }) => width * height <= PLAYER_IMAGE_LIMITS.maxPixels),
   blob: z.custom<Blob>((value) => typeof Blob !== "undefined" && value instanceof Blob
     && value.size > 0 && value.size <= MAX_PLAYER_IMAGE_BYTES),
-});
+};
+
+export const assetRecordSchema = z.union([
+  z.strictObject({ ...assetFields, mimeType: z.enum(PLAYER_IMAGE_MIME_TYPES) }),
+  z.strictObject({ ...assetFields, mimeType: z.literal(ALPHA_MASK_MIME_TYPE), sourceId: idSchema }),
+]);
 
 export type AssetRecord = z.infer<typeof assetRecordSchema>;
 export type ProjectRecord = Omit<z.infer<typeof projectRecordSchema>, "snapshot"> & { snapshot: EditorState };
@@ -46,7 +52,7 @@ export class PersistenceError extends Error {
 }
 
 export function assetIds(project: EditorState) {
-  return [...new Set(project.images.map(({ assetId }) => assetId))];
+  return [...imageAssetIds(project.images)];
 }
 
 export function recordRevision(raw: unknown, exists = raw !== undefined): Revision {

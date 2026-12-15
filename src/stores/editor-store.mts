@@ -69,6 +69,7 @@ type EditorActions = {
   moveImageBackward: EditorAction<[id: string]>;
   updateImageTransform: EditorAction<[id: string, patch: TransformPatch, group?: HistoryGroup]>;
   setImageCrop: EditorAction<[id: string, crop: ImageCrop]>;
+  setImageMask: EditorAction<[id: string, maskId: string | undefined]>;
   resetImageTransform: EditorAction<[id: string]>;
   setFontSize: EditorAction<[field: TextField, size: number, group?: HistoryGroup]>;
   resetFontSize: EditorAction<[field: TextField]>;
@@ -235,7 +236,7 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       const proposed = options.finishGroup ? finishHistoryGroup(recorded, capacity) : recorded;
       const nextHistory = proposed === history && next.images === project.images
         ? history : fitHistoryAssets(proposed, next, assets);
-      if (!nextHistory) return { status: "history-error", message: "This edit exceeds the session image budget. Remove a layer or use a smaller PNG." };
+      if (!nextHistory) return { status: "history-error", message: "This edit exceeds the session image budget. Remove a layer or use a smaller image." };
       if (options.invalidate) projectEpoch++;
       const sameUi = shallow(ui, nextUi);
       if (unchanged && sameUi && history === nextHistory) return NOOP;
@@ -431,6 +432,18 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       setImageCrop(id, crop) {
         const parsed = imageCropSchema.safeParse(crop);
         return parsed.success ? changeTransform(id, (transform) => ({ ...transform, crop: parsed.data })) : invalid(parsed.error);
+      },
+      setImageMask(id, maskId) {
+        const { project } = get();
+        const layer = project.images.find((image) => image.id === id);
+        if (!layer) return missing("imageId", "The image layer does not exist.");
+        if (layer.maskId === maskId) return NOOP;
+        const unmasked = { id: layer.id, assetId: layer.assetId, transform: layer.transform };
+        const replacement = maskId === undefined ? unmasked : { ...unmasked, maskId };
+        const candidate = { ...project, images: project.images.map((image) => image === layer ? replacement : image) };
+        const problem = assets?.checkRestore(candidate);
+        if (problem) return { status: "history-error", message: problem };
+        return commitProject(candidate);
       },
       resetImageTransform(id) {
         const template = currentTemplate();

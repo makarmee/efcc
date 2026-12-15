@@ -6,13 +6,12 @@ import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { useImageAsset, useImageRuntime } from "./image-assets-provider";
 import { ImageTransformControls } from "./image-transform-controls";
-import { PlayerImageEditor } from "./player-image-editor";
 import { PlayerImageThumbnail } from "./player-image-thumbnail";
 import { fieldButtonClass } from "./use-field-input";
 
 const acceptedImages = [...PLAYER_IMAGE_MIME_TYPES, ".png", ".jpeg", ".jpg", ".webp"].join(",");
 
-export function PlayerImages() {
+export function PlayerImages({ onEdit }: { onEdit: (id: string) => void }) {
   const id = useId();
   const runtime = useImageRuntime();
   const upload = useSyncExternalStore(runtime.subscribeUpload, runtime.uploadState, runtime.uploadState);
@@ -74,7 +73,7 @@ export function PlayerImages() {
           <p className="text-xs text-muted">Front to back</p>
           {images.toReversed().map((layer, index) => (
             <ImageLayerRow key={layer.id} layer={layer} name={`${id}-layer`} order={index}
-              atFront={index === 0} atBack={index === images.length - 1} selected={active?.id === layer.id} />
+              atFront={index === 0} atBack={index === images.length - 1} selected={active?.id === layer.id} onEdit={onEdit} />
           ))}
         </fieldset>
       )}
@@ -83,12 +82,12 @@ export function PlayerImages() {
   );
 }
 
-function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
-  layer: PlayerImage; name: string; order: number; atFront: boolean; atBack: boolean; selected: boolean;
+function ImageLayerRow({ layer, name, order, atFront, atBack, selected, onEdit }: {
+  layer: PlayerImage; name: string; order: number; atFront: boolean; atBack: boolean; selected: boolean; onEdit: (id: string) => void;
 }) {
   const asset = useImageAsset(layer.assetId);
+  const renderAsset = useImageAsset(layer.maskId ?? layer.assetId);
   const runtime = useImageRuntime();
-  const [editing, setEditing] = useState(false);
   const { selectImage, removeImageLayer, moveImageBackward, moveImageForward } = useEditorStore((state) => state.actions);
   const label = asset?.name ?? `Image layer ${order + 1}`;
   return (
@@ -97,25 +96,25 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
         <input name={name} type="radio" className="peer sr-only" checked={selected} aria-label={`Select ${label}, layer ${order + 1}`}
           onChange={() => selectImage(layer.id)} />
         <span className="flex min-h-12 min-w-0 items-center gap-2 rounded-control peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-primary">
-          <PlayerImageThumbnail assetId={layer.assetId} />
+          <PlayerImageThumbnail assetId={layer.maskId ?? layer.assetId} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium" title={label}>{label}</span>
-            {asset?.status !== "ready" && <span className="block text-xs text-muted">{asset?.status === "loading" ? "Loading" : "Image unavailable"}</span>}
+            {renderAsset?.status !== "ready" && <span className="block text-xs text-muted">{renderAsset?.status === "loading" ? "Loading" : "Image unavailable"}</span>}
           </span>
           {selected && <Check aria-hidden="true" size={16} className="mr-1 shrink-0 text-primary" />}
         </span>
       </label>
-      {asset?.status === "error" && (
+      {renderAsset?.status === "error" && (
         <div className="grid gap-1 px-1 text-xs">
-          <p role="status" className="text-destructive">{asset.message}</p>
+          <p role="status" className="text-destructive">{renderAsset.message}</p>
           <button type="button" className="ui-button justify-self-start px-2 text-xs"
-            onClick={() => runtime.retry(layer.assetId)}>Retry preview</button>
+            onClick={() => runtime.retry(layer.maskId ?? layer.assetId)}>Retry preview</button>
         </div>
       )}
       <div className="flex justify-end gap-1">
         <button type="button" aria-label={`Edit ${label}, layer ${order + 1}`} aria-haspopup="dialog"
           disabled={asset?.status !== "ready"} className={`${fieldButtonClass} ui-tooltip-anchor`}
-          onClick={() => setEditing(true)}>
+          onClick={() => onEdit(layer.id)}>
           <SquarePen aria-hidden="true" size={16} />
           <ControlTooltip align="end" above>Edit image</ControlTooltip>
         </button>
@@ -144,7 +143,6 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
           <ControlTooltip align="end" above>Remove layer</ControlTooltip>
         </button>
       </div>
-      {editing && asset?.status === "ready" && <PlayerImageEditor key={asset.id} layer={layer} asset={asset} close={() => setEditing(false)} />}
     </div>
   );
 }

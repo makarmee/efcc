@@ -1,8 +1,10 @@
 import { ChevronDown, Flag, ImagePlus, Settings2, Type, UserRound } from "lucide-react";
-import { useId, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useId, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { CardConfiguration } from "./card-configuration";
+import { useImageAsset } from "./image-assets-provider";
+import { PlayerImageEditor } from "./player-image-editor";
 import { PlayerInformation } from "./player-information";
 import { PlayerImages } from "./player-images";
 import { ResetProject } from "./reset-project";
@@ -30,6 +32,9 @@ const serverLayout = () => false;
 export function EditorSidebar({ catalog }: { catalog: TemplateCatalog }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, serverLayout);
   const heading = useId();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const layer = useEditorStore((state) => state.project.images.find(({ id }) => id === editingId));
+  const asset = useImageAsset(layer?.assetId ?? "");
 
   return (
     <aside aria-labelledby={heading} className="flex min-w-0 flex-col border-t border-border bg-surface lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:border-t-0 lg:border-r">
@@ -47,19 +52,20 @@ export function EditorSidebar({ catalog }: { catalog: TemplateCatalog }) {
                 <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-muted group-open:rotate-180" />
               </h3>
             </summary>
-            <div className="px-5 pt-1 pb-5"><Content /></div>
+            <div className="px-5 pt-1 pb-5">{id === "images" ? <PlayerImages onEdit={setEditingId} /> : <Content />}</div>
           </details>
-        )) : <EditorTabs />}
+        )) : <EditorTabs onEdit={setEditingId} />}
       </div>
       <div className="border-t border-border bg-surface px-4 py-3 sm:px-5 lg:shrink-0 lg:py-4">
         <ResetProject />
       </div>
       <SelectionConflictDialog catalog={catalog} />
+      {layer && asset?.status === "ready" && <PlayerImageEditor key={layer.id} layer={layer} asset={asset} close={() => setEditingId(null)} />}
     </aside>
   );
 }
 
-function EditorTabs() {
+function EditorTabs({ onEdit }: { onEdit: (id: string) => void }) {
   const prefix = useId();
   const requestedTab = useEditorStore((state) => state.ui.activeTab);
   const setActiveTab = useEditorStore((state) => state.actions.setActiveTab);
@@ -101,7 +107,7 @@ function EditorTabs() {
         <section key={id} role="tabpanel" hidden={active.id !== id} tabIndex={id === "card" ? undefined : 0}
           id={`${prefix}-panel-${id}`} aria-labelledby={`${prefix}-tab-${id}`} className="px-4 py-4 sm:px-5">
           <h3 className="mb-3 text-sm">{title}</h3>
-          {active.id === id && <Content />}
+          {active.id === id && (id === "images" ? <PlayerImages onEdit={onEdit} /> : <Content />)}
         </section>
       ))}
     </>

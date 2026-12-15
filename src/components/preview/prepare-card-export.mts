@@ -9,8 +9,8 @@ type ReadyImage = Extract<RuntimeImage, { status: "ready" }>;
 export function playerImageIssues(
   project: ExportPlan["project"], get: (id: string) => RuntimeImage | undefined,
 ) {
-  return [...new Set(project.images.map(({ assetId }, index) => {
-    const asset = get(assetId);
+  return [...new Set(project.images.map(({ assetId, maskId }, index) => {
+    const asset = get(maskId ?? assetId);
     if (!asset) return `Player image ${index + 1} is missing. Remove and re-add that layer.`;
     if (asset.status === "error") return `Could not decode "${asset.name}". Preparing the PNG again will retry that image.`;
   }).filter((message): message is string => Boolean(message)))];
@@ -18,7 +18,7 @@ export function playerImageIssues(
 
 function waitForPlayers(project: ExportPlan["project"], runtime: EditorImageRuntime, signal: AbortSignal) {
   return new Promise<{ layer: PlayerImage; asset: ReadyImage }[]>((resolve, reject) => {
-    for (const { assetId } of project.images) runtime.retry(assetId);
+    for (const { assetId, maskId } of project.images) runtime.retry(maskId ?? assetId);
     const { images } = project;
     const unsubscribe = runtime.subscribe(read);
     function finish() {
@@ -37,7 +37,7 @@ function waitForPlayers(project: ExportPlan["project"], runtime: EditorImageRunt
         return;
       }
       const ready = images.flatMap((layer) => {
-        const asset = runtime.get(layer.assetId);
+        const asset = runtime.get(layer.maskId ?? layer.assetId);
         return asset?.status === "ready" ? [{ layer, asset }] : [];
       });
       if (ready.length === images.length) {

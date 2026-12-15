@@ -89,8 +89,8 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const { width, height } = template.dimensions;
   const scene = getCardScene(layers, template.dimensions);
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
-  const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.assetId) }));
-  const activeAsset = activeImage && registry.get(activeImage.assetId);
+  const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.maskId ?? layer.assetId) }));
+  const activeAsset = activeImage && registry.get(activeImage.maskId ?? activeImage.assetId);
   const teamFailed = teamArtwork?.image === null;
   const teamNotice = team && !teamArtwork ? `Loading artwork for ${team.name}…` : undefined;
   const missingImages = playerImages.filter(({ asset }) => !asset || asset.status === "error");

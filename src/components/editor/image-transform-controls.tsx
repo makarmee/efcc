@@ -20,7 +20,7 @@ const fields = [
 export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   const template = useEditorStore((state, select) => select.template(state));
   const { updateImageTransform, setImageCrop, resetImageTransform } = useEditorStore((state) => state.actions);
-  const asset = useImageAsset(layer.assetId);
+  const asset = useImageAsset(layer.maskId ?? layer.assetId);
   const trigger = useRef<HTMLButtonElement>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const defaults = template && createDefaultImageTransform(template.dimensions, template.layout.imageAnchor);

@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { CardDimensions } from "../../domain/cards/card-rules.mts";
+import { readAlphaMask } from "../../domain/images/alpha-mask.mts";
+import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
+import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
+
+export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
+
+export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, interactive, onSession, onDrawing, onError }: {
+  source: CanvasImageSource;
+  dimensions: CardDimensions;
+  initialMask?: Blob;
+  name: string;
+  zoom: number;
+  mode: BrushMode | "pan";
+  brush: BrushSettings;
+  interactive: boolean;
+  onSession: (session: MaskPreviewSession | undefined) => void;
+  onDrawing: (drawing: boolean) => void;
+  onError: (message: string) => void;
+}) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cursor = useRef<HTMLSpanElement>(null);
+  const session = useRef<MaskPreviewSession>(null);
+  const pointer = useRef<number | null>(null);
+  const pan = useRef<{ id: number; x: number; y: number; left: number; top: number }>(null);
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  const fitted = fitPlayerImage(dimensions, area);
+  const scale = Math.min(1, 1024 / Math.max(dimensions.width, dimensions.height));
+  const width = Math.max(1, Math.round(dimensions.width * scale));
+  const height = Math.max(1, Math.round(dimensions.height * scale));
+  const canDraw = interactive && mode !== "pan";
+
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setArea({ width: Math.max(0, width - 24), height: Math.max(0, height - 24) });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    element.width = width;
+    element.height = height;
+    const preview = element.getContext("2d");
+    const backing = document.createElement("canvas");
+    backing.width = dimensions.width;
+    backing.height = dimensions.height;
+    const context = backing.getContext("2d");
+    const controller = new AbortController();
+    let frame: number | undefined;
+
+    async function open() {
+      if (!context || !preview) throw new Error("Could not create the image editor canvas.");
+      const initial = initialMask && new Uint8Array(dimensions.width * dimensions.height);
+      if (initialMask && initial) await readAlphaMask(initialMask, dimensions, (bytes, offset) => initial.set(bytes, offset), controller.signal);
+      controller.signal.throwIfAborted();
+      const mask = createBrushMask(dimensions, initial);
+      const pixels = context.createImageData(MASK_TILE_SIDE, MASK_TILE_SIDE);
+
+      function draw() {
+        frame = undefined;
+        for (const tile of mask.takeDirty()) {
+          for (let y = 0; y < tile.height; y++) {
+            const start = (tile.y + y) * dimensions.width + tile.x;
+            for (let x = 0; x < tile.width; x++) pixels.data[(y * MASK_TILE_SIDE + x) * 4 + 3] = mask.alpha[start + x];
+          }
+          context!.putImageData(pixels, tile.x, tile.y, 0, 0, tile.width, tile.height);
+        }
+        preview!.clearRect(0, 0, width, height);
+        preview!.drawImage(source, 0, 0, width, height);
+        preview!.globalCompositeOperation = "destination-out";
+        preview!.drawImage(backing, 0, 0, width, height);
+        preview!.globalCompositeOperation = "source-over";
+      }
+
+      const editor = { mask, refresh() { if (frame === undefined) frame = requestAnimationFrame(draw); } };
+      draw();
+      session.current = editor;
+      onSession(editor);
+    }
+
+    void open().catch((error: unknown) => {
+      if (!controller.signal.aborted) onError(error instanceof Error ? error.message : "Could not open the image mask.");
+    });
+    return () => {
+      controller.abort();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      session.current = null;
+      pointer.current = null;
+      pan.current = null;
+      backing.width = backing.height = 0;
+      element.width = element.height = 0;
+      onSession(undefined);
+    };
+  }, [source, dimensions, initialMask, width, height, onSession, onError]);
+
+  function locate(event: { clientX: number; clientY: number }, rect: DOMRect) {
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const margin = brush.size;
+    return {
+      x: Math.max(-margin, Math.min(dimensions.width + margin, x * dimensions.width)),
+      y: Math.max(-margin, Math.min(dimensions.height + margin, y * dimensions.height)),
+    };
+  }
+
+  function showCursor(event: PointerEvent<HTMLCanvasElement>, rect: DOMRect) {
+    if (!cursor.current) return;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    cursor.current.hidden = x < 0 || x > rect.width || y < 0 || y > rect.height;
+    cursor.current.style.left = `${x}px`;
+    cursor.current.style.top = `${y}px`;
+  }
+
+  function track(event: PointerEvent<HTMLCanvasElement>) {
+    const drag = pan.current;
+    if (drag?.id === event.pointerId && scroller.current) {
+      scroller.current.scrollTo(drag.left + drag.x - event.clientX, drag.top + drag.y - event.clientY);
+      return;
+    }
+    if (!canDraw || (pointer.current !== null && pointer.current !== event.pointerId)) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    showCursor(event, rect);
+    if (pointer.current !== event.pointerId || !session.current) return;
+    const coalesced = event.nativeEvent.getCoalescedEvents?.();
+    for (const sample of coalesced?.length ? coalesced : [event.nativeEvent]) session.current.mask.extend(locate(sample, rect));
+    session.current.refresh();
+  }
+
+  function finish(event: PointerEvent<HTMLCanvasElement>, cancel = false) {
+    if (pan.current?.id === event.pointerId) {
+      pan.current = null;
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      return;
+    }
+    if (pointer.current !== event.pointerId) return;
+    if (!cancel) track(event);
+    pointer.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    session.current?.mask.finish(cancel);
+    session.current?.refresh();
+    if (cursor.current && (cancel || event.pointerType === "touch")) cursor.current.hidden = true;
+    onDrawing(false);
+  }
+
+  return (
+    <div ref={viewport} className="asset-checkerboard relative min-h-0 min-w-0 bg-background">
+      <div ref={scroller} role="region" aria-label="Image preview" tabIndex={zoom > 1 ? 0 : undefined}
+        className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-2">
+        <div className="grid min-h-full w-max min-w-full place-items-center p-3">
+          <div className="relative" style={{ width: fitted.width * zoom, height: fitted.height * zoom }}>
+            <canvas ref={canvas} role="img" tabIndex={-1} aria-label={`Player image preview, ${name}`} width={width} height={height}
+              className={`block size-full max-w-none select-none ${canDraw ? "touch-none cursor-none" : mode === "pan" ? "cursor-grab active:cursor-grabbing" : ""}`}
+              onPointerDown={(event) => {
+                const editor = session.current;
+                if (!interactive || !editor || !event.isPrimary || event.button !== 0 || pointer.current !== null || pan.current) return;
+                if (mode === "pan") {
+                  const view = scroller.current;
+                  if (!view || event.pointerType === "touch") return;
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: view.scrollLeft, top: view.scrollTop };
+                  return;
+                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                event.preventDefault();
+                event.currentTarget.focus({ preventScroll: true });
+                event.currentTarget.setPointerCapture(event.pointerId);
+                pointer.current = event.pointerId;
+                editor.mask.begin(locate(event, rect), mode, brush);
+                editor.refresh();
+                showCursor(event, rect);
+                onDrawing(true);
+              }}
+              onPointerMove={track} onPointerUp={(event) => finish(event)}
+              onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
+              onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }} />
+            {canDraw && <span ref={cursor} hidden aria-hidden="true"
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_0_1px_black]"
+              style={{ width: `${brush.size / dimensions.width * 100}%`, height: `${brush.size / dimensions.height * 100}%` }} />}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

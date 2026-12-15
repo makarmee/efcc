@@ -1,5 +1,6 @@
 import { shallow } from "zustand/vanilla/shallow";
 import type { EditorState } from "../domain/cards/editor-state.mts";
+import { imageAssetIds } from "../domain/cards/player-image.mts";
 
 export const DEFAULT_HISTORY_CAPACITY = 50;
 export type HistoryGroup = symbol;
@@ -33,7 +34,7 @@ export function sameImageLayers(previous: EditorState["images"], next: EditorSta
     const other = next[index];
     if (image === other) return true;
     const { crop, ...transform } = other.transform;
-    return image.id === other.id && image.assetId === other.assetId
+    return image.id === other.id && image.assetId === other.assetId && image.maskId === other.maskId
       && shallow(image.transform.crop, crop)
       && shallow(image.transform, { ...transform, crop: image.transform.crop });
   }));
@@ -68,7 +69,7 @@ export function recordProject(history: EditorHistory, before: EditorState, next:
 export function getHistoryAssetIds({ past, future, group }: EditorHistory) {
   const ids = new Set<string>();
   for (const project of [...past, ...future, ...(group ? [group.before] : [])]) {
-    for (const { assetId } of project.images) ids.add(assetId);
+    for (const id of imageAssetIds(project.images)) ids.add(id);
   }
   return ids;
 }
@@ -87,11 +88,11 @@ export function fitHistoryAssets(history: EditorHistory, project: EditorState, p
     }
   }
   function account(snapshot: EditorState) {
-    for (const { assetId } of snapshot.images) retain(assetId);
+    for (const id of imageAssetIds(snapshot.images)) retain(id);
   }
   function discard(snapshot: EditorState) {
-    for (const { assetId } of snapshot.images) {
-      const entry = sizes.get(assetId);
+    for (const id of imageAssetIds(snapshot.images)) {
+      const entry = sizes.get(id);
       if (entry && --entry.owners === 0) total -= entry.bytes;
     }
   }

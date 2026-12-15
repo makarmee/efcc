@@ -35,6 +35,7 @@ function sameAsset(raw: unknown, original: AssetRecord) {
   if (!result.success) return false;
   const saved = result.data;
   return saved.id === original.id && saved.name === original.name && saved.mimeType === original.mimeType
+    && ("sourceId" in saved ? saved.sourceId : undefined) === ("sourceId" in original ? original.sourceId : undefined)
     && saved.blob.size === original.blob.size && saved.blob.type === original.blob.type
     && saved.dimensions.width === original.dimensions.width && saved.dimensions.height === original.dimensions.height;
 }
@@ -66,7 +67,7 @@ function makeStorage(db: IDBPDatabase<ProjectDatabase>): ProjectStorage {
       const required = new Set(assetIds(snapshot));
       const sources = new Map(assets.map((asset) => [asset.id, asset]));
       if (assets.length !== sources.size || required.size !== sources.size || [...required].some((id) => !sources.has(id))) {
-        throw new PersistenceError("invalid", "The card contains a player image whose original is unavailable.");
+        throw new PersistenceError("invalid", "The card contains a player image or mask whose asset is unavailable.");
       }
       const commitId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join("");
       const tx = db.transaction(["projects", "assets"], "readwrite");

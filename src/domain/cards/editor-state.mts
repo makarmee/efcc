@@ -39,9 +39,18 @@ function validateDraftRules(draft: EditorState, catalog: TemplateCatalog, teams:
   }
 
   const layerIds = new Set<string>();
-  images.forEach(({ id }, index) => {
+  const sourceIds = new Set(images.map(({ assetId }) => assetId));
+  const maskSources = new Map<string, string>();
+  images.forEach(({ id, assetId, maskId }, index) => {
     if (layerIds.has(id)) issue(["images", index, "id"], `Duplicate image layer ID "${id}".`);
     layerIds.add(id);
+    if (maskId) {
+      const source = maskSources.get(maskId);
+      if (sourceIds.has(maskId) || (source && source !== assetId)) {
+        issue(["images", index, "maskId"], "The mask must refer to a separate asset for this image source.");
+      }
+      maskSources.set(maskId, assetId);
+    }
   });
 
   if (player.date !== undefined && (selection.cardType === null || CARD_TYPE_RULES[selection.cardType].date !== "required")) {

@@ -5,6 +5,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
 import { createDefaultImageTransform } from "../src/domain/cards/player-image.mts";
+import { ALPHA_MASK_MIME_TYPE, encodeAlphaMask, readAlphaMask } from "../src/domain/images/alpha-mask.mts";
 import type { ImageResource } from "../src/domain/images/browser-image.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../src/domain/images/image-geometry.mts";
 import { inspectPlayerImage } from "../src/domain/images/player-image-file.mts";
 import { MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngRaster, validatePngSize } from "../src/domain/images/png.mts";
+import { assetIds, decodeAssetRecord } from "../src/domain/persistence/records.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
@@ -120,6 +122,83 @@ test("player image inspection uses file bytes and accepts opaque PNG, JPEG, and 
 
 const dimensions = { width: 380, height: 760 };
 const file = (name: string) => new File([new Uint8Array(png())], name, { type: "image/png" });
+
+test("applied masks keep the original and transform, participate in history, and restore from saved assets", async () => {
+  const size = { width: 1, height: 1 };
+  const sourceFile = file("original.png");
+  const sourceImage = {} as ImageBitmap;
+  const maskedImage = {} as HTMLCanvasElement;
+  const resource = (image: ImageResource["image"]): ImageResource => ({
+    image, thumbnailUrl: "blob:test", mask: { ...size, runs: [] }, release() {},
+  });
+  const loaders = {
+    async preparePlayerImage() { return { dimensions: size, mimeType: "image/png" as const, resource: resource(sourceImage) }; },
+    async decodeImageResource() { return resource(sourceImage); },
+    async createMaskedImageResource(image: ImageResource["image"], blob: Blob) {
+      assert.equal(image, sourceImage);
+      await readAlphaMask(blob, size, (bytes) => assert.equal(bytes[0], 170));
+      return resource(maskedImage);
+    },
+  };
+  const store = createEditorStore(catalog);
+  const runtime = createEditorImageRuntime(store, loaders);
+  const dispose = runtime.connect();
+  const fresh = createEditorStore(catalog);
+  const reopened = createEditorImageRuntime(fresh, loaders);
+  const disposeReopened = reopened.connect();
+  try {
+    await runtime.upload([sourceFile]);
+    const initial = store.getState().project.images[0];
+    store.getState().actions.updateImageTransform(initial.id, { rotation: 45, flipped: true });
+    const layer = store.getState().project.images[0];
+    const entries = store.selectors.undoCount(store.getState());
+    const blob = await encodeAlphaMask(new Uint8Array([170]));
+    runtime.applyMask(layer, store.getProjectEpoch(), blob);
+    const project = store.getState().project;
+    const edited = project.images[0];
+    assert.ok(edited.maskId);
+    assert.equal(edited.assetId, initial.assetId);
+    assert.equal(edited.id, initial.id);
+    assert.equal(edited.transform, layer.transform);
+    assert.equal(store.selectors.undoCount(store.getState()), entries + 1);
+    assert.deepEqual(assetIds(project), [layer.assetId, edited.maskId]);
+    const lease = runtime.acquireSave(project);
+    const records = lease.assets.map((asset) => decodeAssetRecord(asset.id, asset));
+    lease.release();
+    assert.equal(records[0].blob, sourceFile);
+    assert.equal(records[1].mimeType, ALPHA_MASK_MIME_TYPE);
+    assert.equal(records[1].blob, blob);
+
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => { stop(); reject(new Error("The mask render did not finish.")); }, 2_000);
+      const stop = runtime.subscribe(check);
+      function check() {
+        const status = runtime.get(edited.maskId!)?.status;
+        if (status === "ready" || status === "error") {
+          clearTimeout(timeout);
+          stop();
+          resolve();
+        }
+      }
+      check();
+    });
+    const ready = runtime.get(edited.maskId);
+    assert.equal(ready?.status === "ready" && ready.resource.image, maskedImage);
+    assert.equal(store.getState().actions.undo().status, "applied");
+    assert.equal(store.getState().project.images[0].maskId, undefined);
+    assert.equal(store.getState().actions.redo().status, "applied");
+    assert.equal(store.getState().project.images[0].maskId, edited.maskId);
+
+    assert.equal(await reopened.restoreSavedProject(project, records.toReversed(), () => true), true);
+    const restored = reopened.get(edited.maskId);
+    assert.equal(restored?.status === "ready" && restored.resource.image, maskedImage);
+    runtime.applyMask(store.getState().project.images[0], store.getProjectEpoch());
+    assert.equal(store.getState().project.images[0].maskId, undefined);
+  } finally {
+    dispose();
+    disposeReopened();
+  }
+});
 
 function setup(beforeReady?: () => Promise<void>, historyCapacity?: number) {
   const store = createEditorStore(catalog, undefined, { historyCapacity });

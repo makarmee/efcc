@@ -28,9 +28,14 @@ export type ImageTransform = z.infer<typeof imageTransformSchema>;
 export const playerImageSchema = z.strictObject({
   id: idSchema,
   assetId: idSchema,
+  maskId: idSchema.optional(),
   transform: imageTransformSchema,
 });
 export type PlayerImage = z.infer<typeof playerImageSchema>;
+
+export function imageAssetIds(images: readonly PlayerImage[]) {
+  return new Set(images.flatMap(({ assetId, maskId }) => maskId ? [assetId, maskId] : [assetId]));
+}
 
 export function createDefaultImageTransform({ width, height }: CardDimensions, anchor?: { x: number; y: number }): ImageTransform {
   return {

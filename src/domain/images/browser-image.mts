@@ -1,9 +1,10 @@
 import type { CardDimensions } from "../cards/card-rules.mts";
+import { readAlphaMask } from "./alpha-mask.mts";
 import { inspectPlayerImage, type PlayerImageMimeType } from "./player-image-file.mts";
 
 export type ImageHitMask = { width: number; height: number; runs: readonly (readonly [number, number, number])[] };
 type DecodedImage = {
-  image: ImageBitmap | HTMLImageElement;
+  image: ImageBitmap | HTMLImageElement | HTMLCanvasElement;
   release(): void;
 };
 export type ImageResource = DecodedImage & {
@@ -61,6 +62,49 @@ async function smallPreview(image: CanvasImageSource, dimensions: CardDimensions
     return { thumbnailUrl: URL.createObjectURL(blob), mask: { width, height, runs } };
   } finally {
     canvas.width = canvas.height = 0;
+  }
+}
+
+export async function createMaskedImageResource(source: ImageResource["image"], blob: Blob,
+  { width, height }: CardDimensions): Promise<ImageResource> {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const release = () => { canvas.width = canvas.height = 0; };
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not create the masked image.");
+    const rows = Math.min(height, 32);
+    const strip = context.createImageData(width, rows);
+    let count = 0;
+    let top = 0;
+    await readAlphaMask(blob, { width, height }, (bytes) => {
+      for (const alpha of bytes) {
+        strip.data[count * 4 + 3] = alpha;
+        if (++count === width * rows) {
+          context.putImageData(strip, 0, top);
+          top += rows;
+          count = 0;
+        }
+      }
+    });
+    if (count) context.putImageData(strip, 0, top, 0, 0, width, count / width);
+
+    // Source-out multiplies the original alpha by one minus the erasure coverage.
+    context.globalCompositeOperation = "source-out";
+    context.drawImage(source, 0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
+    const { thumbnailUrl, mask } = await smallPreview(canvas, { width, height });
+    return {
+      image: canvas, thumbnailUrl, mask,
+      release() {
+        URL.revokeObjectURL(thumbnailUrl);
+        release();
+      },
+    };
+  } catch (error) {
+    release();
+    throw error;
   }
 }
 
