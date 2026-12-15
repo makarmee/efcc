@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ImageResource } from "../src/domain/images/browser-png.mts";
+import type { ImageResource } from "../src/domain/images/browser-image.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { createInitialEditorDraft } from "../src/domain/cards/editor-state.mts";
@@ -38,11 +38,11 @@ function setupImages(options: {
     };
   }
   const runtime = createEditorImageRuntime(editor.store, {
-    async preparePlayerPng(file, beforeDecode) {
+    async preparePlayerImage(file, beforeDecode) {
       if (file.name === "invalid.png") throw new Error("Invalid PNG");
       beforeDecode(dimensions);
       await options.prepare?.(file);
-      return { dimensions, resource: resource() };
+      return { dimensions, mimeType: "image/png", resource: resource() };
     },
     async decodeImageResource() {
       await options.restore?.();

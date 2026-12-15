@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
-import type { ImageResource } from "../../domain/images/browser-png.mts";
+import type { ImageResource } from "../../domain/images/browser-image.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
 import { CROP_EDGES, cropFromEdges, fitPlayerImage, getCropEdges, type CropEdges } from "../../domain/images/image-geometry.mts";
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";

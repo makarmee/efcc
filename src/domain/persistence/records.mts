@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { idSchema } from "../cards/card-rules.mts";
 import { EDITOR_SCHEMA_VERSION, type EditorState } from "../cards/editor-state.mts";
-import { MAX_PNG_BYTES, PLAYER_PNG_LIMITS } from "../images/png.mts";
+import { MAX_PLAYER_IMAGE_BYTES, PLAYER_IMAGE_LIMITS, PLAYER_IMAGE_MIME_TYPES } from "../images/player-image-file.mts";
 
 export const DATABASE_NAME = "efcc";
 export const DATABASE_VERSION = 1;
@@ -21,13 +21,13 @@ const projectRecordSchema = z.strictObject({
 export const assetRecordSchema = z.strictObject({
   id: idSchema,
   name: z.string().min(1),
-  mimeType: z.literal("image/png"),
+  mimeType: z.enum(PLAYER_IMAGE_MIME_TYPES),
   dimensions: z.strictObject({
-    width: positiveInteger.max(PLAYER_PNG_LIMITS.maxSide),
-    height: positiveInteger.max(PLAYER_PNG_LIMITS.maxSide),
-  }).refine(({ width, height }) => width * height <= PLAYER_PNG_LIMITS.maxPixels),
+    width: positiveInteger.max(PLAYER_IMAGE_LIMITS.maxSide),
+    height: positiveInteger.max(PLAYER_IMAGE_LIMITS.maxSide),
+  }).refine(({ width, height }) => width * height <= PLAYER_IMAGE_LIMITS.maxPixels),
   blob: z.custom<Blob>((value) => typeof Blob !== "undefined" && value instanceof Blob
-    && value.size > 0 && value.size <= MAX_PNG_BYTES),
+    && value.size > 0 && value.size <= MAX_PLAYER_IMAGE_BYTES),
 });
 
 export type AssetRecord = z.infer<typeof assetRecordSchema>;

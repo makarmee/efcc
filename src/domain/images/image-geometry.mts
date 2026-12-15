@@ -1,6 +1,6 @@
 import type { CardDimensions } from "../cards/card-rules.mts";
 import { imageCropSchema, type ImageCrop, type ImageTransform } from "../cards/player-image.mts";
-import type { ImageHitMask } from "./browser-png.mts";
+import type { ImageHitMask } from "./browser-image.mts";
 
 export function fitPlayerImage(image: CardDimensions, fit: CardDimensions): CardDimensions {
   const scale = Math.min(fit.width / image.width, fit.height / image.height);

@@ -7,7 +7,7 @@ import type { Transformer as KonvaTransformer } from "konva/lib/shapes/Transform
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { EditorState } from "../../domain/cards/editor-state.mts";
 import type { ImageTransform, PlayerImage } from "../../domain/cards/player-image.mts";
-import type { ImageResource } from "../../domain/images/browser-png.mts";
+import type { ImageResource } from "../../domain/images/browser-image.mts";
 import { fitPlayerImage, getPlayerImageGeometry, getVisibleHitRects } from "../../domain/images/image-geometry.mts";
 import type { EditorStore } from "../../stores/editor-store.mts";
 import { getPlayerPlacement, PlayerImageArt } from "./player-image-art";

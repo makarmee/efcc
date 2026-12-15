@@ -168,10 +168,3 @@ export async function validatePngRaster(buffer: ArrayBuffer, limits: PngLimits =
     reader.releaseLock();
   }
 }
-
-export function hasTransparentPixel(data: Uint8ClampedArray): boolean {
-  for (let alpha = 3; alpha < data.length; alpha += 4) {
-    if (data[alpha] < 255) return true;
-  }
-  return false;
-}

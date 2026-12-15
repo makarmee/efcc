@@ -1,7 +1,7 @@
 import { Group, Image as KonvaImage } from "react-konva";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
-import type { ImageResource } from "../../domain/images/browser-png.mts";
+import type { ImageResource } from "../../domain/images/browser-image.mts";
 import { fitPlayerImage, getPlayerImageGeometry } from "../../domain/images/image-geometry.mts";
 
 export type CompositionPlayer = {

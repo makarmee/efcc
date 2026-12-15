@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
 import { createDefaultImageTransform } from "../src/domain/cards/player-image.mts";
-import type { ImageResource } from "../src/domain/images/browser-png.mts";
+import type { ImageResource } from "../src/domain/images/browser-image.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
   cropFromEdges, fitPlayerImage, getCropEdges, getPlayerImageGeometry, getVisibleHitRects, parseTransformNumber,
 } from "../src/domain/images/image-geometry.mts";
-import { hasTransparentPixel, MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngRaster, validatePngSize } from "../src/domain/images/png.mts";
+import { inspectPlayerImage } from "../src/domain/images/player-image-file.mts";
+import { MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngRaster, validatePngSize } from "../src/domain/images/png.mts";
 import { createEditorStore } from "../src/stores/editor-store.mts";
 
 const catalog = templateCatalogSchema.parse(developmentCatalog);
@@ -23,7 +25,7 @@ function chunk(name: string, contents = Buffer.alloc(0)) {
   return Buffer.concat([length, body, checksum]);
 }
 
-function png(width = 1, height = 1, extra = Buffer.alloc(0)) {
+function png(width = 1, height = 1, extra = Buffer.alloc(0), alpha = 128) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width);
   header.writeUInt32BE(height, 4);
@@ -31,7 +33,7 @@ function png(width = 1, height = 1, extra = Buffer.alloc(0)) {
   header[9] = 6;
   return Uint8Array.from(Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
-    extra, chunk("IDAT", deflateSync(Buffer.from([0, 128, 32, 60, 128]))), chunk("IEND"),
+    extra, chunk("IDAT", deflateSync(Buffer.from([0, 128, 32, 60, alpha]))), chunk("IEND"),
   ])).buffer;
 }
 
@@ -100,10 +102,20 @@ test("raster validation accounts for packed scanlines, 16-bit samples, and Adam7
   }
 });
 
-test("transparency requires at least one pixel with alpha below 255", () => {
-  assert.equal(hasTransparentPixel(new Uint8ClampedArray([0, 0, 0, 255, 1, 2, 3, 255])), false);
-  assert.equal(hasTransparentPixel(new Uint8ClampedArray([0, 0, 0, 255, 4, 5, 6, 254])), true);
-  assert.equal(hasTransparentPixel(new Uint8ClampedArray([255, 255, 255, 0])), true);
+test("player image inspection uses file bytes and accepts opaque PNG, JPEG, and WebP", async () => {
+  const jpeg = await readFile(new URL("../public/backgrounds/showtime2.jpeg", import.meta.url));
+  const webp = await readFile(new URL("../public/site/guide/images.webp", import.meta.url));
+  for (const [bytes, mimeType] of [
+    [new Uint8Array(png(1, 1, Buffer.alloc(0), 255)), "image/png"],
+    [Uint8Array.from(jpeg), "image/jpeg"],
+    [Uint8Array.from(webp), "image/webp"],
+  ] as const) {
+    const file = new File([bytes], "misleading.gif", { type: "image/gif" });
+    assert.equal((await inspectPlayerImage(file)).mimeType, mimeType);
+    const truncated = new Blob([bytes.slice(0, Math.floor(bytes.length / 2))]);
+    await assert.rejects(inspectPlayerImage(truncated), /corrupted/);
+  }
+  await assert.rejects(inspectPlayerImage(new File(["GIF89a"], "fake.png", { type: "image/png" })), /Unsupported image format/);
 });
 
 const dimensions = { width: 380, height: 760 };
@@ -119,11 +131,11 @@ function setup(beforeReady?: () => Promise<void>, historyCapacity?: number) {
       release() { tracker.released++; } };
   }
   const runtime = createEditorImageRuntime(store, {
-    async preparePlayerPng(input, beforeDecode) {
+    async preparePlayerImage(input, beforeDecode) {
       if (input.name === "bad.png") throw new Error("Unsupported file.");
       beforeDecode(dimensions);
       await beforeReady?.();
-      return { dimensions, resource: makeResource() };
+      return { dimensions, mimeType: "image/png", resource: makeResource() };
     },
     async decodeImageResource() { return makeResource(); },
   });
@@ -254,7 +266,7 @@ test("a stale staged restoration releases decoded resources and never publishes 
   const decoding = Promise.withResolvers<void>();
   let released = 0;
   const runtime = createEditorImageRuntime(store, {
-    async preparePlayerPng() { throw new Error("Unexpected upload."); },
+    async preparePlayerImage() { throw new Error("Unexpected upload."); },
     async decodeImageResource() {
       decoding.resolve();
       await decode.promise;

@@ -1,12 +1,16 @@
-import { ArrowDown, ArrowUp, Check, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, SquarePen, Trash2, Upload } from "lucide-react";
 import { useId, useState, useSyncExternalStore } from "react";
 import type { PlayerImage } from "../../domain/cards/player-image.mts";
+import { PLAYER_IMAGE_MIME_TYPES } from "../../domain/images/player-image-file.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { useImageAsset, useImageRuntime } from "./image-assets-provider";
 import { ImageTransformControls } from "./image-transform-controls";
+import { PlayerImageEditor } from "./player-image-editor";
 import { PlayerImageThumbnail } from "./player-image-thumbnail";
 import { fieldButtonClass } from "./use-field-input";
+
+const acceptedImages = [...PLAYER_IMAGE_MIME_TYPES, ".png", ".jpeg", ".jpg", ".webp"].join(",");
 
 export function PlayerImages() {
   const id = useId();
@@ -42,17 +46,17 @@ export function PlayerImages() {
             setDragging(false);
             void runtime.upload(Array.from(event.dataTransfer.files));
           }}>
-          <input type="file" accept="image/png,.png" multiple={max !== 1} disabled={disabled} className="sr-only"
-            aria-label="Upload player PNG images" aria-describedby={`${id}-count ${id}-upload-help`}
+          <input type="file" accept={acceptedImages} multiple={max !== 1} disabled={disabled} className="sr-only"
+            aria-label="Upload player images" aria-describedby={`${id}-count ${id}-upload-help`}
             onChange={(event) => {
               const files = Array.from(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
               void runtime.upload(files);
             }} />
           <Upload aria-hidden="true" size={18} className="text-primary" />
-          <span className="text-sm font-semibold">{upload.busy ? "Checking images…" : "Choose or drop PNGs"}</span>
+          <span className="text-sm font-semibold">{upload.busy ? "Checking images…" : "Choose or drop images"}</span>
           <span id={`${id}-upload-help`} className="text-xs font-normal text-muted">
-            {full ? "Image limit reached." : !template ? "Choose a template first." : "Transparent PNGs · Up to 10 MB each"}
+            {full ? "Image limit reached." : !template ? "Choose a template first." : "PNG, JPEG, or WebP · Up to 10 MB each"}
           </span>
         </label>
         <div role="status" className="text-xs text-muted empty:hidden">
@@ -84,6 +88,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
 }) {
   const asset = useImageAsset(layer.assetId);
   const runtime = useImageRuntime();
+  const [editing, setEditing] = useState(false);
   const { selectImage, removeImageLayer, moveImageBackward, moveImageForward } = useEditorStore((state) => state.actions);
   const label = asset?.name ?? `Image layer ${order + 1}`;
   return (
@@ -108,6 +113,12 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
         </div>
       )}
       <div className="flex justify-end gap-1">
+        <button type="button" aria-label={`Edit ${label}, layer ${order + 1}`} aria-haspopup="dialog"
+          disabled={asset?.status !== "ready"} className={`${fieldButtonClass} ui-tooltip-anchor`}
+          onClick={() => setEditing(true)}>
+          <SquarePen aria-hidden="true" size={16} />
+          <ControlTooltip align="end" above>Edit image</ControlTooltip>
+        </button>
         <button type="button" aria-label={`Move ${label} forward`} disabled={atFront}
           className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => moveImageForward(layer.id)}>
           <ArrowUp aria-hidden="true" size={16} />
@@ -133,6 +144,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected }: {
           <ControlTooltip align="end" above>Remove layer</ControlTooltip>
         </button>
       </div>
+      {editing && asset?.status === "ready" && <PlayerImageEditor key={asset.id} layer={layer} asset={asset} close={() => setEditing(false)} />}
     </div>
   );
 }

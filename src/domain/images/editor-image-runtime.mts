@@ -2,19 +2,20 @@ import type { EditorStore } from "../../stores/editor-store.mts";
 import { getHistoryAssetIds, type HistoryAssetPolicy } from "../../stores/editor-history.mts";
 import type { CardDimensions } from "../cards/card-rules.mts";
 import type { EditorState } from "../cards/editor-state.mts";
-import { decodeImageResource, inspectPlayerPng, preparePlayerPng, type ImageResource } from "./browser-png.mts";
+import { decodeImageResource, dimensionsMatch, preparePlayerImage, type ImageResource } from "./browser-image.mts";
+import { inspectPlayerImage, type PlayerImageMimeType } from "./player-image-file.mts";
 
 const MAX_LIVE_PIXELS = 32_000_000;
 const MAX_SESSION_BYTES = 64 * 1024 * 1024;
 const MAX_RETAINED_BYTES = 32 * 1024 * 1024;
 const MAX_RETAINED_ASSETS = 32;
 
-type OriginalImage = {
+export type OriginalImage = {
   readonly id: string;
   readonly name: string;
   readonly blob: Blob;
-  readonly mimeType: "image/png";
-  readonly dimensions: CardDimensions;
+  readonly mimeType: PlayerImageMimeType;
+  readonly dimensions: Readonly<CardDimensions>;
 };
 type RuntimeState =
   | { status: "ready"; resource: ImageResource }
@@ -38,7 +39,7 @@ function retainedOriginal(image: OriginalImage): RuntimeImage {
   return { ...originalOf(image), status: "retained" };
 }
 
-export function createEditorImageRuntime(store: EditorStore, loaders = { preparePlayerPng, decodeImageResource }) {
+export function createEditorImageRuntime(store: EditorStore, loaders = { preparePlayerImage, decodeImageResource }) {
   const entries = new Map<string, RuntimeImage>();
   const listeners = new Set<() => void>();
   const uploadListeners = new Set<() => void>();
@@ -74,7 +75,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
       if (references.has(entry.id) || originalLeases.has(entry.id)) bytes += entry.blob.size;
     }
     if (pixels > MAX_LIVE_PIXELS || bytes > MAX_SESSION_BYTES) {
-      throw new Error("This session has reached its image memory limit. Remove a layer or use a smaller PNG.");
+      throw new Error("This session has reached its image memory limit. Remove a layer or use a smaller image.");
     }
   }
 
@@ -116,7 +117,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
       if (!isCurrent()) return;
       try {
         assertMemory(entry.dimensions);
-        const resource = await loaders.decodeImageResource(entry.blob, entry.dimensions);
+        const resource = await loaders.decodeImageResource(entry.blob, entry.dimensions, entry.mimeType);
         if (!isCurrent()) {
           resource.release();
           return;
@@ -202,12 +203,12 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
         if (!current()) return false;
         const resource = await runDecode(async () => {
           if (!current()) return undefined;
-          const dimensions = await inspectPlayerPng(original.blob);
+          const { dimensions, mimeType } = await inspectPlayerImage(original.blob);
           if (!current()) return undefined;
-          if (dimensions.width !== original.dimensions.width || dimensions.height !== original.dimensions.height) {
-            throw new Error(`The saved dimensions for "${original.name}" do not match its PNG.`);
+          if (mimeType !== original.mimeType || !dimensionsMatch(dimensions, original.dimensions, mimeType !== "image/png")) {
+            throw new Error(`The saved metadata for "${original.name}" does not match its image content.`);
           }
-          return loaders.decodeImageResource(original.blob, dimensions, true);
+          return loaders.decodeImageResource(original.blob, original.dimensions, mimeType);
         });
         if (resource) staged.push({ ...originalOf(original), status: "ready", resource });
       }
@@ -281,9 +282,9 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
     for (const [index, file] of files.entries()) {
       if (!connected || started !== generation) return;
       try {
-        const { dimensions, resource } = await runDecode(async () => {
+        const { dimensions, mimeType, resource } = await runDecode(async () => {
           checkSlot();
-          return loaders.preparePlayerPng(file, (size) => {
+          return loaders.preparePlayerImage(file, (size) => {
             checkSlot();
             assertMemory(size, file.size);
           });
@@ -294,7 +295,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders = { prepare
           const words = crypto.getRandomValues(new Uint32Array(4));
           const suffix = Array.from(words, (word) => word.toString(16).padStart(8, "0")).join("");
           id = `asset-${suffix}`;
-          entries.set(id, { id, name: file.name, blob: file, mimeType: "image/png", dimensions, status: "ready", resource });
+          entries.set(id, { id, name: file.name, blob: file, mimeType, dimensions, status: "ready", resource });
           const result = store.getState().actions.addImageLayer(
             { id: `image-${suffix}`, assetId: id, select: true }, group, group !== undefined && index === files.length - 1,
           );
