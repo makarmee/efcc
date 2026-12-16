@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { BottomEffects, ImageCrop } from "../../domain/cards/player-image.mts";
-import { readAlphaMask } from "../../domain/images/alpha-mask.mts";
+import { combineErasure, readAlphaMask, splitImageMask } from "../../domain/images/alpha-mask.mts";
 import { bottomMaskImage, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
 import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
@@ -11,14 +11,15 @@ import { ImageCropOverlay } from "./image-crop-overlay";
 
 export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
 
-export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
+export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
   onDrawing, onError, onCropChange, bottomEffects, activeEffect, onEffectPreview, onEffectCommit }: {
   source: CanvasImageSource;
   dimensions: CardDimensions;
   initialMask?: Blob;
+  showAi: boolean;
   name: string;
   zoom: number;
-  mode: BrushMode | "pan" | "crop" | BottomEffect;
+  mode: BrushMode | "pan" | "crop" | "ai" | BottomEffect;
   brush: BrushSettings;
   crop: ImageCrop;
   cropActive: boolean;
@@ -36,6 +37,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
+  const includeAi = useRef(showAi);
   const session = useRef<MaskPreviewSession>(null);
   const pointer = useRef<number | null>(null);
   const pan = useRef<{ id: number; x: number; y: number; left: number; top: number }>(null);
@@ -58,6 +60,12 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
   }, []);
 
   useEffect(() => {
+    includeAi.current = showAi;
+    session.current?.mask.invalidate();
+    session.current?.refresh();
+  }, [showAi]);
+
+  useEffect(() => {
     const element = canvas.current;
     if (!element) return;
     element.width = width;
@@ -72,18 +80,29 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
 
     async function open() {
       if (!context || !preview) throw new Error("Could not create the image editor canvas.");
-      const initial = initialMask && new Uint8Array(dimensions.width * dimensions.height);
-      if (initialMask && initial) await readAlphaMask(initialMask, dimensions, (bytes, offset) => initial.set(bytes, offset), controller.signal);
+      const planes = initialMask && await splitImageMask(initialMask);
+      async function readPlane(blob?: Blob) {
+        if (!blob) return;
+        const alpha = new Uint8Array(dimensions.width * dimensions.height);
+        await readAlphaMask(blob, dimensions, (bytes, offset) => alpha.set(bytes, offset), controller.signal);
+        return alpha;
+      }
+      const initial = await readPlane(planes?.manual);
+      const initialAi = await readPlane(planes?.ai);
       controller.signal.throwIfAborted();
-      const mask = createBrushMask(dimensions, initial);
+      const mask = createBrushMask(dimensions, initial, initialAi);
       const pixels = context.createImageData(MASK_TILE_SIDE, MASK_TILE_SIDE);
 
       function draw() {
         frame = undefined;
+        const ai = includeAi.current ? mask.ai : undefined;
         for (const tile of mask.takeDirty()) {
           for (let y = 0; y < tile.height; y++) {
             const start = (tile.y + y) * dimensions.width + tile.x;
-            for (let x = 0; x < tile.width; x++) pixels.data[(y * MASK_TILE_SIDE + x) * 4 + 3] = mask.alpha[start + x];
+            for (let x = 0; x < tile.width; x++) {
+              const index = start + x;
+              pixels.data[(y * MASK_TILE_SIDE + x) * 4 + 3] = ai ? combineErasure(mask.alpha[index], ai[index]) : mask.alpha[index];
+            }
           }
           context!.putImageData(pixels, tile.x, tile.y, 0, 0, tile.width, tile.height);
         }

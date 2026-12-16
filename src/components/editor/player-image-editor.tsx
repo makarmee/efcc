@@ -1,9 +1,10 @@
 "use client";
 
-import { Blend, Brush, Circle, Crop, Ellipse, Eraser, Hand, Maximize, RectangleHorizontal, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
+import { Blend, Brush, Circle, Crop, Ellipse, Eraser, Hand, LoaderCircle, Maximize, RectangleHorizontal, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cropShapes, defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
-import { encodeAlphaMask, readAlphaMask } from "../../domain/images/alpha-mask.mts";
+import { encodeImageMask, imageMaskMatches } from "../../domain/images/alpha-mask.mts";
+import { removeBackground, type BackgroundRemovalStage } from "../../domain/images/background-removal.mts";
 import { updateBottomPosition, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mts";
 import { getCropShape, sameCrop, setCropShape } from "../../domain/images/crop-geometry.mts";
@@ -17,13 +18,13 @@ import { useImageRuntime } from "./image-assets-provider";
 import { ImageMaskPreview, type MaskPreviewSession } from "./image-mask-preview";
 import { fieldButtonClass, textInputClass } from "./use-field-input";
 
-type EditingMode = BrushMode | "crop" | BottomEffect;
+type EditingMode = BrushMode | "crop" | "ai" | BottomEffect;
 
-const tools: readonly { label: string; icon: typeof Brush; mode?: EditingMode | "reset" }[] = [
+const tools: readonly { label: string; icon: typeof Brush; mode: EditingMode | "reset" }[] = [
   { label: "Eraser", icon: Eraser, mode: "erase" },
   { label: "Restore Brush", icon: Brush, mode: "restore" },
   { label: "Reset Mask", icon: RotateCcw, mode: "reset" },
-  { label: "AI Background Removal", icon: WandSparkles },
+  { label: "AI Background Removal", icon: WandSparkles, mode: "ai" },
   { label: "Crop", icon: Crop, mode: "crop" },
   { label: "Bottom Cut", icon: ScissorsLineDashed, mode: "cut" },
   { label: "Bottom Fade", icon: Blend, mode: "fade" },
@@ -54,21 +55,29 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
   const [crop, setCrop] = useState(opened.layer.transform.crop);
   const [bottomEffects, setBottomEffects] = useState(opened.layer.bottomEffects ?? defaultBottomEffects);
   const [effectPreview, setEffectPreview] = useState<BottomEffects>();
+  const [aiStage, setAiStage] = useState<BackgroundRemovalStage>();
+  const [beforeAi, setBeforeAi] = useState(false);
   const [panning, setPanning] = useState(false);
   const [brush, setBrush] = useState<BrushSettings>({ size: 40, hardness: 80, opacity: 100 });
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingApply = useRef<AbortController | null>(null);
+  const pendingInference = useRef<AbortController | null>(null);
   const zoom = zoomLevels[zoomIndex];
-  const busy = !session || drawing || applying || Boolean(effectPreview);
+  const busy = !session || drawing || applying || Boolean(effectPreview || aiStage);
   const cropActive = mode === "crop";
+  const aiActive = mode === "ai";
+  const hasAiMask = Boolean(session?.mask.ai);
   const activeEffect = mode === "cut" || mode === "fade" ? mode : undefined;
   const visibleEffects = effectPreview ?? bottomEffects;
 
   useEffect(() => {
     dialog.current?.showModal();
     heading.current?.focus();
-    return () => pendingApply.current?.abort();
+    return () => {
+      pendingApply.current?.abort();
+      pendingInference.current?.abort();
+    };
   }, []);
 
   function refreshHistory() {
@@ -105,8 +114,41 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
     changeBottomEffects(updateBottomPosition(bottomEffects, control, value));
   }
 
+  function updateAiMask(alpha?: Uint8Array<ArrayBuffer>) {
+    if (!session) return;
+    session.mask.setAi(alpha);
+    setBeforeAi(false);
+    session.refresh();
+    refreshHistory();
+  }
+
+  async function generateAiMask() {
+    if (busy || pendingInference.current) return;
+    const controller = new AbortController();
+    pendingInference.current = controller;
+    setAiStage("loading");
+    setError("");
+    try {
+      const alpha = await removeBackground(asset.resource.image, asset.dimensions, controller.signal, setAiStage);
+      if (!controller.signal.aborted) updateAiMask(alpha);
+    } catch (failure) {
+      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Background removal failed. Try again or use Eraser.");
+    } finally {
+      if (pendingInference.current === controller) {
+        pendingInference.current = null;
+        if (!controller.signal.aborted) setAiStage(undefined);
+      }
+    }
+  }
+
+  function cancelInference() {
+    pendingInference.current?.abort();
+    pendingInference.current = null;
+    setAiStage(undefined);
+  }
+
   async function apply() {
-    if (!session || busy || pendingApply.current) return;
+    if (!session || busy || pendingApply.current || pendingInference.current) return;
     const controller = new AbortController();
     pendingApply.current = controller;
     setApplying(true);
@@ -114,16 +156,11 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
     try {
       let mask: { blob?: Blob } | undefined;
       if (session.mask.modified) {
-        const { alpha } = session.mask;
-        const hasCoverage = alpha.some(Boolean);
-        let unchanged = !hasCoverage;
-        if (opened.mask) {
-          unchanged = true;
-          await readAlphaMask(opened.mask, asset.dimensions, (bytes, offset) => {
-            if (unchanged && bytes.some((byte, index) => byte !== alpha[offset + index])) unchanged = false;
-          }, controller.signal);
-        }
-        if (!unchanged) mask = { blob: hasCoverage ? await encodeAlphaMask(alpha, controller.signal) : undefined };
+        const { alpha, ai } = session.mask;
+        const hasCoverage = Boolean(ai) || alpha.some(Boolean);
+        const unchanged = opened.mask
+          ? await imageMaskMatches(opened.mask, asset.dimensions, alpha, ai, controller.signal) : !hasCoverage;
+        if (!unchanged) mask = { blob: hasCoverage ? await encodeImageMask(alpha, ai, controller.signal) : undefined };
       }
       const cropChanged = !sameCrop(crop, opened.layer.transform.crop);
       const effectsChanged = !sameBottomEffects(bottomEffects, opened.layer.bottomEffects);
@@ -144,6 +181,7 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
 
   function cancel() {
     pendingApply.current?.abort();
+    cancelInference();
     dialog.current?.close();
   }
 
@@ -177,12 +215,12 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
             <div role="group" aria-label="Editing tool list" tabIndex={0}
               className="flex gap-1.5 overflow-x-auto focus-visible:-outline-offset-2 lg:grid lg:overflow-visible">
               {tools.map(({ label, icon: Icon, mode: tool }) => (
-                <button key={label} type="button" disabled={busy || !tool}
-                  aria-pressed={tool && tool !== "reset" ? !panning && mode === tool : undefined}
-                  title={tool ? label : `${label} is unavailable`}
+                <button key={label} type="button" disabled={busy}
+                  aria-pressed={tool !== "reset" ? !panning && mode === tool : undefined}
+                  title={label}
                   onClick={() => {
                     if (tool === "reset") editHistory("reset");
-                    else if (tool) { setMode(tool); setPanning(false); }
+                    else { setMode(tool); setPanning(false); setBeforeAi(false); }
                   }}
                   className="ui-button shrink-0 justify-start gap-2 whitespace-nowrap px-2 text-xs aria-pressed:border-primary aria-pressed:bg-selection lg:whitespace-normal lg:text-left lg:text-sm">
                   <Icon size={17} aria-hidden="true" />
@@ -195,9 +233,10 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
             <p role="alert" className="grid place-content-center bg-background p-3 text-sm text-destructive">The saved mask is unavailable.</p>
           ) : (
             <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
+              showAi={!(aiActive && beforeAi)}
               zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
               bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
-              interactive={Boolean(session) && !applying}
+              interactive={Boolean(session) && !applying && !aiStage}
               onSession={setSession} onError={setError} onDrawing={(active) => {
                 setDrawing(active);
                 if (!active) refreshHistory();
@@ -206,9 +245,29 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
           <section aria-labelledby={`${id}-settings`}
             className="grid content-start gap-2 border-t border-border p-3 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-4">
             <h3 id={`${id}-settings`} className="text-sm font-semibold">
-              {activeEffect === "cut" ? "Bottom Cut" : activeEffect === "fade" ? "Bottom Fade" : cropActive ? "Crop settings" : "Brush settings"}
+              {aiActive ? "AI Background Removal" : activeEffect === "cut" ? "Bottom Cut" : activeEffect === "fade" ? "Bottom Fade" : cropActive ? "Crop settings" : "Brush settings"}
             </h3>
-            {cropActive ? <>
+            {aiActive ? <>
+              <button type="button" className="ui-button ui-button-primary gap-2" disabled={busy} onClick={() => void generateAiMask()}>
+                <WandSparkles size={16} aria-hidden="true" /> Remove Background
+              </button>
+              {aiStage && <>
+                <p role="status" className="flex items-center gap-2 text-xs text-muted">
+                  <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
+                  {aiStage === "loading" ? "Loading background removal model…" : "Removing background…"}
+                </p>
+                <button type="button" className="ui-button" onClick={cancelInference}>Cancel background removal</button>
+              </>}
+              <div role="group" aria-label="AI mask comparison" className="grid grid-cols-2 gap-1">
+                <button type="button" className="ui-button aria-pressed:border-primary aria-pressed:bg-selection"
+                  disabled={busy || !hasAiMask} aria-pressed={hasAiMask && beforeAi} onClick={() => setBeforeAi(true)}>Before</button>
+                <button type="button" className="ui-button aria-pressed:border-primary aria-pressed:bg-selection"
+                  disabled={busy || !hasAiMask} aria-pressed={hasAiMask && !beforeAi} onClick={() => setBeforeAi(false)}>After</button>
+              </div>
+              <button type="button" className="ui-button gap-2" disabled={busy || !hasAiMask} onClick={() => updateAiMask()}>
+                <RotateCcw size={16} aria-hidden="true" /> Reset AI Mask
+              </button>
+            </> : cropActive ? <>
               <div role="group" aria-label="Crop shape" className="flex flex-wrap gap-1">
                 {cropShapes.map((shape) => {
                   const Icon = cropIcons[shape];

@@ -1,3 +1,11 @@
+AI background removal
+
+U²-Netp and ONNX Runtime Web notices: /ai/NOTICE.txt
+Full licenses: /ai/U-2-Net-LICENSE.txt, /ai/rembg-LICENSE.txt, /ai/ort/LICENSE.txt
+ONNX Runtime third-party notices: /ai/ort/ThirdPartyNotices.txt
+
+----------------------------------------
+
 next 16.5.1 (MIT)
 
 The MIT License (MIT)

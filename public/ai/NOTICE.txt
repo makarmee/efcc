@@ -1,0 +1,17 @@
+U²-Netp model
+Apache License 2.0. See U-2-Net-LICENSE.txt in this directory.
+U²-Net by Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar Zaïane, and Martin Jagersand.
+U²-Net: Going Deeper with Nested U-Structure for Salient Object Detection.
+Pattern Recognition 106 (2020), 107404. https://doi.org/10.1016/j.patcog.2020.107404
+Upstream: https://github.com/xuebinqin/U-2-Net
+Unmodified ONNX distribution: https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+rembg is MIT licensed. See rembg-LICENSE.txt.
+SHA-256: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+MD5 (published by rembg): 8e83ca70e441ab06c318d82300c84806
+Model size: 4,574,861 bytes.
+
+ONNX Runtime Web 1.31.1
+MIT License. See ort/LICENSE.txt and ort/ThirdPartyNotices.txt in this directory.
+Unmodified browser distribution files from https://www.npmjs.com/package/onnxruntime-web/v/1.31.1
+Single-threaded WASM path: 14,927,315 bytes for the JavaScript and WASM assets.
+WebGPU path: 28,871,937 bytes for the JavaScript and WASM assets.

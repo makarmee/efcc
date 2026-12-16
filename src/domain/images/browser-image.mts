@@ -1,5 +1,5 @@
 import type { CardDimensions } from "../cards/card-rules.mts";
-import { readAlphaMask } from "./alpha-mask.mts";
+import { combineErasure, readAlphaMask, splitImageMask } from "./alpha-mask.mts";
 import { inspectPlayerImage, type PlayerImageMimeType } from "./player-image-file.mts";
 
 export type ImageHitMask = { width: number; height: number; runs: readonly (readonly [number, number, number])[] };
@@ -78,9 +78,12 @@ export async function createMaskedImageResource(source: ImageResource["image"], 
     const strip = context.createImageData(width, rows);
     let count = 0;
     let top = 0;
-    await readAlphaMask(blob, { width, height }, (bytes) => {
-      for (const alpha of bytes) {
-        strip.data[count * 4 + 3] = alpha;
+    const planes = await splitImageMask(blob);
+    const ai = planes.ai && new Uint8Array(width * height);
+    if (planes.ai && ai) await readAlphaMask(planes.ai, { width, height }, (bytes, offset) => ai.set(bytes, offset));
+    await readAlphaMask(planes.manual, { width, height }, (bytes, offset) => {
+      for (let index = 0; index < bytes.length; index++) {
+        strip.data[count * 4 + 3] = ai ? combineErasure(bytes[index], ai[offset + index]) : bytes[index];
         if (++count === width * rows) {
           context.putImageData(strip, 0, top);
           top += rows;
