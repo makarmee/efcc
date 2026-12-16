@@ -8,12 +8,11 @@ import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-pro
 import { useImageAsset } from "./image-assets-provider";
 import { textInputClass, useFieldInput } from "./use-field-input";
 
-const actionClass = "ui-button gap-1.5";
 const fields = [
-  { field: "x", label: "Position X", units: "Logical pixels" },
-  { field: "y", label: "Position Y", units: "Logical pixels" },
-  { field: "scale", label: "Scale", units: "%" },
-  { field: "rotation", label: "Rotation", units: "Clockwise degrees" },
+  { field: "x", label: "Position X", unit: "px", units: "Logical pixels" },
+  { field: "y", label: "Position Y", unit: "px", units: "Logical pixels" },
+  { field: "scale", label: "Scale", unit: "%", units: "Percent" },
+  { field: "rotation", label: "Rotation", unit: "°", units: "Clockwise degrees" },
 ] as const;
 
 export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
@@ -26,28 +25,29 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   const offset = bounds && base ? getImageBoundsOffset(bounds, base, layer.transform.flipped) : { x: 0, y: 0 };
 
   return (
-    <div className="grid min-w-0 gap-3 border-t border-border/50 pt-4">
-      <div>
+    <div className="grid w-full min-w-0 gap-3 border-t border-border/50 pt-4">
+      <div className="min-w-0">
         <h4 className="text-sm">Transformations</h4>
         <p className="truncate text-xs text-muted" title={asset?.name}>{asset?.name ?? "Selected layer"}</p>
       </div>
       {renderAsset?.status === "ready" && !bounds && <p className="text-xs text-muted">This image is fully transparent.</p>}
-      <div className="grid grid-cols-2 gap-x-2 gap-y-3">
-        {fields.map(({ field, label, units }) => (
-          <TransformNumber key={field} layer={layer} field={field} label={label} units={units} offset={offset} />
+      <div className="grid min-w-0 grid-cols-2 gap-2">
+        {fields.map((field) => (
+          <TransformNumber key={field.field} layer={layer} {...field} offset={offset} />
         ))}
       </div>
-      <button type="button" disabled={!template} className={actionClass} onClick={() => resetImageTransform(layer.id)}>
+      <button type="button" disabled={!template} className="ui-button w-full min-w-0 gap-1.5" onClick={() => resetImageTransform(layer.id)}>
         <RotateCcw aria-hidden="true" size={16} /> Reset Transformation
       </button>
     </div>
   );
 }
 
-function TransformNumber({ layer, field, label, units, offset }: {
+function TransformNumber({ layer, field, label, unit, units, offset }: {
   layer: PlayerImage;
   field: keyof Pick<ImageTransform, "x" | "y" | "scale" | "rotation">;
   label: string;
+  unit: string;
   units: string;
   offset: { x: number; y: number };
 }) {
@@ -86,13 +86,20 @@ function TransformNumber({ layer, field, label, units, offset }: {
   return (
     <div className="grid min-w-0 content-start gap-1">
       <label htmlFor={inputId} className="text-sm font-medium">{label}</label>
-      <input id={inputId} type="text" inputMode={field === "scale" ? "numeric" : "text"} value={active?.value ?? value}
-        aria-invalid={Boolean(active?.error)} aria-describedby={`${inputId}-units${active?.error ? ` ${inputId}-error` : ""}`}
-        className={`${textInputClass} px-2 tabular-nums`} onChange={(event) => keep(event.currentTarget.value)}
-        onBlur={(event) => change(event.currentTarget.value)}
-        onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} />
-      <p id={`${inputId}-units`} className="text-xs text-muted">{units}</p>
-      {active?.error && <p id={`${inputId}-error`} role="alert" className="text-xs text-destructive">{active.error}</p>}
+      <div className="relative min-w-0">
+        <input id={inputId} type="text" inputMode={field === "scale" ? "numeric" : "text"} value={active?.value ?? value}
+          aria-invalid={Boolean(active?.error)} aria-describedby={`${inputId}-units${active?.error ? ` ${inputId}-error` : ""}`}
+          className={`${textInputClass} w-full min-w-0 ps-2 pe-7 tabular-nums`}
+          onChange={(event) => {
+            const input = event.currentTarget.value.trim();
+            if (/^[+-]?\d*$/.test(input)) keep(input);
+          }}
+          onBlur={(event) => change(event.currentTarget.value)}
+          onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-2 flex items-center text-xs text-muted">{unit}</span>
+        <span id={`${inputId}-units`} className="sr-only">{units}</span>
+      </div>
+      {active?.error && <p id={`${inputId}-error`} role="alert" className="wrap-anywhere text-xs text-destructive">{active.error}</p>}
     </div>
   );
 }
