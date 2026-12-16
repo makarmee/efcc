@@ -2,10 +2,10 @@
 
 import { Blend, Brush, Crop, Eraser, Hand, LoaderCircle, Maximize, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
+import { defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomCutGeometry, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { encodeImageMask, imageMaskMatches } from "../../domain/images/alpha-mask.mts";
 import { removeBackground, type BackgroundRemovalStage } from "../../domain/images/background-removal.mts";
-import { updateBottomPosition, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
+import { updateBottomPosition, withCutGeometry, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mts";
 import { getCropShape, sameCrop } from "../../domain/images/crop-geometry.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
@@ -111,6 +111,14 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
 
   function commitBottomPosition(control: BottomEffectPosition, value: number) {
     changeBottomEffects(updateBottomPosition(bottomEffects, control, value));
+  }
+
+  function previewCutGeometry(geometry?: BottomCutGeometry) {
+    setEffectPreview(geometry ? withCutGeometry(bottomEffects, geometry) : undefined);
+  }
+
+  function commitCutGeometry(geometry: BottomCutGeometry) {
+    changeBottomEffects(withCutGeometry(bottomEffects, geometry));
   }
 
   function updateAiMask(alpha?: Uint8Array<ArrayBuffer>) {
@@ -235,6 +243,7 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
               showAi={!(aiActive && beforeAi)}
               zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
               bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
+              onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry}
               interactive={Boolean(session) && !applying && !aiStage}
               onSession={setSession} onError={setError} onDrawing={(active) => {
                 setDrawing(active);
@@ -274,9 +283,10 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
                 onClick={() => changeCrop(fullImageCrop)}><RotateCcw size={16} aria-hidden="true" /> Reset Crop</button>
               <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />
             </> : activeEffect ? (
-              <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects}
+              <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects} source={asset.dimensions}
                 disabled={!session || applying} adjusting={Boolean(effectPreview)}
-                onChange={changeBottomEffects} onPreview={previewBottomPosition} onCommit={commitBottomPosition} />
+                onChange={changeBottomEffects} onPreview={previewBottomPosition} onCommit={commitBottomPosition}
+                onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry} />
             ) : <>
               <BrushControl label="Brush size" unit="px" min={1} max={300} value={brush.size} disabled={busy}
                 change={(size) => setBrush({ ...brush, size })} />

@@ -7,7 +7,8 @@ import { developmentCatalog } from "../src/domain/cards/fixtures/development-cat
 import { bottomEffectsSchema, createDefaultImageTransform, defaultBottomEffects, fullImageCrop, imageCropSchema } from "../src/domain/cards/player-image.mts";
 import { ALPHA_MASK_MIME_TYPE, encodeAlphaMask, readAlphaMask } from "../src/domain/images/alpha-mask.mts";
 import type { ImageResource } from "../src/domain/images/browser-image.mts";
-import { bottomMaskImage, getBottomCutArc, getBottomLimit, updateBottomPosition } from "../src/domain/images/bottom-effects.mts";
+import { bottomMaskImage, changeCutShape, getBottomCutArc, getBottomLimit, getCutRadii, getEditableCutGeometry,
+  updateBottomPosition, updateCutGeometry, withCutGeometry } from "../src/domain/images/bottom-effects.mts";
 import { adjustCrop, getCropShape } from "../src/domain/images/crop-geometry.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
@@ -457,6 +458,31 @@ test("bottom cut curves use the original image aspect ratio and leave the upper 
   assert.equal(getBottomCutArc({ ...cut, curvature: 0 }, dimensions), undefined);
   assert.ok(getBottomCutArc({ ...cut, position: 0.01 }, dimensions)!.edge >= 0);
   assert.equal(getBottomCutArc({ ...cut, position: 0 }, dimensions), undefined);
+});
+
+test("geometric bottom cuts resize in source pixels and retain legacy arcs", () => {
+  const legacy = { ...defaultBottomEffects, cut: { enabled: true, shape: "circle", position: 0.65, curvature: 0.45 } } as const;
+  const originalArc = getBottomCutArc(legacy.cut, dimensions);
+  const geometry = getEditableCutGeometry(legacy.cut, dimensions)!;
+  assert.equal(geometry.kind, "circle");
+  assert.deepEqual(getBottomCutArc(withCutGeometry(legacy, geometry).cut, dimensions), originalArc);
+  const resized = updateCutGeometry(geometry, "radius", 120, dimensions);
+  const shifted = updateCutGeometry(updateCutGeometry(resized, "x", 90, dimensions), "y", 185, dimensions);
+  assert.deepEqual(getCutRadii(shifted), { x: 120, y: 120 });
+  const cut = withCutGeometry(legacy, shifted);
+  const arc = getBottomCutArc(cut.cut, dimensions)!;
+  assert.equal(arc.rightY, 185 / dimensions.height);
+  assert.ok(Math.abs(getBottomLimit(cut, arc) - 305 / dimensions.height) < 1e-9);
+  assert.ok(bottomEffectsSchema.safeParse(cut).success);
+
+  const elliptical = changeCutShape(cut, "ellipse", dimensions);
+  const ellipse = elliptical.cut.geometry!;
+  const wider = updateCutGeometry(ellipse, "width", 300, dimensions);
+  assert.deepEqual(getCutRadii(wider), { x: 150, y: 120 });
+  const taller = updateCutGeometry(wider, "height", 320, dimensions);
+  assert.deepEqual(getCutRadii(taller), { x: 150, y: 160 });
+  assert.equal(taller.x, shifted.x);
+  assert.equal(taller.y, shifted.y);
 });
 
 test("visible-center transforms round-trip the original anchor after flip, scaling, and rotation", () => {

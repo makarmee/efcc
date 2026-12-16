@@ -1,18 +1,19 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
-import type { BottomEffects, ImageCrop } from "../../domain/cards/player-image.mts";
+import type { BottomCutGeometry, BottomEffects, ImageCrop } from "../../domain/cards/player-image.mts";
 import { combineErasure, readAlphaMask, splitImageMask } from "../../domain/images/alpha-mask.mts";
-import { bottomCutSvgPath, bottomMaskImage, getBottomCutArc, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
+import { bottomCutSvgPath, bottomMaskImage, getBottomCutArc, getEditableCutGeometry, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
 import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
 import { cropClipPath } from "../../domain/images/crop-geometry.mts";
 import { BottomEffectGuides } from "./bottom-effect-guides";
+import { BottomCutShapeOverlay } from "./bottom-cut-shape-overlay";
 import { ImageCropOverlay } from "./image-crop-overlay";
 
 export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
 
 export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
-  onDrawing, onError, onCropChange, bottomEffects, activeEffect, onEffectPreview, onEffectCommit }: {
+  onDrawing, onError, onCropChange, bottomEffects, activeEffect, onEffectPreview, onEffectCommit, onGeometryPreview, onGeometryCommit }: {
   source: CanvasImageSource;
   dimensions: CardDimensions;
   initialMask?: Blob;
@@ -32,10 +33,13 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
   activeEffect?: BottomEffect;
   onEffectPreview: (control: BottomEffectPosition, value?: number) => void;
   onEffectCommit: (control: BottomEffectPosition, value: number) => void;
+  onGeometryPreview: (geometry?: BottomCutGeometry) => void;
+  onGeometryCommit: (geometry: BottomCutGeometry) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const cutClipId = useId();
   const cutArc = getBottomCutArc(bottomEffects.cut, dimensions);
+  const cutGeometry = activeEffect === "cut" && bottomEffects.cut.enabled && getEditableCutGeometry(bottomEffects.cut, dimensions);
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
@@ -230,8 +234,10 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
             </div>
             {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} interactive={interactive && mode === "crop"}
               onDrawing={onDrawing} onChange={onCropChange} />}
-            {activeEffect && bottomEffects[activeEffect].enabled &&
-              <BottomEffectGuides effect={activeEffect} effects={bottomEffects} arc={activeEffect === "cut" ? cutArc : undefined}
+            {cutGeometry ? <BottomCutShapeOverlay geometry={cutGeometry} arc={cutArc} source={dimensions}
+              interactive={interactive && mode === "cut"} onPreview={onGeometryPreview} onCommit={onGeometryCommit} />
+              : activeEffect && bottomEffects[activeEffect].enabled &&
+              <BottomEffectGuides effect={activeEffect} effects={bottomEffects}
                 interactive={interactive && mode === activeEffect}
                 onPreview={onEffectPreview} onCommit={onEffectCommit} />}
             {canDraw && <span ref={cursor} hidden aria-hidden="true"

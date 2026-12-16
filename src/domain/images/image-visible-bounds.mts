@@ -9,7 +9,7 @@ const cache = new WeakMap<ImageResource["image"], Map<string, ImageBounds | unde
 export function getImageVisibleBounds(image: ImageResource["image"], dimensions: CardDimensions, layer: PlayerImage) {
   const { crop } = layer.transform;
   const arc = getBottomCutArc(layer.bottomEffects?.cut, dimensions);
-  const limit = getBottomLimit(layer.bottomEffects);
+  const limit = getBottomLimit(layer.bottomEffects, arc);
   const key = JSON.stringify([crop.x, crop.y, crop.width, crop.height, crop.shape, limit, arc]);
   let entries = cache.get(image);
   if (!entries) {

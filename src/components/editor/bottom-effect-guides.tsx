@@ -1,11 +1,10 @@
 import { useRef, type PointerEvent } from "react";
 import type { BottomEffects } from "../../domain/cards/player-image.mts";
-import { bottomCutSvgPath, bottomPositionLabels, getBottomPosition, getBottomPositionRange, type BottomCutArc, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
+import { bottomPositionLabels, getBottomPosition, getBottomPositionRange, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 
-export function BottomEffectGuides({ effect, effects, arc, interactive, onPreview, onCommit }: {
+export function BottomEffectGuides({ effect, effects, interactive, onPreview, onCommit }: {
   effect: BottomEffect;
   effects: BottomEffects;
-  arc?: BottomCutArc;
   interactive: boolean;
   onPreview: (control: BottomEffectPosition, value?: number) => void;
   onCommit: (control: BottomEffectPosition, value: number) => void;
@@ -41,11 +40,6 @@ export function BottomEffectGuides({ effect, effects, arc, interactive, onPrevie
 
   return (
     <div ref={overlay} className="pointer-events-none absolute inset-0">
-      {arc && <svg aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none"
-        className="absolute inset-0 size-full overflow-visible drop-shadow-[0_1px_1px_black]">
-        <path d={bottomCutSvgPath(arc)} fill="none" stroke="white" strokeWidth={2} strokeDasharray="5 4"
-          vectorEffect="non-scaling-stroke" />
-      </svg>}
       {positions.map((control) => {
         const position = getBottomPosition(effects, control);
         const { min, max } = getBottomPositionRange(effects, control);
@@ -53,7 +47,7 @@ export function BottomEffectGuides({ effect, effects, arc, interactive, onPrevie
         const endGuide = control === "end";
         return (
           <div key={control} className="absolute inset-x-0" style={{ top: `${position * 100}%` }}>
-            {!arc && <span aria-hidden="true" className="absolute inset-x-0 border-t-2 border-dashed border-white drop-shadow-[0_1px_1px_black]" />}
+            <span aria-hidden="true" className="absolute inset-x-0 border-t-2 border-dashed border-white drop-shadow-[0_1px_1px_black]" />
             {interactive && <button type="button" role="slider" aria-label={`${bottomPositionLabels[control]} guideline`}
               aria-orientation="vertical" aria-valuemin={min * 100} aria-valuemax={max * 100}
               aria-valuenow={Number((position * 100).toFixed(1))} aria-valuetext={`${Number((position * 100).toFixed(1))}% of image height`}

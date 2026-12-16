@@ -34,11 +34,17 @@ const imageHeightFraction = z.number().min(0).max(1);
 export const bottomCutShapes = ["straight", "circle", "ellipse"] as const;
 export type BottomCutShape = (typeof bottomCutShapes)[number];
 export const defaultCutCurvature = 0.5;
+const cutCenter = { x: z.number(), y: z.number() };
+const cutGeometrySchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("circle"), ...cutCenter, radius: z.number().positive() }),
+  z.strictObject({ kind: z.literal("ellipse"), ...cutCenter, width: z.number().positive(), height: z.number().positive() }),
+]);
+export type BottomCutGeometry = z.infer<typeof cutGeometrySchema>;
 export const bottomEffectsSchema = z.strictObject({
   cut: z.strictObject({
     enabled: z.boolean(), position: imageHeightFraction,
-    shape: z.enum(bottomCutShapes).optional(), curvature: imageHeightFraction.optional(),
-  }),
+    shape: z.enum(bottomCutShapes).optional(), curvature: imageHeightFraction.optional(), geometry: cutGeometrySchema.optional(),
+  }).refine(({ shape, geometry }) => !geometry || geometry.kind === shape, { path: ["geometry"], message: "Cut geometry must match the selected shape." }),
   fade: z.strictObject({ enabled: z.boolean(), start: imageHeightFraction, end: imageHeightFraction })
     .refine(({ start, end }) => start < end, { path: ["end"], message: "Keep the fade end below the fade start." }),
 });
@@ -49,9 +55,14 @@ export const defaultBottomEffects: Readonly<BottomEffects> = Object.freeze({
 });
 
 export function sameBottomEffects(first = defaultBottomEffects, second = defaultBottomEffects) {
+  const a = first.cut.geometry, b = second.cut.geometry;
+  const sameGeometry = a === b || Boolean(a && b && a.x === b.x && a.y === b.y
+    && (a.kind === "circle" && b.kind === "circle" ? a.radius === b.radius
+      : a.kind === "ellipse" && b.kind === "ellipse" && a.width === b.width && a.height === b.height));
   return first.cut.enabled === second.cut.enabled && first.cut.position === second.cut.position
     && (first.cut.shape ?? "straight") === (second.cut.shape ?? "straight")
     && (first.cut.curvature ?? defaultCutCurvature) === (second.cut.curvature ?? defaultCutCurvature)
+    && sameGeometry
     && first.fade.enabled === second.fade.enabled && first.fade.start === second.fade.start && first.fade.end === second.fade.end;
 }
 
