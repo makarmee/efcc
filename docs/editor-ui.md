@@ -76,7 +76,7 @@ Choose or drop still PNG, JPEG, or WebP files under **Player Images**. On mobile
 
 Select a layer in the list or on the card. Drag the image to move it. Use the corner handles to scale the visible image. Use the rotation handle to rotate it. **Reset Transformation** preserves the image edits.
 
-Open **Edit Player Image** from the layer list or the pencil button on the selection. The modal keeps the preview and action toolbars available across tools. **Apply** commits the draft as one change. **Cancel** discards the draft. The main editor's **Reset All** clears the card.
+Open **Edit Player Image** from the layer list or the pencil button on the selection. The bottom toolbar stays available across tools. On desktop, the preview controls sit in the center. On mobile, the preview controls sit above the edit actions. **Apply** commits the draft as one change. **Cancel** discards the draft. The main editor's **Reset All** clears the card.
 
 See the [image editor guide](image-editor.md) for tool behavior, image formats, and size limits.
 

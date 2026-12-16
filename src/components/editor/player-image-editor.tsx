@@ -283,26 +283,6 @@ export function PlayerImageEditor({ layer, asset, close }: {
                 interactive={Boolean(session) && !applying && !aiStage}
                 onSession={setSession} onError={setError} onDrawing={trackGesture} />
             )}
-            <div role="group" aria-label="Preview zoom and navigation" className="flex shrink-0 items-center justify-center gap-1 border-t border-border bg-surface px-2 py-1.5">
-              <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
-                className={toolbarButton} onClick={() => setZoomIndex((index) => index - 1)}>
-                <ZoomOut size={17} aria-hidden="true" /><ControlTooltip above>Zoom out</ControlTooltip>
-              </button>
-              <output aria-label="Zoom percentage of fit size" className="min-w-12 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</output>
-              <button type="button" aria-label="Zoom in" disabled={busy || zoomIndex === zoomLevels.length - 1}
-                className={toolbarButton} onClick={() => setZoomIndex((index) => index + 1)}>
-                <ZoomIn size={17} aria-hidden="true" /><ControlTooltip above>Zoom in</ControlTooltip>
-              </button>
-              <button type="button" aria-label="Pan preview" aria-pressed={panning} disabled={busy}
-                className={`${toolbarButton} aria-pressed:border-primary aria-pressed:bg-selection`}
-                onClick={() => setPanning(!panning)}>
-                <Hand size={17} aria-hidden="true" /><ControlTooltip above>Pan preview</ControlTooltip>
-              </button>
-              <button type="button" aria-label="Fit to view" disabled={busy || zoomIndex === 0}
-                className={toolbarButton} onClick={() => setZoomIndex(0)}>
-                <Maximize size={17} aria-hidden="true" /><ControlTooltip above>Fit to view</ControlTooltip>
-              </button>
-            </div>
           </div>
           <fieldset className="m-0 min-w-0 border-0 border-t border-border px-3 py-1.5 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:p-3">
             <legend className="sr-only">Editing tools</legend>
@@ -375,12 +355,39 @@ export function PlayerImageEditor({ layer, asset, close }: {
         </div>
         <footer className="shrink-0 border-t border-border bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
           {error && <p role="alert" className="mb-2 text-xs text-destructive">{error}</p>}
-          <div role="group" aria-label="Image edit actions" className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1">
-              <button type="button" aria-label="Undo image edit" title="Undo image edit" className={toolbarButton}
-                disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}><Undo2 size={18} aria-hidden="true" /></button>
-              <button type="button" aria-label="Redo image edit" title="Redo image edit" className={toolbarButton}
-                disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}><Redo2 size={18} aria-hidden="true" /></button>
+          <div className="grid grid-cols-[auto_auto] items-center justify-between gap-y-2
+            lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-4">
+            <div role="group" aria-label="Preview zoom and navigation"
+              className="col-span-2 flex items-center justify-center gap-1 border-b border-border pb-2
+                lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-x lg:border-b-0 lg:px-4 lg:pb-0">
+              <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
+                className={toolbarButton} onClick={() => setZoomIndex((index) => index - 1)}>
+                <ZoomOut size={17} aria-hidden="true" /><ControlTooltip above>Zoom out</ControlTooltip>
+              </button>
+              <output aria-label="Zoom percentage of fit size" className="min-w-12 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</output>
+              <button type="button" aria-label="Zoom in" disabled={busy || zoomIndex === zoomLevels.length - 1}
+                className={toolbarButton} onClick={() => setZoomIndex((index) => index + 1)}>
+                <ZoomIn size={17} aria-hidden="true" /><ControlTooltip above>Zoom in</ControlTooltip>
+              </button>
+              <button type="button" aria-label="Pan preview" aria-pressed={panning} disabled={busy}
+                className={`${toolbarButton} aria-pressed:border-primary aria-pressed:bg-selection`}
+                onClick={() => setPanning(!panning)}>
+                <Hand size={17} aria-hidden="true" /><ControlTooltip above>Pan preview</ControlTooltip>
+              </button>
+              <button type="button" aria-label="Fit to view" disabled={busy || zoomIndex === 0}
+                className={toolbarButton} onClick={() => setZoomIndex(0)}>
+                <Maximize size={17} aria-hidden="true" /><ControlTooltip above>Fit to view</ControlTooltip>
+              </button>
+            </div>
+            <div role="group" aria-label="Image edit history" className="col-start-1 flex items-center gap-1 lg:row-start-1 lg:justify-self-start">
+              <button type="button" aria-label="Undo image edit" className={toolbarButton}
+                disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}>
+                <Undo2 size={17} aria-hidden="true" /><ControlTooltip above align="start">Undo image edit</ControlTooltip>
+              </button>
+              <button type="button" aria-label="Redo image edit" className={toolbarButton}
+                disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}>
+                <Redo2 size={17} aria-hidden="true" /><ControlTooltip above>Redo image edit</ControlTooltip>
+              </button>
               <button ref={resetTrigger} type="button" aria-haspopup="dialog" disabled={busy}
                 className="ui-button min-h-11 px-2 text-xs sm:px-3 sm:text-sm"
                 onClick={() => {
@@ -391,9 +398,11 @@ export function PlayerImageEditor({ layer, asset, close }: {
                   resetCancel.current?.focus();
                 }}>Reset All</button>
             </div>
-            <div className="ml-auto flex items-center gap-1">
-              <button type="button" className="ui-button min-h-11 px-2 sm:px-3" onClick={cancel}>Cancel</button>
-              <button type="button" className="ui-button ui-button-primary min-h-11 px-2 sm:px-4" disabled={busy} onClick={() => void apply()}>
+            <div role="group" aria-label="Image edit actions"
+              className="col-start-2 flex items-center gap-1 justify-self-end lg:col-start-3 lg:row-start-1">
+              <button type="button" className="ui-button min-h-11 px-2 text-xs sm:px-3 sm:text-sm" onClick={cancel}>Cancel</button>
+              <button type="button" className="ui-button ui-button-primary min-h-11 px-2 text-xs sm:px-3 sm:text-sm"
+                disabled={busy} onClick={() => void apply()}>
                 {applying ? "Applying…" : "Apply"}
               </button>
             </div>
