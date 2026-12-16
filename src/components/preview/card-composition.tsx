@@ -59,10 +59,12 @@ function FlagOutlineBorder({ points, width, color }: { points: number[]; width: 
   );
 }
 
-export function CardComposition({ template, scene, artwork, teamArtwork, teamKind, flagGeometry, players, fontsResolved }: {
+export function CardComposition({ template, scene, artwork, backgroundDimensions, frameDimensions, teamArtwork, teamKind, flagGeometry, players, fontsResolved }: {
   template: CardTemplate;
   scene: ReturnType<typeof getCardScene>;
   artwork: Partial<Record<"background" | "frame" | "stars", HTMLImageElement>>;
+  backgroundDimensions?: CardDimensions;
+  frameDimensions?: CardDimensions;
   teamArtwork?: HTMLImageElement;
   teamKind?: "nation" | "club";
   flagGeometry?: NationalFlagGeometry;
@@ -70,14 +72,15 @@ export function CardComposition({ template, scene, artwork, teamArtwork, teamKin
   fontsResolved: boolean;
 }) {
   const frame = artwork.frame;
-  const bounds = getContentClip(template, frame && { width: frame.naturalWidth, height: frame.naturalHeight });
+  const bounds = getContentClip(template, frameDimensions ?? (frame && { width: frame.naturalWidth, height: frame.naturalHeight }));
   const clip = bounds && rectangleClip(bounds);
   return scene.map((layer) => {
     switch (layer.kind) {
       case "asset": {
         const image = artwork[layer.id];
         const box = layer.contain;
-        const fit = image && box && fitTeamMark(box, { width: image.naturalWidth, height: image.naturalHeight });
+        const source = layer.id === "background" ? backgroundDimensions : layer.id === "frame" ? frameDimensions : undefined;
+        const fit = image && box && fitTeamMark(box, source ?? { width: image.naturalWidth, height: image.naturalHeight });
         const node = <KonvaImage key={layer.id} id={layer.id} image={image} listening={false}
           x={fit ? box.x + fit.x : layer.x} y={fit ? box.y + fit.y : layer.y}
           width={fit?.width ?? layer.width} height={fit?.height ?? layer.height} />;

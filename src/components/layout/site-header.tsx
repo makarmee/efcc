@@ -14,7 +14,7 @@ function SiteLinks({ links, onNavigate }: {
 }) {
   const pathname = usePathname();
   return links.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onNavigate={onNavigate}>
+    <Link key={href} href={href} prefetch={false} aria-current={pathname === href ? "page" : undefined} onNavigate={onNavigate}>
       {label}
     </Link>
   ));

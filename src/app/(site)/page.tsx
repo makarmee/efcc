@@ -1,6 +1,7 @@
 import { BookOpen, Download, Flag, Layers, ShieldCheck, SlidersHorizontal, Undo2, WandSparkles } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { CreateCardLink } from "../../components/layout/site-brand";
 import { CARD_TYPE_RULES, EXPORT_SCALES, type CardType } from "../../domain/cards/card-rules.mts";
 import { worldNationalFlags } from "../../domain/cards/world-national-flags.mts";
@@ -48,6 +49,12 @@ const steps = [
   "Download the finished card as a PNG.",
 ];
 
+const heroCards = [
+  { player: "Zinedine Zidane", file: "zidane", position: "left", height: 2040 },
+  { player: "Ronaldinho", file: "ronaldinho", position: "right", height: 2040 },
+  { player: "Cristiano Ronaldo", file: "ronaldo", position: "center", height: 2064 },
+] as const;
+
 export default function HomePage() {
   const typeEntries = Object.keys(cardTypes) as CardType[];
   return (
@@ -63,20 +70,24 @@ export default function HomePage() {
             <p>Pick an eFootball-inspired template and make it yours with a portrait, player details, and a club crest or national flag.</p>
             <div className="site-hero-actions">
               <CreateCardLink />
-              <Link href="/help" className="site-button site-button-hero"><BookOpen aria-hidden="true" size={18} /> View guide</Link>
+              <Link href="/help" prefetch={false} className="site-button site-button-hero"><BookOpen aria-hidden="true" size={18} /> View guide</Link>
             </div>
             <p className="site-hero-note"><ShieldCheck aria-hidden="true" size={16} /> Free to use · No account required</p>
           </div>
           <div className="site-hero-art">
-            <Image className="site-hero-card site-hero-card-left" src="/hero/zidane.png"
-              width={1440} height={2040} sizes="(max-width: 44rem) 31vw, (max-width: 79rem) 18vw, 220px"
-              loading="eager" alt="Zinedine Zidane player card" />
-            <Image className="site-hero-card site-hero-card-right" src="/hero/ronaldinho.png"
-              width={1440} height={2040} sizes="(max-width: 44rem) 31vw, (max-width: 79rem) 18vw, 220px"
-              loading="eager" alt="Ronaldinho player card" />
-            <Image className="site-hero-card site-hero-card-center" src="/hero/ronaldo.png"
-              width={1440} height={2064} sizes="(max-width: 44rem) 37vw, (max-width: 79rem) 21vw, 260px"
-              loading="eager" fetchPriority="high" alt="Cristiano Ronaldo player card" />
+            {heroCards.map(({ player, file, position, height }) => {
+              const center = position === "center";
+              const { props } = getImageProps({
+                src: `/hero/${file}.png`, alt: `${player} player card`, width: 1440, height,
+                className: `site-hero-card site-hero-card-${position}`,
+                sizes: center ? "(max-width: 44rem) 37vw, (max-width: 79rem) 21vw, 260px"
+                  : "(max-width: 44rem) 31vw, (max-width: 79rem) 18vw, 220px",
+                loading: center ? "eager" : "lazy", fetchPriority: center ? "high" : "low",
+              });
+              if (center) preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" });
+              // eslint-disable-next-line @next/next/no-img-element -- Next supplies the optimized sources without a client component.
+              return <img key={file} {...props} />;
+            })}
           </div>
         </div>
       </section>
@@ -120,7 +131,7 @@ export default function HomePage() {
       <section className="site-container site-section site-workflow" aria-labelledby="workflow">
         <div className="site-section-heading">
           <h2 id="workflow">How it works</h2>
-          <Link href="/help" className="site-text-link"><BookOpen aria-hidden="true" size={16} /> Read the illustrated guide</Link>
+          <Link href="/help" prefetch={false} className="site-text-link"><BookOpen aria-hidden="true" size={16} /> Read the illustrated guide</Link>
         </div>
         <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
       </section>

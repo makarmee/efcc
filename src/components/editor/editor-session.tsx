@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import type { TeamCatalog } from "../../domain/cards/team-catalog.mts";
-import { withLocalClubs, type LocalClubData } from "../../domain/cards/local-club-catalog.mts";
+import { teamSelectionSchema } from "../../domain/cards/player.mts";
 import { createEditorImageRuntime } from "../../domain/images/editor-image-runtime.mts";
 import { createAutoSave } from "../../domain/persistence/auto-save.mts";
 import { createEditorStore } from "../../stores/editor-store.mts";
@@ -14,17 +14,32 @@ import { EditorSidebar } from "./editor-sidebar";
 import { ImageAssetsProvider } from "./image-assets-provider";
 import { PersistenceStatus } from "./persistence-status";
 
-export function EditorSession({ catalog, teamCatalog, localClubs }: {
+export function EditorSession({ catalog, teamCatalog, localClubsEnabled }: {
   catalog: TemplateCatalog;
   teamCatalog: TeamCatalog;
-  localClubs?: LocalClubData;
+  localClubsEnabled: boolean;
 }) {
-  const [store] = useState(() => createEditorStore(catalog, localClubs ? withLocalClubs(teamCatalog, localClubs) : teamCatalog));
+  const [store] = useState(() => createEditorStore(catalog, teamCatalog));
   const [runtime] = useState(() => createEditorImageRuntime(store));
-  const [save] = useState(() => createAutoSave(store, runtime));
+  const [loadClubs] = useState(() => {
+    if (!localClubsEnabled) return undefined;
+    let request: Promise<void> | undefined;
+    return () => request ??= import("./load-club-catalog")
+      .then(({ loadClubCatalog }) => loadClubCatalog())
+      .then((clubs) => { store.teams.setLocalClubs(clubs); })
+      .catch((error: unknown) => { request = undefined; throw error; });
+  });
+  const [save] = useState(() => createAutoSave(store, runtime, {
+    prepareProject(snapshot) {
+      if (!loadClubs || !snapshot || typeof snapshot !== "object" || !("team" in snapshot)) return;
+      const team = teamSelectionSchema.safeParse(snapshot.team);
+      if (team.success && team.data.kind === "club" && !store.teams.hasSelection(team.data)) return loadClubs();
+    },
+  }));
   const host = useRef<HTMLDivElement>(null);
   const imageEditTrigger = useRef<HTMLButtonElement>(null);
   const [editingImage, setEditingImage] = useState<string | null>(null);
+  const [galleryReady, setGalleryReady] = useState(false);
   const status = useSyncExternalStore(save.subscribe, save.getStatus, save.getInitialStatus);
   const restoring = status.kind === "restoring";
 
@@ -46,16 +61,18 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
     };
   }, [runtime, save]);
 
-  function editImage(id: string, trigger: HTMLButtonElement) {
+  const editImage = useCallback((id: string, trigger: HTMLButtonElement) => {
     imageEditTrigger.current = trigger;
     setEditingImage(id);
-  }
+  }, []);
 
-  function closeImageEditor() {
+  const closeImageEditor = useCallback(() => {
     setEditingImage(null);
     imageEditTrigger.current?.focus({ preventScroll: true });
     imageEditTrigger.current = null;
-  }
+  }, []);
+
+  const showGallery = useCallback(() => setGalleryReady(true), []);
 
   return (
     <EditorStoreProvider store={store}>
@@ -64,8 +81,9 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
           <EditorHeader restoring={restoring} saveBeforeLeaving={save.flushBeforeLeaving} />
           <PersistenceStatus status={status} save={save} />
           <main inert={restoring} aria-busy={restoring} className="grid min-w-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-            <PreviewWorkspace onEditImage={editImage} />
-            <EditorSidebar catalog={catalog} editingImage={editingImage} onEditImage={editImage} onCloseImage={closeImageEditor} />
+            <PreviewWorkspace onEditImage={editImage} restoring={restoring} onArtworkSettled={showGallery} />
+            <EditorSidebar catalog={catalog} editingImage={editingImage} onEditImage={editImage}
+              onCloseImage={closeImageEditor} loadClubs={loadClubs} galleryReady={galleryReady} />
           </main>
         </div>
       </ImageAssetsProvider>

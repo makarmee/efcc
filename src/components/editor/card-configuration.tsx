@@ -9,7 +9,7 @@ import { AssetThumbnail } from "./asset-thumbnail";
 const galleryGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] gap-2.5";
 const templateGrid = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.75rem),1fr))] gap-2";
 
-export function CardConfiguration() {
+export function CardConfiguration({ galleryReady = true }: { galleryReady?: boolean }) {
   const prefix = useId();
   const selection = useEditorStore((state, select) => select.selection(state));
   const templates = useEditorStore((state, select) => select.availableTemplates(state));
@@ -19,6 +19,8 @@ export function CardConfiguration() {
   const date = useEditorStore((state, select) => select.player(state).date);
   const requestSelection = useEditorStore((state) => state.actions.requestSelection);
   const [error, setError] = useState("");
+  const [galleryRequested, requestGallery] = useState(false);
+  const showThumbnails = galleryReady || galleryRequested;
   const dateRequired = selection.cardType !== null && CARD_TYPE_RULES[selection.cardType].date === "required" && !date;
   const gallery = template?.archived ? [template, ...templates] : templates;
   const savedFrame = frame && !frames.some(({ id }) => id === frame.id) ? frame : undefined;
@@ -31,7 +33,9 @@ export function CardConfiguration() {
   }
 
   return (
-    <div data-card-configuration className="grid min-w-0 gap-5">
+    <div data-card-configuration className="grid min-w-0 gap-5"
+      onPointerDownCapture={() => { if (!showThumbnails) requestGallery(true); }}
+      onFocusCapture={() => { if (!showThumbnails) requestGallery(true); }}>
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-medium">Card type</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -51,7 +55,8 @@ export function CardConfiguration() {
               <Choice key={item.id} id={item.id} name={`${prefix}-template`} label={item.name} thumbnailPadding="p-1"
                 checked={item.id === selection.templateId} choose={() => changeSelection({ kind: "template", templateId: item.id })}>
                 <AssetThumbnail asset={item.background} thumbnail={item.thumbnail} dimensions={item.dimensions}
-                  description="" galleryCard eager={item.id === selection.templateId} />
+                  description="" galleryCard eager={item.id === selection.templateId} enabled={showThumbnails}
+                  selected={item.id === selection.templateId} />
               </Choice>
             ))}
           </div>
@@ -68,7 +73,7 @@ export function CardConfiguration() {
               <Choice key={item.id} id={item.id} name={`${prefix}-frame`} label={item.name} description={item.boosterLabel}
                 checked={item.id === selection.frameId} choose={() => changeSelection({ kind: "frame", frameId: item.id })}>
                 <AssetThumbnail asset={item.asset} thumbnail={item.thumbnail} dimensions={template.dimensions}
-                  description={`${item.name} thumbnail`} transparent />
+                  description={`${item.name} thumbnail`} transparent enabled={showThumbnails} selected={item.id === selection.frameId} />
               </Choice>
             ))}
           </div>

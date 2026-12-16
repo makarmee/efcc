@@ -43,6 +43,7 @@ function setup(overrides: {
   read?: ProjectStorage["read"];
   write?: ProjectStorage["write"];
   open?: () => Promise<ProjectStorage>;
+  prepareProject?: (snapshot: unknown) => Promise<void> | undefined;
 } = {}) {
   const store = createEditorStore(catalog);
   const time = fakeTime();
@@ -75,7 +76,7 @@ function setup(overrides: {
       store.getState().actions.replaceProject(project);
       return true;
     },
-  }, { time, open: overrides.open ?? (async () => db) });
+  }, { time, open: overrides.open ?? (async () => db), prepareProject: overrides.prepareProject });
   return { store, save, time, writes, images, actions: store.getState().actions, setupDb: db,
     saved: () => saved, leases: () => leases, closed: () => closed };
 }
@@ -122,6 +123,41 @@ test("a fresh database stays empty and the editor ignores UI-only changes", asyn
   actions.resetProject();
   time.advance(MAX_SAVE_WAIT);
   assert.deepEqual(writes, []);
+  disconnect();
+});
+
+test("a deferred team catalog can be retried without replacing the saved card", async () => {
+  const team = { kind: "club", clubId: "deferred-club" } as const;
+  const snapshot = { ...makeRecord().snapshot, team };
+  const record = makeRecord(snapshot);
+  const revision = recordRevision(record);
+  let attempts = 0;
+  const session = setup({
+    async read(parse) {
+      const project = parse(snapshot);
+      return project ? { revision, record, assets: [] } : {
+        revision, assets: [], problem: new PersistenceError("invalid", "The saved team is missing."),
+      };
+    },
+    async prepareProject(unrecognized) {
+      assert.equal(unrecognized, snapshot);
+      if (++attempts === 1) throw new Error("The catalog is offline.");
+      session.store.teams.setLocalClubs([{
+        kind: "club", id: team.clubId, name: "Deferred Club", association: { code: "test", name: "Test" },
+        asset: { kind: "club-logo", path: "/deferred.svg" },
+      }]);
+    },
+  });
+  const disconnect = session.save.connect();
+  await tick();
+  assert.equal(session.save.getStatus().kind, "recovery");
+  assert.match(session.save.getStatus().message ?? "", /offline/);
+  assert.equal(session.writes.length, 0);
+  session.save.retry();
+  await tick();
+  assert.equal(session.save.getStatus().kind, "saved");
+  assert.deepEqual(session.store.getState().project.team, team);
+  assert.equal(session.writes.length, 0);
   disconnect();
 });
 

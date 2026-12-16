@@ -1,5 +1,7 @@
 # EFCC Phase 13 testing and optimization
 
+For current mobile-throttled Home and Editor measurements, see the [EFCC v1.1 performance audit](performance-v1.1.md).
+
 **12 December 2026**
 
 Phase 13.1 adds browser pixel checks for frame-bound artwork clipping, text effects and flag borders, and validates expanded Show Time and Big Time portrait fits with saved-project data. The results and their evidence limits are in the [visual fidelity report](visual-fidelity.md).

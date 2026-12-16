@@ -32,7 +32,7 @@ function failureMessage(error: unknown, fallback: string) {
 export function createAutoSave(
   store: EditorStore,
   runtime: Pick<EditorImageRuntime, "acquireSave" | "restoreSavedProject">,
-  dependencies: { open?: OpenStorage; time?: typeof clock } = {},
+  dependencies: { open?: OpenStorage; time?: typeof clock; prepareProject?: (snapshot: unknown) => Promise<void> | undefined } = {},
 ) {
   const open = dependencies.open ?? openProjectStorage;
   const time = dependencies.time ?? clock;
@@ -143,8 +143,23 @@ export function createAutoSave(
     try {
       const db = await getStorage();
       if (!current()) return;
-      read = await db.read(store.parseProject);
+      let unrecognized: unknown;
+      read = await db.read((snapshot) => {
+        const project = store.parseProject(snapshot);
+        if (!project) unrecognized = snapshot;
+        return project;
+      });
       if (!current()) return;
+      if (read.problem && unrecognized !== undefined) {
+        const preparation = dependencies.prepareProject?.(unrecognized);
+        if (preparation) {
+          // Let the IndexedDB transaction close before loading a deferred catalog.
+          await preparation;
+          if (!current()) return;
+          read = await db.read(store.parseProject);
+          if (!current()) return;
+        }
+      }
       if (read.problem) throw read.problem;
       if (read.record) {
         if (store.getState().project !== initial || store.getProjectEpoch() !== epoch) {

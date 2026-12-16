@@ -31,11 +31,13 @@ export function loadCardArtwork(path: string, retention: ArtworkRetention = "rec
   if (cached) return cached;
   const pending = new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
+    image.fetchPriority = "high";
+    image.decoding = "async";
     const label = path.split("/").at(-1);
     const timer = setTimeout(() => {
       image.removeAttribute("src");
       settle(false);
-    }, 15000);
+    }, 45000);
     function settle(loaded: boolean) {
       clearTimeout(timer);
       image.onload = image.onerror = null;
@@ -62,6 +64,11 @@ export function loadCardArtwork(path: string, retention: ArtworkRetention = "rec
     if (oldest) artwork.delete(oldest);
   }
   return pending;
+}
+
+export function loadPreviewCardArtwork(path: string, original: string, retention: ArtworkRetention = "recent") {
+  const artwork = loadCardArtwork(path, retention);
+  return path === original ? artwork : artwork.catch(() => loadCardArtwork(original, retention));
 }
 
 export const CARD_FONT_FALLBACK_NOTICE = "Some characters use a system fallback font.";

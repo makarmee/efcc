@@ -13,7 +13,7 @@ const teamModes = [
   { kind: "nation", label: "National team" },
 ] as const;
 
-export function TeamSelector() {
+export function TeamSelector({ loadClubs }: { loadClubs?: () => Promise<void> }) {
   const id = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -68,30 +68,43 @@ export function TeamSelector() {
         {selection && <button type="button" className={buttonClass}
           onClick={() => { clearTeamSelection(); setError(""); toggle.current?.focus(); }}>Clear selection</button>}
       </div>
-      {open && <TeamBrowser id={id} registry={teams} selected={selected} choose={choose} close={close} />}
+      {open && <TeamBrowser id={id} registry={teams} selected={selected} choose={choose} close={close} loadClubs={loadClubs} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }
 
-function TeamBrowser({ id, registry, selected, choose, close }: {
+function TeamBrowser({ id, registry, selected, choose, close, loadClubs }: {
   id: string;
   registry: TeamRegistry;
   selected?: TeamEntry;
   choose: (entry: TeamEntry) => void;
   close: () => void;
+  loadClubs?: () => Promise<void>;
 }) {
   const [mode, setMode] = useState<TeamEntry["kind"]>(selected?.kind ?? "club");
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string>();
+  const [clubCatalog, setClubCatalog] = useState<"loading" | "ready" | "error">("loading");
   const searchInput = useRef<HTMLInputElement>(null);
   const listbox = useRef<HTMLUListElement>(null);
-  const { visible, total } = useMemo(() => getTeamSelectorResults(registry, mode, query), [registry, mode, query]);
+  const waitingForClubs = mode === "club" && Boolean(loadClubs) && clubCatalog === "loading";
+  const { visible, total } = useMemo(() => waitingForClubs ? { visible: [], total: 0 }
+    : getTeamSelectorResults(registry, mode, query), [registry, mode, query, waitingForClubs]);
   const activeIndex = visible.findIndex((entry) => entry.id === activeId);
   const active = visible[activeIndex];
   const resultId = (entryId: string) => `${id}-option-${entryId}`;
 
   useEffect(() => { searchInput.current?.focus(); }, []);
+  useEffect(() => {
+    if (!waitingForClubs || !loadClubs) return;
+    let active = true;
+    void loadClubs().then(
+      () => { if (active) setClubCatalog("ready"); },
+      () => { if (active) setClubCatalog("error"); },
+    );
+    return () => { active = false; };
+  }, [loadClubs, waitingForClubs]);
   useEffect(() => {
     const list = listbox.current;
     const row = activeId && document.getElementById(`${id}-option-${activeId}`);
@@ -155,8 +168,15 @@ function TeamBrowser({ id, registry, selected, choose, close }: {
           className={`${textInputClass} pl-9`}
           onChange={(event) => updateQuery(event.target.value)} onKeyDown={navigate} />
       </div>
+      {mode === "club" && loadClubs && clubCatalog === "error" && (
+        <div className="grid gap-2 text-xs text-muted">
+          <p role="alert">Could not load the full club catalog. You can still choose from the available teams.</p>
+          <button type="button" className="ui-button justify-self-start" onClick={() => setClubCatalog("loading")}>Retry clubs</button>
+        </div>
+      )}
       <p role="status" className="px-0.5 text-xs text-muted">
-        {visible.length === 0 ? `No ${name} match your search.`
+        {waitingForClubs ? "Loading clubs…" :
+          visible.length === 0 ? `No ${name} match your search.`
           : `Showing ${visible.length} of ${total} ${name}`}
       </p>
       <ul ref={listbox} id={`${id}-results`} role="listbox" aria-label={`Matching ${name}`}

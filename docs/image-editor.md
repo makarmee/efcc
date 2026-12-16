@@ -54,6 +54,8 @@ Select **Remove Background** under **AI Background Removal**. Wait for the resul
 
 The first request loads the U²-Netp model and ONNX Runtime Web from local site assets. The editor sends 320 × 320 pixels to a browser worker. The worker prefers WebGPU when an adapter is available. It falls back to single-threaded WASM. The browser sends no portrait data to the server.
 
+Opening **Edit Player Image** loads its dialog code. The model and runtime files load only when you select **Remove Background**. The production server allows the browser to cache those files for one day. Use new URLs when replacing the model or runtime binaries with incompatible versions.
+
 The worker reuses its session across requests. Cancellation, a timeout, or a worker error terminates it. After one minute without a request, the editor terminates an idle worker. Fine edges depend on the model and source image. The model license, checksum, runtime license, and download sizes are in the [bundled notices](../public/ai/NOTICE.txt).
 
 ## History and storage

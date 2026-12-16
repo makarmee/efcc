@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { getLocalClubFile, localClubDataSchema, type LocalClubData } from "../domain/cards/local-club-catalog.mts";
 
-const localClubsEnabled = process.env.EFCC_LOCAL_CLUBS !== "0";
+export const localClubsEnabled = process.env.EFCC_LOCAL_CLUBS !== "0";
 const clubDirectory = resolve("assets", "club-crests");
 let catalog: LocalClubData | undefined;
 

@@ -127,10 +127,12 @@ self.onmessage = async ({ data: { pixels, width, height } }) => {
   }
   try {
     const input = preprocess(pixels);
-    const preferred = backend ?? await selectBackend();
-    if (!session) await loadModel();
+    const [preferred, model] = await Promise.all([
+      backend ?? selectBackend(),
+      session ? undefined : loadModel(),
+    ]);
     try {
-      if (!session) await openSession(preferred, bytes);
+      if (!session) await openSession(preferred, model);
       self.postMessage({ type: "processing" });
       sendResult(await predict(input, width, height));
     } catch (failure) {

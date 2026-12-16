@@ -1,10 +1,10 @@
 import { ChevronDown, Flag, ImagePlus, Settings2, Type, UserRound } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useId, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
 import { useEditorStore } from "../../stores/editor-store-provider.mts";
 import { CardConfiguration } from "./card-configuration";
 import { useImageAsset } from "./image-assets-provider";
-import { PlayerImageEditor } from "./player-image-editor";
 import { PlayerInformation } from "./player-information";
 import { PlayerImages } from "./player-images";
 import { ResetProject } from "./reset-project";
@@ -13,6 +13,10 @@ import { TeamSelector } from "./team-selector";
 import { TypographyControls } from "./typography-controls";
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
+const PlayerImageEditor = dynamic(() => import("./player-image-editor").then((module) => module.PlayerImageEditor), {
+  ssr: false,
+  loading: () => <p role="status" className="ui-notice fixed start-4 bottom-4 z-30">Loading image editor…</p>,
+});
 const sections = [
   { id: "card", label: "Card", title: "Card Configuration", icon: Settings2, Content: CardConfiguration },
   { id: "player", label: "Player", title: "Player Information", icon: UserRound, Content: PlayerInformation },
@@ -29,11 +33,13 @@ function subscribeToDesktop(update: () => void) {
 const isDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 const serverLayout = () => false;
 
-export function EditorSidebar({ catalog, editingImage, onEditImage, onCloseImage }: {
+export function EditorSidebar({ catalog, editingImage, onEditImage, onCloseImage, loadClubs, galleryReady }: {
   catalog: TemplateCatalog;
   editingImage: string | null;
   onEditImage: (id: string, trigger: HTMLButtonElement) => void;
   onCloseImage: () => void;
+  loadClubs?: () => Promise<void>;
+  galleryReady: boolean;
 }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, serverLayout);
   const heading = useId();
@@ -56,9 +62,13 @@ export function EditorSidebar({ catalog, editingImage, onEditImage, onCloseImage
                 <ChevronDown aria-hidden="true" size={16} className="shrink-0 text-muted group-open:rotate-180" />
               </h3>
             </summary>
-            <div className="px-5 pt-1 pb-5">{id === "images" ? <PlayerImages onEdit={onEditImage} /> : <Content />}</div>
+            <div className="px-5 pt-1 pb-5">
+              {id === "card" ? <CardConfiguration galleryReady={galleryReady} />
+                : id === "images" ? <PlayerImages onEdit={onEditImage} />
+                : id === "team" ? <TeamSelector loadClubs={loadClubs} /> : <Content />}
+            </div>
           </details>
-        )) : <EditorTabs onEdit={onEditImage} />}
+        )) : <EditorTabs onEdit={onEditImage} loadClubs={loadClubs} galleryReady={galleryReady} />}
       </div>
       <div className="border-t border-border bg-surface px-4 py-3 sm:px-5 lg:shrink-0 lg:py-4">
         <ResetProject />
@@ -69,7 +79,11 @@ export function EditorSidebar({ catalog, editingImage, onEditImage, onCloseImage
   );
 }
 
-function EditorTabs({ onEdit }: { onEdit: (id: string, trigger: HTMLButtonElement) => void }) {
+function EditorTabs({ onEdit, loadClubs, galleryReady }: {
+  onEdit: (id: string, trigger: HTMLButtonElement) => void;
+  loadClubs?: () => Promise<void>;
+  galleryReady: boolean;
+}) {
   const prefix = useId();
   const requestedTab = useEditorStore((state) => state.ui.activeTab);
   const setActiveTab = useEditorStore((state) => state.actions.setActiveTab);
@@ -111,7 +125,9 @@ function EditorTabs({ onEdit }: { onEdit: (id: string, trigger: HTMLButtonElemen
         <section key={id} role="tabpanel" hidden={active.id !== id} tabIndex={id === "card" ? undefined : 0}
           id={`${prefix}-panel-${id}`} aria-labelledby={`${prefix}-tab-${id}`} className="px-4 py-4 sm:px-5">
           <h3 className="mb-3 text-sm">{title}</h3>
-          {active.id === id && (id === "images" ? <PlayerImages onEdit={onEdit} /> : <Content />)}
+          {active.id === id && (id === "card" ? <CardConfiguration galleryReady={galleryReady} />
+            : id === "images" ? <PlayerImages onEdit={onEdit} />
+            : id === "team" ? <TeamSelector loadClubs={loadClubs} /> : <Content />)}
         </section>
       ))}
     </>

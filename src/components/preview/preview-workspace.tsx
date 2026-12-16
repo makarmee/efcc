@@ -1,9 +1,11 @@
 import { Focus, LayoutTemplate, LoaderCircle, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { useEditorStore } from "../../stores/editor-store-provider.mts";
+import { memo, useEffect, useRef, useState } from "react";
+import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
-import { clampZoom, FIT_ZOOM, getPreviewScale, MAX_ZOOM, MIN_ZOOM, WORKSPACE_PADDING, ZOOM_STEP } from "./preview-model.mts";
+import { getPreviewArtworkPath } from "./preview-artwork.mts";
+import { clampZoom, FIT_ZOOM, getPreviewLayers, getPreviewScale, getSeparateStars, MAX_ZOOM, MIN_ZOOM, WORKSPACE_PADDING, ZOOM_STEP } from "./preview-model.mts";
+import { loadPreviewCardArtwork, prepareCardFonts } from "./rendering-assets.mts";
 
 const CardCanvas = dynamic(() => import("./card-canvas"), {
   ssr: false,
@@ -16,7 +18,12 @@ const CardCanvas = dynamic(() => import("./card-canvas"), {
 
 const zoomButton = "ui-button ui-tooltip-anchor min-w-11 border-0 p-0 text-muted";
 
-export function PreviewWorkspace({ onEditImage }: { onEditImage: (id: string, trigger: HTMLButtonElement) => void }) {
+export const PreviewWorkspace = memo(function PreviewWorkspace({ onEditImage, restoring, onArtworkSettled }: {
+  onEditImage: (id: string, trigger: HTMLButtonElement) => void;
+  restoring: boolean;
+  onArtworkSettled: () => void;
+}) {
+  const store = useEditorStoreApi();
   const template = useEditorStore((state, select) => select.template(state));
   const frame = useEditorStore((state, select) => select.frame(state));
   const zoom = clampZoom(useEditorStore((state) => state.ui.previewZoom));
@@ -39,6 +46,37 @@ export function PreviewWorkspace({ onEditImage }: { onEditImage: (id: string, tr
   const dimensions = template?.dimensions;
   const scale = dimensions ? getPreviewScale(bounds, dimensions, zoom) : 0;
   const ready = Boolean(template && frame);
+  const renderedWidth = dimensions && scale > 0 ? Math.ceil(dimensions.width * scale * window.devicePixelRatio) : 0;
+  const hasViewport = renderedWidth > 0;
+  const backgroundPath = template && getPreviewArtworkPath(template.background.path, renderedWidth);
+  const framePath = frame && getPreviewArtworkPath(frame.asset.path, renderedWidth);
+
+  useEffect(() => {
+    if (restoring) return;
+    if (!template || !frame) {
+      onArtworkSettled();
+      return;
+    }
+    if (!backgroundPath || !framePath || !hasViewport) return;
+    let current = true;
+    const stars = getSeparateStars(template, frame)?.asset.path;
+    const requests = [
+      loadPreviewCardArtwork(backgroundPath, template.background.path),
+      loadPreviewCardArtwork(framePath, frame.asset.path),
+      ...(stars ? [loadPreviewCardArtwork(stars, stars)] : []),
+    ];
+    void Promise.allSettled(requests).then(() => {
+      if (current) onArtworkSettled();
+    });
+    return () => { current = false; };
+  }, [restoring, template, frame, backgroundPath, framePath, hasViewport, onArtworkSettled]);
+
+  useEffect(() => {
+    if (restoring || !template || !frame) return;
+    const { project } = store.getState();
+    // Start only faces used by the restored text, in parallel with artwork and Konva.
+    void prepareCardFonts(getPreviewLayers(template, frame, project.player, project.typography)).catch(() => {});
+  }, [restoring, template, frame, store]);
 
   return (
     <section aria-labelledby="preview-heading" className="flex min-w-0 flex-col bg-background lg:col-start-2 lg:row-start-1 lg:min-h-0">
@@ -78,10 +116,11 @@ export function PreviewWorkspace({ onEditImage }: { onEditImage: (id: string, tr
         <div ref={setPreviewStatus} role="status" className="pointer-events-none absolute inset-x-2 top-2 z-10 flex justify-center" />
         <div role="region" aria-label="Card workspace" tabIndex={0} className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-3">
           <div className="grid min-h-full w-max min-w-full place-items-center" style={{ padding: WORKSPACE_PADDING }}>
-            {template && frame && dimensions && scale > 0 ? (
+            {!restoring && template && frame && dimensions && scale > 0 ? (
               <div className="relative overflow-hidden shadow-workspace"
                 style={{ width: dimensions.width * scale, height: dimensions.height * scale, borderRadius: (template.cornerRadius ?? 0) * scale }}>
-                <CardCanvas template={template} frame={frame} scale={scale} previewStatus={previewStatus} onEditImage={onEditImage} />
+                <CardCanvas template={template} frame={frame} scale={scale} backgroundPath={backgroundPath}
+                  framePath={framePath} previewStatus={previewStatus} onEditImage={onEditImage} />
               </div>
             ) : (
               <p role="status" className="ui-notice max-w-64 items-center text-sm text-muted">
@@ -99,4 +138,4 @@ export function PreviewWorkspace({ onEditImage }: { onEditImage: (id: string, tr
       </div>
     </section>
   );
-}
+});

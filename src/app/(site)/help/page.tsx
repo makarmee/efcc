@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { CreateCardLink } from "../../../components/layout/site-brand";
 import { SiteDocument } from "../../../components/layout/site-document";
@@ -93,26 +93,26 @@ export default function HelpPage() {
         </nav>
         <section className="site-steps" aria-labelledby="guide-title">
           <h2 id="guide-title">Build your first card</h2>
-          {steps.map(({ id, title, image, alt, content }, index) => (
-            <section key={id} id={id} className="site-step">
-              <div>
-                <h3>{title}</h3>
-                {content}
-              </div>
-              <a href={`/help/${encodeURIComponent(image)}.png`} className="site-guide-image">
-                <Image
-                  src={`/help/${encodeURIComponent(image)}.webp`}
-                  alt={alt}
-                  width={1920}
-                  height={1080}
-                  quality={90}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  sizes="(max-width: 44rem) calc(100vw - 2rem), (max-width: 79rem) calc(55vw - 2.42rem), 41.03rem"
-                />
-                <span className="sr-only">Open full-size screenshot</span>
-              </a>
-            </section>
-          ))}
+          {steps.map(({ id, title, image, alt, content }) => {
+            const path = `/help/${encodeURIComponent(image)}`;
+            const { props } = getImageProps({
+              src: `${path}.webp`, alt, width: 1920, height: 1080, quality: 90, loading: "lazy",
+              sizes: "(max-width: 44rem) calc(100vw - 2rem), (max-width: 79rem) calc(55vw - 2.42rem), 41.03rem",
+            });
+            return (
+              <section key={id} id={id} className="site-step">
+                <div>
+                  <h3>{title}</h3>
+                  {content}
+                </div>
+                <a href={`${path}.png`} className="site-guide-image">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Next supplies the optimized sources without a client component. */}
+                  <img {...props} />
+                  <span className="sr-only">Open full-size screenshot</span>
+                </a>
+              </section>
+            );
+          })}
         </section>
         <section id="faq" className="site-faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Frequently asked questions</h2>

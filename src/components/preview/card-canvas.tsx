@@ -8,37 +8,42 @@ import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-pro
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
+import { getPreviewArtworkDimensions } from "./preview-artwork.mts";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
 import { getPreviewLayers, getSeparateStars } from "./preview-model.mts";
-import { CARD_FONT_FALLBACK_NOTICE, loadCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback, type ArtworkRetention } from "./rendering-assets.mts";
+import { CARD_FONT_FALLBACK_NOTICE, loadPreviewCardArtwork, needsFontPreparation, observeCardArtwork, prepareCardFonts, usesCardFontFallback, type ArtworkRetention } from "./rendering-assets.mts";
 
-function useCardAsset(path?: string, retention: ArtworkRetention = "recent", attempt = 0) {
-  const [loaded, setLoaded] = useState<{ path?: string; attempt: number; image?: HTMLImageElement | null }>({ path, attempt });
-  const matchesRequest = loaded.path === path && loaded.attempt === attempt;
-  if (!matchesRequest) setLoaded({ path, attempt });
+function useCardAsset(path?: string, retention: ArtworkRetention = "recent", attempt = 0, source = path) {
+  const [loaded, setLoaded] = useState<{ path?: string; source?: string; attempt: number; image?: HTMLImageElement | null }>({ path, source, attempt });
+  const sameArtwork = loaded.path === path && loaded.attempt === attempt;
+  if (!sameArtwork || loaded.source !== source) {
+    setLoaded({ path, source, attempt, image: sameArtwork ? loaded.image ?? undefined : undefined });
+  }
 
   useEffect(() => {
-    if (!path) return;
+    if (!path || !source) return;
     let current = true;
     const update = (image: HTMLImageElement | null) => {
-      if (current) setLoaded((before) => before.path === path && before.attempt === attempt && before.image !== image
-        ? { ...before, image } : before);
+      if (current) setLoaded((before) => before.path === path && before.source === source && before.attempt === attempt
+        && before.image !== image ? { ...before, image: image ?? before.image ?? null } : before);
     };
-    const unsubscribe = observeCardArtwork(path, update, retention);
-    void loadCardArtwork(path, retention).then(
+    const unsubscribe = observeCardArtwork(source, update, retention);
+    void loadPreviewCardArtwork(source, path, retention).then(
       update,
       () => update(null),
     );
     return () => { current = false; unsubscribe(); };
-  }, [path, retention, attempt]);
+  }, [path, source, retention, attempt]);
 
-  return matchesRequest && loaded.image !== undefined ? loaded : undefined;
+  return sameArtwork && loaded.image !== undefined ? loaded : undefined;
 }
 
-export default function CardCanvas({ template, frame, scale, previewStatus, onEditImage }: {
+export default function CardCanvas({ template, frame, scale, backgroundPath, framePath, previewStatus, onEditImage }: {
   template: CardTemplate;
   frame: CardFrame;
   scale: number;
+  backgroundPath?: string;
+  framePath?: string;
   previewStatus: HTMLDivElement | null;
   onEditImage: (id: string, trigger: HTMLButtonElement) => void;
 }) {
@@ -52,11 +57,12 @@ export default function CardCanvas({ template, frame, scale, previewStatus, onEd
   const team = useEditorStore((state, select) => select.teamEntry(state));
   const [teamAttempt, setTeamAttempt] = useState(0);
   const teamArtwork = useCardAsset(team && getTeamArtwork(team).path, "observed", teamAttempt);
-  const background = useCardAsset(template.background.path);
-  const border = useCardAsset(frame.asset.path);
+  const background = useCardAsset(template.background.path, "recent", 0, backgroundPath);
+  const border = useCardAsset(frame.asset.path, "recent", 0, framePath);
   const starsPath = getSeparateStars(template, frame)?.asset.path;
   const stars = useCardAsset(starsPath);
   const layers = useMemo(() => getPreviewLayers(template, frame, player, sizes), [template, frame, player, sizes]);
+  const scene = useMemo(() => getCardScene(layers, template.dimensions), [layers, template.dimensions]);
   const managedFonts = layers.some(needsFontPreparation);
   const [fonts, setFonts] = useState<{ layers: typeof layers; ready: boolean }>();
   useEffect(() => {
@@ -90,7 +96,6 @@ export default function CardCanvas({ template, frame, scale, previewStatus, onEd
   const images = { background: background?.image ?? undefined, frame: border?.image ?? undefined, stars: stars?.image ?? undefined };
   const text = layers.flatMap((layer) => layer.kind === "text" ? [layer.value] : []);
   const { width, height } = template.dimensions;
-  const scene = getCardScene(layers, template.dimensions);
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
   const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.maskId ?? layer.assetId) }));
   const activeAsset = activeImage && registry.get(activeImage.maskId ?? activeImage.assetId);
@@ -119,6 +124,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus, onEd
         }}>
           <Layer id="card-composition" {...getCardClip(template)}>
             <CardComposition template={template} scene={scene} artwork={images} teamArtwork={teamArtwork?.image ?? undefined} teamKind={team?.kind}
+              backgroundDimensions={getPreviewArtworkDimensions(template.background.path)} frameDimensions={getPreviewArtworkDimensions(frame.asset.path)}
               flagGeometry={getTeamFlagGeometry(team)}
               fontsResolved={!managedFonts || fonts?.layers === layers}
               players={playerImages.map(({ layer, asset }) => asset?.status === "ready" && (

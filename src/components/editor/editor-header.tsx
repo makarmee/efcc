@@ -15,7 +15,7 @@ export function EditorHeader({ restoring, saveBeforeLeaving }: {
   const leaving = useRef(false);
   return (
     <header className="relative z-20 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-3 sm:flex sm:gap-4 sm:px-6">
-      <Link href="/" className="ui-tooltip-anchor flex min-h-11 min-w-0 items-center gap-2.5 rounded-control sm:mr-auto"
+      <Link href="/" prefetch={false} className="ui-tooltip-anchor flex min-h-11 min-w-0 items-center gap-2.5 rounded-control sm:mr-auto"
         aria-label="EFCC home" onNavigate={(event) => {
           event.preventDefault();
           if (leaving.current) return;

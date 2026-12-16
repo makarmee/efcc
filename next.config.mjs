@@ -8,9 +8,9 @@ const nextConfig = {
   outputFileTracingIncludes: clubCrestsEnabled ? {
     "/assets/clubs/local/*": [
       "./assets/club-crests/assets/*.svg",
-      "./assets/club-crests/catalog.json",
       "./assets/club-crests/LICENSE",
     ],
+    "/assets/clubs/catalog": ["./assets/club-crests/catalog.json"],
   } : {},
   outputFileTracingExcludes: clubCrestsEnabled ? {} : { "/*": ["./assets/club-crests/**"] },
   images: {
@@ -19,6 +19,8 @@ const nextConfig = {
       { pathname: "/hero/**", search: "" },
       { pathname: "/site/guide/**", search: "" },
       { pathname: "/help/*.webp", search: "" },
+      { pathname: "/backgrounds/*", search: "" },
+      { pathname: "/frames/*", search: "" },
     ],
   },
   async headers() {
@@ -31,6 +33,15 @@ const nextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
       ],
+    }, {
+      source: "/preview-art/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }, {
+      source: "/ai/u2netp.onnx",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+    }, {
+      source: "/ai/ort/:file*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
     }, {
       source: "/assets/clubs/local/:file",
       headers: [{

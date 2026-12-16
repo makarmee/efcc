@@ -1,0 +1,146 @@
+{
+  "/backgrounds/bigtime10.png": {
+    "path": "/preview-art/backgrounds-bigtime10-be9aae8f566a.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/backgrounds/bigtime11.png": {
+    "path": "/preview-art/backgrounds-bigtime11-b98033bf65be.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/backgrounds/bigtime2.png": {
+    "path": "/preview-art/backgrounds-bigtime2-7b3e814245ce.webp",
+    "width": 640,
+    "original": {
+      "width": 1088,
+      "height": 1536
+    }
+  },
+  "/backgrounds/bigtime8.png": {
+    "path": "/preview-art/backgrounds-bigtime8-1ded0ac10003.webp",
+    "width": 640,
+    "original": {
+      "width": 1088,
+      "height": 1536
+    }
+  },
+  "/backgrounds/bigtime9.png": {
+    "path": "/preview-art/backgrounds-bigtime9-1055c845ead3.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/backgrounds/epic1.png": {
+    "path": "/preview-art/backgrounds-epic1-15902ef2ca69.webp",
+    "width": 640,
+    "original": {
+      "width": 1089,
+      "height": 1536
+    }
+  },
+  "/backgrounds/epic2.png": {
+    "path": "/preview-art/backgrounds-epic2-fe6bbff649af.webp",
+    "width": 640,
+    "original": {
+      "width": 1089,
+      "height": 1536
+    }
+  },
+  "/backgrounds/epic3.png": {
+    "path": "/preview-art/backgrounds-epic3-46a49f1eddf3.webp",
+    "width": 640,
+    "original": {
+      "width": 1085,
+      "height": 1536
+    }
+  },
+  "/backgrounds/showtime2.jpeg": {
+    "path": "/preview-art/backgrounds-showtime2-ebe5dea5b474.webp",
+    "width": 640,
+    "original": {
+      "width": 2149,
+      "height": 3048
+    }
+  },
+  "/backgrounds/showtime3.png": {
+    "path": "/preview-art/backgrounds-showtime3-be86b83ca49b.webp",
+    "width": 640,
+    "original": {
+      "width": 1090,
+      "height": 1536
+    }
+  },
+  "/frames/epic_lime_blue_blue.png": {
+    "path": "/preview-art/frames-epic-lime-blue-blue-fe56ed2fb30d.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/epic_lime_blue_orange.png": {
+    "path": "/preview-art/frames-epic-lime-blue-orange-758e345ad7bb.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/epic_lime_blue_yellow.png": {
+    "path": "/preview-art/frames-epic-lime-blue-yellow-e8b273178d23.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/epic_single_blue.png": {
+    "path": "/preview-art/frames-epic-single-blue-8c023e1d298f.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/highlight_single_blue.png": {
+    "path": "/preview-art/frames-highlight-single-blue-0105340d00af.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/showtime_blue_blue.png": {
+    "path": "/preview-art/frames-showtime-blue-blue-1a8d5d557981.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/showtime_blue_orange.png": {
+    "path": "/preview-art/frames-showtime-blue-orange-5e77936ff5a1.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  },
+  "/frames/showtime_blue_yellow.png": {
+    "path": "/preview-art/frames-showtime-blue-yellow-43d083741b16.webp",
+    "width": 640,
+    "original": {
+      "width": 1055,
+      "height": 1490
+    }
+  }
+}

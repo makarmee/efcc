@@ -1,5 +1,5 @@
 import type { TeamSelection } from "./player.mts";
-import { normalizeTeamQuery, type TeamCatalog, type TeamEntry } from "./team-catalog.mts";
+import { normalizeTeamQuery, type ClubEntry, type TeamCatalog, type TeamEntry } from "./team-catalog.mts";
 
 function compare(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -40,7 +40,8 @@ function indexEntries<Entry extends TeamEntry>(entries: Entry[]) {
 }
 
 export function createTeamRegistry(catalog: TeamCatalog) {
-  const clubs = indexEntries(catalog.entries.filter((entry) => entry.kind === "club"));
+  const baseClubs = catalog.entries.filter((entry) => entry.kind === "club");
+  let clubs = indexEntries(baseClubs);
   const nations = indexEntries(catalog.entries.filter((entry) => entry.kind === "nation"));
 
   function resolveSelection(selection: TeamSelection | null) {
@@ -50,14 +51,17 @@ export function createTeamRegistry(catalog: TeamCatalog) {
 
   return {
     label: catalog.label,
-    listClubs: clubs.list,
+    setLocalClubs(entries: readonly ClubEntry[]) {
+      clubs = indexEntries([...baseClubs, ...entries]);
+    },
+    listClubs: () => clubs.list(),
     listNationalTeams: nations.list,
-    resolveClub: clubs.resolve,
+    resolveClub: (id: string) => clubs.resolve(id),
     resolveNationalTeam: nations.resolve,
     resolveSelection,
     hasSelection: (selection: TeamSelection) => resolveSelection(selection) !== undefined,
     resolveAsset: (selection: TeamSelection | null) => resolveSelection(selection)?.asset,
-    searchClubs: clubs.search,
+    searchClubs: (query: string) => clubs.search(query),
     searchNationalTeams: nations.search,
   };
 }

@@ -25,15 +25,18 @@ export function getLocalClubFile(value: string) {
   return value.endsWith(".svg") && localClubId.test(value.slice(0, -4)) ? value : undefined;
 }
 
-export function withLocalClubs(base: TeamCatalog, data: LocalClubData): TeamCatalog {
-  const clubs = data.clubs.map(([id, name, country, aliases]): ClubEntry => ({
+export function localClubEntries(data: LocalClubData): ClubEntry[] {
+  return data.clubs.map(([id, name, country, aliases]): ClubEntry => ({
     kind: "club", id, name,
     association: { code: country, name: data.countries[country] },
     asset: { kind: "club-logo", path: `${localClubAssetPath}${id}.svg` },
     ...(aliases && { aliases }),
   }));
+}
+
+export function withLocalClubs(base: TeamCatalog, data: LocalClubData): TeamCatalog {
   return {
     label: "Club crests are available in this build.",
-    entries: [...base.entries, ...clubs],
+    entries: [...base.entries, ...localClubEntries(data)],
   };
 }
