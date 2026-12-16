@@ -9,73 +9,81 @@ export const metadata = describePage("/help", "Help & Guide", "Follow the illust
 
 const steps = [
   {
-    id: "choose-a-card", label: "Card", title: "1. Choose a card type, template, and frame", image: "card-selection",
-    alt: "The Compatible frames gallery shows four choices for a Big Time template. The checked gold frame appears in the live preview.",
-    content: <p>In <strong>Card Configuration</strong> (<strong>Card</strong> on mobile), pick <strong>Epic</strong>, <strong>Big Time</strong>, <strong>Show Time</strong>, or <strong>Highlight</strong>. Choose a template, then pick a frame under <strong>Compatible frames</strong>. If a different template requires changes to your draft, review those changes before applying them.</p>,
+    id: "choose-a-card", label: "Card", title: "1. Choose a card type, template, and frame", image: "01cardtype&frame",
+    alt: "The Compatible frames gallery shows four gold frames. The selected blue-and-yellow frame surrounds an empty green card.",
+    content: <p>Open <strong>Card Configuration</strong> (<strong>Card</strong> on mobile). Choose <strong>Epic</strong>, <strong>Big Time</strong>, <strong>Show Time</strong>, or <strong>Highlight</strong>. Select a template. Then choose a frame under <strong>Compatible frames</strong>. If a template change affects your draft, review the changes before you apply them.</p>,
   },
   {
-    id: "player-details", label: "Player", title: "2. Enter player details", image: "player-info",
-    alt: "Player Information and the live preview show C. Ronaldo as a centre forward rated 112, with the Big Time date set to 5 May 2009.",
-    content: <p>Open <strong>Player Information</strong> (<strong>Player</strong> on mobile) and enter a name, choose a position, and set a whole-number overall rating from 90 to 112. For a <strong>Big Time</strong> card, also enter a date. You can save a draft without those details, then complete them before export.</p>,
+    id: "player-details", label: "Player", title: "2. Enter player details", image: "02playerinfo",
+    alt: "The position menu highlights CF. The card preview shows Ronaldo Nazario with an overall rating of 112.",
+    content: <p>Open <strong>Player Information</strong> (<strong>Player</strong> on mobile). Enter the player name. Enter a whole-number overall rating from 90 to 112. Select a position, such as <strong>CF</strong> for center forward. For a <strong>Big Time</strong> card, enter a date before export.</p>,
   },
   {
-    id: "team-mark", label: "Team", title: "3. Pick a team mark", image: "team-selection",
-    alt: "The Club tab lists suggested teams and marks Manchester United as selected. Its crest appears in the card preview.",
-    content: <p>From <strong>Club / National Team</strong> (<strong>Team</strong> on mobile), select <strong>Browse teams</strong> and choose <strong>Club</strong> or <strong>National team</strong>. Pick a suggestion or search the catalog to see up to five matches. In the search box, Up and Down move through matches and Enter selects one. Use <strong>Clear selection</strong> to remove the current team mark. <Link href="/credits">See asset availability</Link></p>,
+    id: "team-mark", label: "Team", title: "3. Add a club crest or national flag", image: "03teamlogo",
+    alt: "The Club / National Team panel shows Inter selected. Its crest appears below the position on the card.",
+    content: <p>In <strong>Club / National Team</strong> (<strong>Team</strong> on mobile), select <strong>Browse teams</strong>. Choose <strong>Club</strong> or <strong>National team</strong>. Pick a suggestion or search by name. Use <strong>Clear selection</strong> to remove the crest or flag. <Link href="/credits">See asset availability</Link>.</p>,
   },
   {
-    id: "portrait", label: "Portraits", title: "4. Upload and position portraits", image: "image-editing",
-    alt: "Player Images lists two Ronaldo portraits. The front layer is selected, with resize and rotation handles visible in the preview.",
+    id: "portrait", label: "Upload portraits", title: "4. Upload and select a portrait", image: "04imageaddation",
+    alt: "Player Images lists three layers. The selected photo still has its background, and a pencil button sits beside its handles.",
     content: <>
-      <p>Use <strong>Choose or drop images</strong> in <strong>Player Images</strong> (<strong>Images</strong> on mobile). Add still PNG, JPEG, or WebP images up to 10 MB each. Check the template’s layer limit in the panel.</p>
-      <ul>
-        <li>Select a layer and drag it into place, or use the position fields. Use the handles to scale and rotate the visible image.</li>
-        <li>Use <strong>Reset Transformation</strong> to reset position, scale, and rotation. The portrait keeps its image edits.</li>
-        <li>Use the arrow buttons in the layer list to change the stacking order. Use the trash button to remove a portrait.</li>
-      </ul>
-      <h4>Edit a portrait</h4>
-      <p>Select the pencil button on the portrait or beside its layer to open <strong>Edit Player Image</strong>.</p>
-      <ul>
-        <li>Use <strong>Crop</strong> to trim the image. Use <strong>Flip Horizontal</strong> to mirror it.</li>
-        <li>Use <strong>AI Background Removal</strong> to remove a background in your browser. Use <strong>Eraser</strong> and <strong>Restore Brush</strong> to refine the result.</li>
-        <li>Use <strong>Bottom Cut</strong> for a straight or curved edge. Use <strong>Bottom Fade</strong> for a gradual transition.</li>
-        <li>Use <strong>Pan preview</strong> to move the zoomed view. Use <strong>Undo</strong> or <strong>Redo</strong> to revisit draft edits.</li>
-        <li>Select <strong>Apply</strong> to keep all edits as one change. Select <strong>Cancel</strong> to discard the draft.</li>
-      </ul>
-      <p><strong>Reset All</strong> inside the image editor restores the original portrait and keeps its card transformation. Apply the reset to save it.</p>
+      <p>In <strong>Player Images</strong> (<strong>Images</strong> on mobile), use <strong>Choose or drop images</strong>. Upload still PNG, JPEG, or WebP files up to 10 MB each. The template sets the layer limit.</p>
+      <p>Select a layer in the list or on the card. Use the arrows beside the layer to change its stacking order. Select the pencil button on the card or in the layer list to open <strong>Edit Player Image</strong>.</p>
     </>,
   },
   {
-    id: "adjust-and-save", label: "Text and saving", title: "5. Adjust text and save your progress", image: "typography",
-    alt: "Typography sliders for player name, overall rating, position, and date beside the finished Big Time card.",
-    content: <p>Open <strong>Typography</strong> (<strong>Text</strong> on mobile) and use the sliders or pixel fields to adjust the text sizes your template supports. <strong>Reset all font sizes</strong> restores the template’s defaults. Use <strong>Undo</strong> or <strong>Redo</strong> in the editor header to revisit recent edits. Wait for <strong>Saved locally</strong> before closing the tab.</p>,
+    id: "remove-background", label: "Remove background", title: "5. Remove the background and refine the edges", image: "05bgremoval",
+    alt: "Edit Player Image shows the After result on a checkerboard, beside the Before, After, and Reset AI Mask controls.",
+    content: <>
+      <p>In <strong>AI Background Removal</strong>, select <strong>Remove Background</strong>. The first use downloads the model from EFCC. Your browser processes the portrait locally.</p>
+      <p>Use <strong>Before</strong> and <strong>After</strong> to compare the result. Use <strong>Eraser</strong> to hide extra pixels or <strong>Restore Brush</strong> to recover parts of the original portrait. Use <strong>Reset AI Mask</strong> to clear the AI result and keep your brush edits.</p>
+    </>,
   },
   {
-    id: "export", label: "Export", title: "6. Download or share your card", image: "image-export",
-    alt: "The Export card dialog shows 2× selected for a 960 × 1376 PNG, a filename field, and the Download PNG button.",
-    content: <p>Choose <strong>Export</strong> and complete any requirements listed in the dialog. Select <strong>1×</strong>, <strong>2×</strong>, or <strong>3×</strong> and check the resulting dimensions. Set the filename and select <strong>Download PNG</strong>. When direct file sharing is available, choose <strong>Prepare to share</strong> and then <strong>Share PNG</strong>. You can also share the downloaded file manually.</p>,
+    id: "trim-portrait", label: "Trim and fade", title: "6. Crop, cut, or fade the portrait", image: "06imagecut",
+    alt: "Circular Cut is active. A curved guide crosses the portrait, with handles and controls for radius and position.",
+    content: <>
+      <ul>
+        <li><strong>Crop</strong> trims the portrait to a rectangle. Drag its edges or use <strong>Trim edges (%)</strong>.</li>
+        <li><strong>Bottom Cut</strong> hides the area below a straight, circular, or elliptical edge. Move the guide to place the cut. For a circle, adjust <strong>Radius</strong>. For an ellipse, adjust <strong>Width</strong> and <strong>Height</strong> separately.</li>
+        <li><strong>Bottom Fade</strong> makes the lower part of the portrait gradually transparent. Set <strong>Fade start</strong> and <strong>Fade end</strong> with the guides or fields.</li>
+        <li><strong>Flip Horizontal</strong> mirrors the portrait.</li>
+      </ul>
+      <p>Use the bottom toolbar to zoom, pan, or fit the preview. Select the hand again to resume editing. Use <strong>Undo</strong> and <strong>Redo</strong> to revisit draft edits. <strong>Reset All</strong> in this dialog clears the image edits after confirmation and keeps the card transformation.</p>
+    </>,
+  },
+  {
+    id: "position-portrait", label: "Place portrait", title: "7. Apply edits and place the portrait", image: "07imagefinal",
+    alt: "The edited portrait fills the center of the card. The Transformations panel shows Position X, Position Y, Scale, and Rotation.",
+    content: <>
+      <p>In <strong>Edit Player Image</strong>, select <strong>Apply</strong> to save the draft as one card edit. Select <strong>Cancel</strong> to discard the draft.</p>
+      <p>On the card, drag the portrait to move it. Use the corner handles to scale it and the top handle to rotate it. For precise placement, enter whole numbers under <strong>Transformations</strong>. <strong>Reset Transformation</strong> resets position, scale, and rotation and keeps the image edits.</p>
+    </>,
+  },
+  {
+    id: "adjust-and-save", label: "Text and saving", title: "8. Adjust text and save your progress", image: "08typography",
+    alt: "Typography shows font size sliders and pixel fields for the player name, overall rating, and position beside the card.",
+    content: <p>Open <strong>Typography</strong> (<strong>Text</strong> on mobile). Use the sliders or pixel fields to adjust the available font sizes. Use <strong>Reset all font sizes</strong> to restore the template defaults. Wait for <strong>Saved locally</strong> before closing the tab.</p>,
+  },
+  {
+    id: "export", label: "Export", title: "9. Download or share your card", image: "09export",
+    alt: "The Export card dialog shows 3× selected for a 1440 × 2040 PNG, with a filename field and Download PNG button.",
+    content: <p>Select <strong>Export</strong>. Complete any missing details listed in the dialog. Choose <strong>1×</strong>, <strong>2×</strong>, or <strong>3×</strong> and review the output dimensions. Enter a filename, then select <strong>Download PNG</strong>. If direct file sharing is available, select <strong>Prepare to share</strong>, then <strong>Share PNG</strong>.</p>,
   },
 ] as const;
 
 const questions = [
-  ["Is EFCC free?", "Yes. You can create and download cards for free."],
-  ["Do I need an account?", "No. Open the editor and start creating."],
-  ["Which card types are supported?", "Epic, Big Time, Show Time, and Highlight."],
-  ["Which image formats are accepted?", "The editor accepts still PNG, JPEG, and WebP images. Existing transparency is preserved."],
-  ["How do I remove a background?", "Open Edit Player Image and select Remove Background under AI Background Removal. The first run downloads the model and runtime from EFCC. The browser processes the portrait locally."],
-  ["How do I edit a fully transparent portrait?", "Open Edit Image from the layer list. Use Restore Brush or reset the effect that hid the image. Apply the changes to restore it on the card."],
-  ["Why are some frames unavailable?", "Each template offers a compatible set of frames designed for its card style and layout."],
-  ["Why does Big Time require a date?", "The date is part of the Big Time design. You can leave it empty while editing and fill it in before export."],
-  ["Where is my project saved?", "Your current project and its portraits are stored in this browser’s IndexedDB. Return using the same browser profile and website address. Clearing this site’s data removes the saved project."],
-  ["Can I use EFCC on mobile?", "Yes. The preview sits above the Card, Player, Team, Images, and Text tabs on smaller screens."],
-  ["How do I export a high-resolution card?", "Open Export and choose 2× or 3× to multiply the template’s width and height before downloading."],
-  ["Why might some club crests be unavailable?", "The bundled crest pack covers selected clubs. Builds with that pack disabled offer fictional club fixtures and national flags."],
+  ["Is EFCC free? Do I need an account?", "EFCC is free and requires no account."],
+  ["Can I use EFCC on mobile?", "Yes. The Card, Player, Team, Images, and Text tabs sit below the card preview. The image editor opens full screen, with a tool row you can swipe and preview and action controls at the bottom."],
+  ["How do I recover a fully transparent portrait?", "Open the image editor with the pencil button in the layer list. Use Restore Brush or reset the effect that hid the image. Select Apply to return the portrait to the card."],
+  ["Where is my project saved?", "EFCC saves your current project and portraits in this browser. Return to the same website address in the same browser profile. Clearing the site data removes the saved project."],
+  ["Why are some club crests unavailable?", "The bundled crest pack covers selected clubs. Builds without that pack offer fictional club crests and national flags."],
   ["Is EFCC affiliated with Konami?", "EFCC is an independent fan project with no affiliation, endorsement, or sponsorship from Konami."],
 ] as const;
 
 export default function HelpPage() {
   return (
-    <SiteDocument title="Help & Guide" intro="Create your first card, from choosing a template to exporting the finished PNG. Open any screenshot to see it at full size.">
+    <SiteDocument title="Help & Guide" intro="Choose a card, edit the portrait, and export a PNG. Open any screenshot to view the full-size original.">
       <div className="site-guide">
         <nav className="site-guide-nav" aria-label="Guide sections">
           {steps.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
@@ -89,9 +97,9 @@ export default function HelpPage() {
                 <h3>{title}</h3>
                 {content}
               </div>
-              <a href={`/help/${image}.webp`} className="site-guide-image">
+              <a href={`/help/${encodeURIComponent(image)}.png`} className="site-guide-image">
                 <Image
-                  src={`/help/${image}.webp`}
+                  src={`/help/${encodeURIComponent(image)}.webp`}
                   alt={alt}
                   width={1920}
                   height={1080}
