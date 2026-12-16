@@ -2,7 +2,7 @@
 
 ## Component structure
 
-The editor at `/editor` renders its own workspace. The app root supplies the theme provider shared with the public website. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and Reset All start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
+The editor at `/editor` renders its own workspace. The app root supplies the theme provider shared with the public website. `EditorSession` creates one Zustand store from a validated catalog of supplied artwork and development fixtures. A fresh editor and **Reset card** start at the first supplied Epic template. Saved projects restore their original selections. The store provider covers the header, configuration panel, and preview workspace. [Supplied artwork](production-assets.md)
 
 The site and editor share the Poppins interface, navy and blue theme tokens, controls, and theme menu. The editor’s theme applies to the workspace and its controls. [Shared design system](design-system.md)
 
@@ -50,7 +50,7 @@ The rating field accepts a whole number from 90 to 112. The step buttons change 
 
 The Big Time card shows a native date field. The store saves the date as `YYYY-MM-DD`. The card shows the date in English, for example `23 Jun '26`. The formatter uses calendar components, so the time zone has no effect.
 
-Empty player fields are valid in a draft. Completed-card validation requires the player details and the Big Time date. An invalid entry stays in the field while it has focus. The card keeps the last valid value. When the field loses focus, it restores that value. A template change, project replacement, or Reset All clears obsolete field input.
+Empty player fields are valid in a draft. Completed-card validation requires the player details and the Big Time date. An invalid entry stays in the field while it has focus. The card keeps the last valid value. When the field loses focus, it restores that value. A template change, project replacement, or card reset clears obsolete field input.
 
 ## Typography
 
@@ -76,7 +76,7 @@ Choose or drop still PNG, JPEG, or WebP files under **Player Images**. On mobile
 
 Select a layer in the list or on the card. Drag the image to move it. Use the corner handles to scale the visible image. Use the rotation handle to rotate it. **Reset Transformation** preserves the image edits.
 
-Open **Edit Player Image** from the layer list or the pencil button on the selection. The bottom toolbar stays available across tools. On desktop, the preview controls sit in the center. On mobile, the preview controls sit above the edit actions. **Apply** commits the draft as one change. **Cancel** discards the draft. The main editor's **Reset All** clears the card.
+Open **Edit Player Image** from the layer list or the pencil button on the selection. The bottom toolbar stays available across tools. On desktop, the preview controls sit in the center. On mobile, the preview controls sit above the edit actions. **Apply** commits the draft as one change. **Cancel** discards the draft. **Reset All** clears the image edits in the draft. **Reset card** clears the current card from the main editor.
 
 See the [image editor guide](image-editor.md) for tool behavior, image formats, and size limits.
 
@@ -94,28 +94,28 @@ Zoom ranges from 25% to 200% of the responsive fit size in 25 percentage-point s
 
 The empty card message is an HTML overlay. An incomplete draft keeps blank player values. The placeholder does not become part of the canvas.
 
-## Reset All
+## Reset card
 
-1. Select **Reset All** to open the modal dialog.
+1. Select **Reset card** to open the modal dialog.
 2. Select **Cancel** or press Escape to keep the current card.
 3. Select **Reset card** to restore the blank catalog draft.
 
-When the dialog opens, it focuses Cancel. After closing, focus returns to Reset All. One Undo restores the prior draft. One Redo reapplies the reset.
+When the dialog opens, it focuses Cancel. After closing, focus returns to **Reset card**. One Undo restores the prior draft. One Redo reapplies the reset.
 
 ## Undo and Redo
 
-The header enables Undo and Redo when an edit is available. In the active editor, use Ctrl+Z or Cmd+Z for Undo and Ctrl+Shift+Z or Cmd+Shift+Z for Redo. Focused text controls and open dialogs retain their native keyboard behavior. See [editor history](editor-history.md) for the session boundaries.
+The header enables Undo and Redo when an edit is available. Use Ctrl+Z or Cmd+Z for Undo and Ctrl+Shift+Z or Cmd+Shift+Z for Redo. In **Edit Player Image**, these shortcuts affect the draft. Ctrl+Y and Cmd+Y also redo a draft edit. Focused text fields keep their browser shortcuts. See [editor history](editor-history.md) for the session boundaries.
 
 ## Control availability
 
-The save status beneath the header shows restoration, pending changes, saving, and completed local saves. Startup temporarily locks the controls while restoring. Storage and recovery errors provide Retry. Replacing a conflicting or invalid saved card requires confirmation. See [project persistence](project-persistence.md).
+The save status beneath the header shows restoration, pending changes, saving, and completed local saves. Startup temporarily locks the controls while restoring. Storage and recovery errors offer **Retry Auto Save**. Replacing a conflicting or invalid saved card requires confirmation. See [project persistence](project-persistence.md).
 
 | Control | Availability |
 | --- | --- |
 | Card type, template, frame | Supplied artwork and compatible frames. Archived templates appear when a saved card uses one. |
 | Light, Dark, System | Select the theme menu in the header. System follows the device appearance. The selection persists across pages and browser sessions. |
 | Zoom and Fit | Available in the preview |
-| Reset All | Available with confirmation |
+| Reset card | Available with confirmation |
 | Undo and Redo | Available in the header for retained edits |
 | Export | Download a PNG from the header at 1×, 2×, or 3× template resolution |
 | Player information and font sizes | Available in Player Information and Typography |

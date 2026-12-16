@@ -1,4 +1,4 @@
-import { Plus, WandSparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -15,10 +15,9 @@ export function CreateCardLink({ children = "Create Card", className = "", compa
   className?: string;
   compact?: boolean;
 }) {
-  const Icon = compact ? Plus : WandSparkles;
   return (
     <Link href="/editor" prefetch={false} className={`site-button site-button-lime ${className}`}>
-      <Icon aria-hidden="true" size={compact ? 16 : 18} /> {children}
+      <Plus aria-hidden="true" size={compact ? 16 : 18} /> {children}
     </Link>
   );
 }

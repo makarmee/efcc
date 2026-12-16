@@ -23,7 +23,7 @@ export function ResetProject() {
         }}
         className="ui-button w-full text-muted hover:border-destructive hover:text-destructive"
       >
-        <RotateCcw aria-hidden="true" size={18} /> Reset All
+        <RotateCcw aria-hidden="true" size={18} /> Reset card
       </button>
       <dialog
         ref={dialog} id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
@@ -47,7 +47,7 @@ export function ResetProject() {
       >
         <h2 id={`${id}-title`} className="text-lg">Reset this card?</h2>
         <p id={`${id}-description`} className="mt-2 text-sm leading-relaxed text-muted">
-          The editor will return to its default draft. You can undo this reset during this session.
+          This clears the current card and opens a blank draft. You can undo the reset during this session.
         </p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button ref={cancelButton} value="cancel" className="ui-button px-4">

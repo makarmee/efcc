@@ -9,7 +9,7 @@ import { describePage } from "../page-metadata";
 const catalog = templateCatalogSchema.parse(mainCardCatalog);
 const teams = teamCatalogSchema.parse(mainTeamCatalog);
 
-export const metadata = describePage("/editor", "Card Editor", "Build a player card with custom artwork, an uploaded portrait, a team mark, and high-resolution PNG export.");
+export const metadata = describePage("/editor", "Card Editor", "Build a football player card. Add a template and team mark, edit your portrait in the browser, and export a PNG at up to 3× resolution.");
 
 export default function EditorPage() {
   return <EditorSession catalog={catalog} teamCatalog={teams} localClubs={loadLocalClubs()} />;

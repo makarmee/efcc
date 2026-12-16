@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { ThemeProvider } from "../components/layout/theme-provider";
-import { siteIsIndexable, siteName, siteUrl } from "./page-metadata";
+import { siteDescription, siteIsIndexable, siteName, siteUrl } from "./page-metadata";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -14,7 +14,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: { default: siteName, template: "%s | EFCC" },
-  description: "Create custom football player cards in your browser with EFCC.",
+  description: siteDescription,
   applicationName: siteName,
   robots: { index: siteIsIndexable, follow: siteIsIndexable },
 };

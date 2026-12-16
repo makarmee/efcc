@@ -12,6 +12,8 @@ EFCC v1.1 retains the v1.0 IndexedDB store and record versions. It reads earlier
 
 The final host must serve the local `/ai/` assets with the application. Check the worker, model, and WASM responses on the deployment origin. WebGPU hardware coverage and peak memory on low-memory devices remain open.
 
+The current Home and Help pages show examples with real players, and Help shows a real club crest. Include both sets of assets in the release rights review.
+
 ## Phase 13.5 public website
 
 The Phase 13.5 homepage and public information pages used original presentation artwork and editor screenshots with fictional assets. That build kept the restricted crest pack disabled and asked crawlers to avoid indexing and following links. Before deployment, clear or replace evaluation card artwork and fonts, check national flag use, and remove any uncleared publicly reachable files from the release package. Complete legal review of Privacy and Terms and record the host, its logging practices, and the launch domain before enabling public indexing. Evaluate privacy controls before activating any future analytics or advertising. [Phase 13.5 verification](phase-13.5.md)

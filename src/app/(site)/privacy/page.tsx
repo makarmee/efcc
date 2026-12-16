@@ -1,26 +1,26 @@
 import { SiteDocument } from "../../../components/layout/site-document";
 import { describePage } from "../../page-metadata";
 
-export const metadata = describePage("/privacy", "Privacy Policy", "Learn how EFCC processes portraits, saves projects and theme preferences in your browser, and handles downloads and sharing.");
+export const metadata = describePage("/privacy", "Privacy Policy", "Learn how EFCC processes portraits and runs AI Background Removal in your browser, stores projects locally, and handles PNG sharing.");
 
 export default function PrivacyPage() {
   return (
-    <SiteDocument title="Privacy Policy" intro="How EFCC handles your card project, portraits, preferences, and use of the website.">
+    <SiteDocument title="Privacy Policy" intro="What stays in your browser and what your browser sends when you use EFCC.">
       <div className="site-prose">
         <p className="site-note"><strong>Pre-release draft.</strong> Hosting and provider log settings are pending review before public deployment.</p>
         <section>
-          <h2>Creating a card</h2>
-          <p>EFCC requires no account. The editor processes PNG, JPEG, and WebP portraits in your browser. Your portrait files and project stay on your device.</p>
-          <p>AI Background Removal downloads the model and its runtime from EFCC. A worker in your browser processes the image locally.</p>
+          <h2>Image processing</h2>
+          <p>EFCC requires no account. The editor processes PNG, JPEG, and WebP portraits in your browser. The editor does not send your portraits or project data to EFCC.</p>
+          <p>When you use AI Background Removal, your browser requests the model and runtime files from EFCC. A browser worker processes the image on your device. These file requests contain no image data.</p>
         </section>
         <section>
-          <h2>Storage in your browser</h2>
-          <p>The editor automatically saves the current project to IndexedDB. It saves player details, card settings, original image files, and any brush or AI masks. Reopen the project with the same browser profile and website address while the site data is available. EFCC uses Local Storage for your theme preference.</p>
-          <p><strong>Reset All</strong> clears the current card and can be undone during the editing session. To remove the browser’s stored project, images, and preferences, close EFCC tabs and clear this site’s data in your browser settings. Clear it separately on each browser profile or device you used. Review and delete downloaded copies separately.</p>
+          <h2>Local projects and preferences</h2>
+          <p>Auto Save stores the current project in IndexedDB. It saves player details, card settings, original images, and image edits, including brush and AI masks. Reopen the project with the same browser profile and website address. EFCC uses local storage for your theme preference.</p>
+          <p><strong>Reset card</strong> clears the current card. You can undo this reset during the editing session. To remove the stored project, images, and preferences, close the EFCC tabs first. Then clear this site’s data in your browser settings. Repeat this for each browser profile or device you used. Remove downloaded files separately.</p>
         </section>
         <section>
           <h2>Downloads and sharing</h2>
-          <p>EFCC generates PNG files in your browser. A download saves a copy through your browser. On supported devices, the Share option passes the file to your browser’s or operating system’s share menu. You choose the receiving app or service, whose handling of the file depends on its own policies.</p>
+          <p>EFCC generates PNG files in your browser. <strong>Download PNG</strong> saves a copy. On supported devices, <strong>Share PNG</strong> opens the device’s share menu. The app or service you choose applies its own privacy policies.</p>
         </section>
         <section>
           <h2>Website requests and external links</h2>
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Analytics and advertising</h2>
-          <p>This version contains no analytics, advertising, or related tracking integration. Before enabling any such service, EFCC will review the data involved, update this policy, and provide applicable privacy controls.</p>
+          <p>EFCC v1.1 includes no analytics, advertising, or related tracking integrations.</p>
         </section>
       </div>
     </SiteDocument>

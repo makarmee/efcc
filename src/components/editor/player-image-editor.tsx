@@ -266,14 +266,14 @@ export function PlayerImageEditor({ layer, asset, close }: {
             <h2 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-lg">Edit Player Image</h2>
             <p className="truncate text-sm text-muted" title={asset.name}>{asset.name}</p>
           </div>
-          <button type="button" aria-label="Close image editor" title="Close image editor" className={toolbarButton}
-            onClick={cancel}><X size={20} aria-hidden="true" /></button>
+          <button type="button" aria-label="Close image editor" className={toolbarButton}
+            onClick={cancel}><X size={20} aria-hidden="true" /><ControlTooltip align="end">Close image editor</ControlTooltip></button>
         </header>
         <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] overflow-hidden
           lg:grid-cols-[12rem_minmax(0,1fr)_14rem] lg:grid-rows-[minmax(0,1fr)]">
           <div className="flex min-h-0 min-w-0 flex-col lg:col-start-2 lg:row-start-1">
             {opened.layer.maskId && !opened.mask ? (
-              <p role="alert" className="grid flex-1 place-content-center bg-background p-3 text-sm text-destructive">The saved mask is unavailable.</p>
+              <p role="alert" className="grid flex-1 place-content-center bg-background p-3 text-sm text-destructive">The saved image edits could not be loaded.</p>
             ) : (
               <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
                 showAi={!(aiActive && beforeAi)} flipped={flip.value}
@@ -354,7 +354,7 @@ export function PlayerImageEditor({ layer, asset, close }: {
           </section>
         </div>
         <footer className="shrink-0 border-t border-border bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
-          {error && <p role="alert" className="mb-2 text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="mb-2 wrap-anywhere text-xs text-destructive">{error}</p>}
           <div className="grid grid-cols-[auto_auto] items-center justify-between gap-y-2
             lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-4">
             <div role="group" aria-label="Preview zoom and navigation"
@@ -381,10 +381,12 @@ export function PlayerImageEditor({ layer, asset, close }: {
             </div>
             <div role="group" aria-label="Image edit history" className="col-start-1 flex items-center gap-1 lg:row-start-1 lg:justify-self-start">
               <button type="button" aria-label="Undo image edit" className={toolbarButton}
+                aria-keyshortcuts="Control+Z Meta+Z"
                 disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}>
                 <Undo2 size={17} aria-hidden="true" /><ControlTooltip above align="start">Undo image edit</ControlTooltip>
               </button>
               <button type="button" aria-label="Redo image edit" className={toolbarButton}
+                aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y Meta+Y"
                 disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}>
                 <Redo2 size={17} aria-hidden="true" /><ControlTooltip above>Redo image edit</ControlTooltip>
               </button>

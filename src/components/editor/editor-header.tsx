@@ -14,8 +14,8 @@ export function EditorHeader({ restoring, saveBeforeLeaving }: {
   const router = useRouter();
   const leaving = useRef(false);
   return (
-    <header className="relative z-20 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-border bg-surface px-4 py-3 sm:flex sm:gap-4 sm:px-6">
-      <Link href="/" className="ui-tooltip-anchor flex min-w-0 items-center gap-2.5 rounded-control sm:mr-auto"
+    <header className="relative z-20 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-3 sm:flex sm:gap-4 sm:px-6">
+      <Link href="/" className="ui-tooltip-anchor flex min-h-11 min-w-0 items-center gap-2.5 rounded-control sm:mr-auto"
         aria-label="EFCC home" onNavigate={(event) => {
           event.preventDefault();
           if (leaving.current) return;
@@ -31,7 +31,7 @@ export function EditorHeader({ restoring, saveBeforeLeaving }: {
           <h1 className="text-lg leading-none font-extrabold tracking-tight">EFCC<span className="text-primary">.</span></h1>
           <p className="mt-1 text-xs leading-tight text-muted">eFootball Card Creator</p>
         </div>
-        <ControlTooltip align="start">Back to homepage</ControlTooltip>
+        <ControlTooltip align="start">EFCC home</ControlTooltip>
       </Link>
       <HistoryControls disabled={restoring} />
       <div className="col-start-2 row-start-1 justify-self-end sm:row-auto">

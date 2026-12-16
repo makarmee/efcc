@@ -112,5 +112,5 @@ export async function inspectPlayerImage(blob: Blob): Promise<{ mimeType: Player
     checkDimensions(dimensions, "WebP");
     return { mimeType: "image/webp", dimensions };
   }
-  throw new Error("Unsupported image format. Choose a PNG, JPEG, or WebP image.");
+  throw new Error("Unsupported image format. Choose a still PNG, JPEG, or WebP image.");
 }

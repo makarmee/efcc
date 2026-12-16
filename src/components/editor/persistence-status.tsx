@@ -1,4 +1,4 @@
-import { CircleAlert, CloudOff, Database, DatabaseZap, HardDriveDownload, LoaderCircle } from "lucide-react";
+import { CircleAlert, Database, DatabaseZap, HardDriveDownload, LoaderCircle } from "lucide-react";
 import { useId, useRef } from "react";
 import type { AutoSave, SaveStatus } from "../../domain/persistence/auto-save.mts";
 
@@ -8,12 +8,12 @@ const labels: Record<SaveStatus["kind"], string> = {
   dirty: "Unsaved changes",
   saving: "Saving…",
   saved: "Saved locally",
-  unavailable: "Local storage unavailable",
+  unavailable: "Auto Save unavailable",
   failed: "Save failed",
   recovery: "Saved card needs recovery",
   conflict: "Save conflict",
 };
-const buttonClass = "ui-button min-h-9 px-2.5 text-xs";
+const buttonClass = "ui-button px-2.5";
 
 export function PersistenceStatus({ status, save }: { status: SaveStatus; save: AutoSave }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,7 +22,7 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
   const attention = status.kind === "unavailable" || status.kind === "failed" || status.kind === "recovery" || status.kind === "conflict";
   const canReplace = status.kind === "recovery" || status.kind === "conflict";
   const Icon = status.kind === "restoring" ? HardDriveDownload : status.kind === "saving" ? LoaderCircle
-    : status.kind === "unavailable" ? CloudOff : attention ? CircleAlert : status.kind === "saved" ? DatabaseZap : Database;
+    : attention ? CircleAlert : status.kind === "saved" ? DatabaseZap : Database;
   const tone = attention ? "text-destructive" : status.kind === "saved" ? "text-success"
     : status.kind === "dirty" ? "text-warning" : "text-muted";
 
@@ -35,7 +35,7 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
         </span>
         {status.message && <span className="min-w-0 wrap-anywhere text-muted">{status.message}</span>}
       </div>
-      {attention && <button type="button" className={buttonClass} onClick={save.retry}>Retry</button>}
+      {attention && <button type="button" className={buttonClass} onClick={save.retry}>Retry Auto Save</button>}
       {canReplace && (
         <button ref={trigger} type="button" aria-haspopup="dialog" className={buttonClass}
           onClick={() => {
@@ -54,7 +54,7 @@ export function PersistenceStatus({ status, save }: { status: SaveStatus; save: 
         <p className="mt-2 text-sm text-muted">This will replace the local copy with the card currently in this tab.</p>
         <form method="dialog" className="mt-5 flex flex-wrap justify-end gap-2">
           <button value="cancel" className={buttonClass}>Cancel</button>
-          <button value="replace" className="ui-button ui-button-primary min-h-9 px-2.5 text-xs">Replace and save</button>
+          <button value="replace" className="ui-button ui-button-primary">Replace and save</button>
         </form>
       </dialog>
     </div>

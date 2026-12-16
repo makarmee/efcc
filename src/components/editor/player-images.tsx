@@ -28,7 +28,7 @@ export function PlayerImages({ onEdit }: { onEdit: (id: string, trigger: HTMLBut
     <div className="grid min-w-0 gap-4">
       <div className="grid min-w-0 gap-2">
         <p className="text-sm font-medium" id={`${id}-count`}>{max == null ? `${images.length} image layers` : `${images.length} of ${max} image layers`}</p>
-        <label className={`relative grid min-h-20 cursor-pointer place-items-center gap-1 rounded-control border border-dashed px-2 py-3 text-center
+        <label className={`relative grid min-h-20 cursor-pointer place-items-center gap-1.5 rounded-control border border-dashed px-3 py-4 text-center
           focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary
           ${dragging ? "border-primary bg-selection" : "border-control bg-secondary"} ${disabled ? "cursor-default opacity-60" : "hover:border-primary"}`}
           onDragOver={(event) => {
@@ -54,12 +54,12 @@ export function PlayerImages({ onEdit }: { onEdit: (id: string, trigger: HTMLBut
             }} />
           <Upload aria-hidden="true" size={18} className="text-primary" />
           <span className="text-sm font-semibold">{upload.busy ? "Checking images…" : "Choose or drop images"}</span>
-          <span id={`${id}-upload-help`} className="text-xs font-normal text-muted">
-            {full ? "Image limit reached." : !template ? "Choose a template first." : "PNG, JPEG, or WebP · Up to 10 MB each"}
+          <span id={`${id}-upload-help`} className="max-w-[28ch] text-xs font-normal text-muted">
+            {full ? "Remove a layer before adding another image." : !template ? "Choose a template first." : "Still PNG, JPEG, or WebP · Up to 10 MB each"}
           </span>
         </label>
         <div role="status" className="text-xs text-muted empty:hidden">
-          {upload.busy ? "Validating files locally." : upload.added > 0 ? `Added ${upload.added} ${upload.added === 1 ? "layer" : "layers"}.` : ""}
+          {upload.busy ? "Checking image format and size in your browser." : upload.added > 0 ? `Added ${upload.added} ${upload.added === 1 ? "layer" : "layers"}.` : ""}
         </div>
         {upload.errors.length > 0 && (
           <ul role="alert" className="max-h-44 space-y-1 overflow-auto rounded-control border border-destructive/45 px-2.5 py-2 text-xs text-destructive">

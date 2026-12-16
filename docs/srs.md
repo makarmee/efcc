@@ -2,6 +2,8 @@
 
 ## eFootball Card Creator (EFCC)
 
+This document records the original v1.0 requirements. For the implemented v1.1 workflow and image formats, see the [editor interface](editor-ui.md) and [image editor](image-editor.md).
+
 | Property | Value |
 |---|---|
 | Project Name | eFootball Card Creator |

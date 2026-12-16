@@ -101,7 +101,7 @@ export function ExportDialog({ restoring }: { restoring: boolean }) {
   return (
     <>
       <button ref={trigger} type="button" aria-haspopup="dialog" aria-controls={id} disabled={restoring}
-        className="ui-button ui-button-accent min-h-10"
+        className="ui-button ui-button-accent"
         onClick={() => {
           if (!dialog.current || dialog.current.open) return;
           setScale(DEFAULT_EXPORT_SCALE);

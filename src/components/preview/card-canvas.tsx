@@ -166,7 +166,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus, onEd
           <div className="grid justify-items-center gap-2 rounded-panel bg-(--art-scrim) px-3 py-2.5 text-(color:--on-art) shadow-panel">
             {scale >= 0.3 && <ImagePlus aria-hidden="true" size={20} />}
             <p className="text-sm font-semibold">Empty card</p>
-            {scale >= 0.4 && <p className="text-xs">Player details will appear here.</p>}
+            {scale >= 0.4 && <p className="text-xs">Add player details or a portrait.</p>}
           </div>
         </div>
       )}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 export const siteName = "EFCC — eFootball Card Creator";
+export const siteVersion = "1.1";
+export const siteDescription = "Create free football player cards with EFCC. Edit PNG, JPEG, or WebP portraits in your browser with AI Background Removal and export your card as a PNG.";
 export const publicPaths = ["/", "/editor", "/about", "/credits", "/privacy", "/terms", "/help"] as const;
 
 function readSiteUrl() {
