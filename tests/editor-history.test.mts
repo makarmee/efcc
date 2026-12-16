@@ -222,6 +222,7 @@ test("image edits, resets, ordering and removal restore fields and identifiers i
   actions.setImageCrop(a.id, { x: 0.1, y: 0.2, width: 0.7, height: 0.5 });
   const transformed = project();
   actions.resetImageTransform(a.id);
+  const reset = project();
   actions.moveImageForward(a.id);
   const reordered = project();
   actions.removeImageLayer(a.id);
@@ -230,7 +231,7 @@ test("image edits, resets, ordering and removal restore fields and identifiers i
   assert.deepEqual(project(), reordered);
   assert.deepEqual(project().images.map(({ id }) => id), [b.id, a.id]);
   actions.undo();
-  assert.deepEqual(project(), originals);
+  assert.deepEqual(project(), reset);
   actions.undo();
   assert.deepEqual(project(), transformed);
   actions.undo();

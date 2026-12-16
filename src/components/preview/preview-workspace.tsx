@@ -16,7 +16,7 @@ const CardCanvas = dynamic(() => import("./card-canvas"), {
 
 const zoomButton = "ui-button ui-tooltip-anchor min-w-11 border-0 p-0 text-muted";
 
-export function PreviewWorkspace() {
+export function PreviewWorkspace({ onEditImage }: { onEditImage: (id: string, trigger: HTMLButtonElement) => void }) {
   const template = useEditorStore((state, select) => select.template(state));
   const frame = useEditorStore((state, select) => select.frame(state));
   const zoom = clampZoom(useEditorStore((state) => state.ui.previewZoom));
@@ -81,7 +81,7 @@ export function PreviewWorkspace() {
             {template && frame && dimensions && scale > 0 ? (
               <div className="relative overflow-hidden shadow-workspace"
                 style={{ width: dimensions.width * scale, height: dimensions.height * scale, borderRadius: (template.cornerRadius ?? 0) * scale }}>
-                <CardCanvas template={template} frame={frame} scale={scale} previewStatus={previewStatus} />
+                <CardCanvas template={template} frame={frame} scale={scale} previewStatus={previewStatus} onEditImage={onEditImage} />
               </div>
             ) : (
               <p role="status" className="ui-notice max-w-64 items-center text-sm text-muted">

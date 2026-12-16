@@ -71,6 +71,16 @@ export function parseTransformNumber(input: string): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
+export function parseTransformInteger(input: string) {
+  if (!/^[+-]?\d+$/.test(input.trim())) return;
+  const value = Number(input);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
+export function displayTransformInteger(field: "x" | "y" | "rotation" | "scale", value: number) {
+  return field === "scale" ? Math.max(1, Math.round(value * 100)) : Math.round(value);
+}
+
 export const CROP_EDGES = ["left", "top", "right", "bottom"] as const;
 export type CropEdges = Record<(typeof CROP_EDGES)[number], string>;
 

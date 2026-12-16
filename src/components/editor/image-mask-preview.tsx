@@ -12,12 +12,13 @@ import { ImageCropOverlay } from "./image-crop-overlay";
 
 export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
 
-export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
+export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flipped, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
   onDrawing, onError, onCropChange, bottomEffects, activeEffect, onEffectPreview, onEffectCommit, onGeometryPreview, onGeometryCommit }: {
   source: CanvasImageSource;
   dimensions: CardDimensions;
   initialMask?: Blob;
   showAi: boolean;
+  flipped: boolean;
   name: string;
   zoom: number;
   mode: BrushMode | "pan" | "crop" | "ai" | BottomEffect;
@@ -141,7 +142,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
   }, [source, dimensions, initialMask, width, height, onSession, onError]);
 
   function locate(event: { clientX: number; clientY: number }, rect: DOMRect) {
-    const x = (event.clientX - rect.left) / rect.width;
+    const x = (flipped ? rect.right - event.clientX : event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
     const margin = brush.size;
     return {
@@ -152,7 +153,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
 
   function showCursor(event: PointerEvent<HTMLDivElement>, rect: DOMRect) {
     if (!cursor.current) return;
-    const x = event.clientX - rect.left;
+    const x = flipped ? rect.right - event.clientX : event.clientX - rect.left;
     const y = event.clientY - rect.top;
     cursor.current.hidden = x < 0 || x > rect.width || y < 0 || y > rect.height;
     cursor.current.style.left = `${x}px`;
@@ -192,11 +193,11 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
   }
 
   return (
-    <div ref={viewport} className="asset-checkerboard relative min-h-0 min-w-0 bg-background">
+    <div ref={viewport} className="asset-checkerboard relative min-h-0 min-w-0 flex-1 bg-background">
       <div ref={scroller} role="region" aria-label="Image preview" tabIndex={zoom > 1 ? 0 : undefined}
         className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-2">
         <div className="grid min-h-full w-max min-w-full place-items-center p-3">
-          <div tabIndex={-1} style={{ width: fitted.width * zoom, height: fitted.height * zoom }}
+          <div tabIndex={-1} style={{ width: fitted.width * zoom, height: fitted.height * zoom, scale: flipped ? "-1 1" : undefined }}
               className={`relative select-none ${canDraw ? "touch-none cursor-none" : mode === "pan" ? "cursor-grab active:cursor-grabbing" : ""}`}
               onPointerDown={(event) => {
                 const editor = session.current;
@@ -232,9 +233,9 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
                 className="block size-full max-w-none"
                 style={{ clipPath: cropActive ? undefined : cropClipPath(crop), maskImage: bottomMaskImage(bottomEffects, Boolean(cutArc)) }} />
             </div>
-            {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} interactive={interactive && mode === "crop"}
+            {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} flipped={flipped} interactive={interactive && mode === "crop"}
               onDrawing={onDrawing} onChange={onCropChange} />}
-            {cutGeometry ? <BottomCutShapeOverlay geometry={cutGeometry} arc={cutArc} source={dimensions}
+            {cutGeometry ? <BottomCutShapeOverlay geometry={cutGeometry} arc={cutArc} source={dimensions} flipped={flipped}
               interactive={interactive && mode === "cut"} onPreview={onGeometryPreview} onCommit={onGeometryCommit} />
               : activeEffect && bottomEffects[activeEffect].enabled &&
               <BottomEffectGuides effect={activeEffect} effects={bottomEffects}

@@ -23,6 +23,8 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
   const [runtime] = useState(() => createEditorImageRuntime(store));
   const [save] = useState(() => createAutoSave(store, runtime));
   const host = useRef<HTMLDivElement>(null);
+  const imageEditTrigger = useRef<HTMLButtonElement>(null);
+  const [editingImage, setEditingImage] = useState<string | null>(null);
   const status = useSyncExternalStore(save.subscribe, save.getStatus, save.getInitialStatus);
   const restoring = status.kind === "restoring";
 
@@ -44,6 +46,17 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
     };
   }, [runtime, save]);
 
+  function editImage(id: string, trigger: HTMLButtonElement) {
+    imageEditTrigger.current = trigger;
+    setEditingImage(id);
+  }
+
+  function closeImageEditor() {
+    setEditingImage(null);
+    imageEditTrigger.current?.focus({ preventScroll: true });
+    imageEditTrigger.current = null;
+  }
+
   return (
     <EditorStoreProvider store={store}>
       <ImageAssetsProvider runtime={runtime}>
@@ -51,8 +64,8 @@ export function EditorSession({ catalog, teamCatalog, localClubs }: {
           <EditorHeader restoring={restoring} saveBeforeLeaving={save.flushBeforeLeaving} />
           <PersistenceStatus status={status} save={save} />
           <main inert={restoring} aria-busy={restoring} className="grid min-w-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-            <PreviewWorkspace />
-            <EditorSidebar catalog={catalog} />
+            <PreviewWorkspace onEditImage={editImage} />
+            <EditorSidebar catalog={catalog} editingImage={editingImage} onEditImage={editImage} onCloseImage={closeImageEditor} />
           </main>
         </div>
       </ImageAssetsProvider>

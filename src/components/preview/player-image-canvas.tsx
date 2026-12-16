@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { Group, Layer, Shape, Transformer } from "react-konva";
 import type { Context } from "konva/lib/Context";
 import type { Group as KonvaGroup } from "konva/lib/Group";
@@ -108,11 +108,37 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
   );
 }
 
-export function PlayerImageTransformer({ active, resource, previewScale, templateId }: {
+const editTargetRadius = 22;
+const anchorClearance = editTargetRadius + 12;
+const editAnchorNames = ["top-left", "top-right", "bottom-left", "bottom-right", "rotater"];
+
+function locateEditButton(transformer: KonvaTransformer, scale: number) {
+  const stage = transformer.getStage();
+  const corner = transformer.findOne(".top-right")?.getAbsolutePosition();
+  if (!stage || !corner || !transformer.nodes().length) return;
+  const width = stage.width() * scale, height = stage.height() * scale;
+  if (Math.min(width, height) < 2 * editTargetRadius) return;
+  const x = corner.x * scale, y = corner.y * scale;
+  const anchors = editAnchorNames.flatMap(name => {
+    const point = transformer.findOne(`.${name}`)?.getAbsolutePosition();
+    return point ? [{ x: point.x * scale, y: point.y * scale }] : [];
+  });
+  const candidates = [0, -36, 36, -60, 60, -84, 84].flatMap(dx => [0, -36, 36, -60, 60, -84, 84].map(dy => ({
+    x: Math.max(editTargetRadius, Math.min(width - editTargetRadius, x + dx)),
+    y: Math.max(editTargetRadius, Math.min(height - editTargetRadius, y + dy)),
+  })));
+  const distance = (point: { x: number; y: number }) => Math.hypot(point.x - x, point.y - y) + (point.x < x ? 2 : 0) + (point.y > y ? 2 : 0);
+  return candidates
+    .filter(point => anchors.every(anchor => Math.abs(point.x - anchor.x) >= anchorClearance || Math.abs(point.y - anchor.y) >= anchorClearance))
+    .sort((a, b) => distance(a) - distance(b))[0];
+}
+
+export function PlayerImageTransformer({ active, resource, previewScale, templateId, editButton }: {
   active?: PlayerImage;
   resource?: ImageResource;
   previewScale: number;
   templateId: string;
+  editButton: RefObject<HTMLButtonElement | null>;
 }) {
   const transform = useRef<KonvaTransformer>(null);
   useLayoutEffect(() => {
@@ -122,7 +148,27 @@ export function PlayerImageTransformer({ active, resource, previewScale, templat
     transformer.nodes(image ? [image] : []);
     transformer.visible(Boolean(image));
     transformer.forceUpdate();
-  }, [active, resource, previewScale, templateId]);
+    let frame: number | undefined;
+    function placeButton() {
+      frame = undefined;
+      const button = editButton.current;
+      if (!button || !transformer) return;
+      const point = locateEditButton(transformer, previewScale);
+      button.style.visibility = point ? "visible" : "hidden";
+      if (point) {
+        button.style.left = `${point.x}px`;
+        button.style.top = `${point.y}px`;
+      }
+    }
+    frame = requestAnimationFrame(placeButton);
+    image?.on("dragmove.imageEditButton dragend.imageEditButton transform.imageEditButton transformend.imageEditButton", () => {
+      if (frame === undefined) frame = requestAnimationFrame(placeButton);
+    });
+    return () => {
+      image?.off(".imageEditButton");
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [active, resource, previewScale, templateId, editButton]);
 
   return (
     <Layer id="image-editor-controls">

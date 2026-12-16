@@ -1,11 +1,12 @@
-import { CircleAlert, ImagePlus, LoaderCircle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CircleAlert, ImagePlus, LoaderCircle, SquarePen } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Layer, Stage } from "react-konva";
 import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { getTeamArtwork, getTeamFlagGeometry } from "../../domain/cards/team-catalog.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { useLiveImageRegistry } from "../editor/image-assets-provider";
+import { ControlTooltip } from "../ui/control-tooltip";
 import { CardComposition, getCardClip, getCardScene } from "./card-composition";
 import { PlayerImageNode, PlayerImageTransformer } from "./player-image-canvas";
 import { getPreviewLayers, getSeparateStars } from "./preview-model.mts";
@@ -34,16 +35,18 @@ function useCardAsset(path?: string, retention: ArtworkRetention = "recent", att
   return matchesRequest && loaded.image !== undefined ? loaded : undefined;
 }
 
-export default function CardCanvas({ template, frame, scale, previewStatus }: {
+export default function CardCanvas({ template, frame, scale, previewStatus, onEditImage }: {
   template: CardTemplate;
   frame: CardFrame;
   scale: number;
   previewStatus: HTMLDivElement | null;
+  onEditImage: (id: string, trigger: HTMLButtonElement) => void;
 }) {
   const player = useEditorStore((state, select) => select.player(state));
   const store = useEditorStoreApi();
   const imagesInProject = useEditorStore((state, select) => select.images(state));
   const activeImage = useEditorStore((state, select) => select.activeImage(state));
+  const editButton = useRef<HTMLButtonElement>(null);
   const registry = useLiveImageRegistry();
   const sizes = useEditorStore((state, select) => select.typography(state));
   const team = useEditorStore((state, select) => select.teamEntry(state));
@@ -91,6 +94,7 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
   const textOverflows = scene.some((layer) => layer.kind === "text" && layer.placement.overflow);
   const playerImages = imagesInProject.map((layer) => ({ layer, asset: registry.get(layer.maskId ?? layer.assetId) }));
   const activeAsset = activeImage && registry.get(activeImage.maskId ?? activeImage.assetId);
+  const canEdit = activeImage && registry.get(activeImage.assetId)?.status === "ready";
   const teamFailed = teamArtwork?.image === null;
   const teamNotice = team && !teamArtwork ? `Loading artwork for ${team.name}…` : undefined;
   const missingImages = playerImages.filter(({ asset }) => !asset || asset.status === "error");
@@ -123,9 +127,15 @@ export default function CardCanvas({ template, frame, scale, previewStatus }: {
               ))} />
           </Layer>
           <PlayerImageTransformer active={activeImage} resource={activeAsset?.status === "ready" ? activeAsset.resource : undefined}
-            previewScale={scale} templateId={template.id} />
+            previewScale={scale} templateId={template.id} editButton={editButton} />
         </Stage>
       </div>
+      {canEdit && <button ref={editButton} type="button" aria-label="Edit selected image" aria-haspopup="dialog"
+        onClick={(event) => onEditImage(activeImage.id, event.currentTarget)}
+        className="ui-button ui-tooltip-anchor invisible absolute z-10 size-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation p-0 shadow-panel">
+        <SquarePen aria-hidden="true" size={18} />
+        <ControlTooltip align="end" above>Edit image</ControlTooltip>
+      </button>}
       {previewStatus && (notices.length > 0 || teamFailed) && createPortal(
         <div className="grid justify-items-center gap-1">
           {teamFailed && (

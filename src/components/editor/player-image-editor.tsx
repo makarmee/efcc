@@ -1,6 +1,6 @@
 "use client";
 
-import { Blend, Brush, Crop, Eraser, Hand, LoaderCircle, Maximize, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
+import { Blend, Brush, Crop, Eraser, FlipHorizontal2, Hand, LoaderCircle, Maximize, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomCutGeometry, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { encodeImageMask, imageMaskMatches } from "../../domain/images/alpha-mask.mts";
@@ -10,7 +10,9 @@ import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mt
 import { getCropShape, sameCrop } from "../../domain/images/crop-geometry.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
 import type { ImageEditTarget } from "../../domain/images/image-edit-draft.mts";
-import { CROP_EDGES, cropFromEdges, getCropEdges } from "../../domain/images/image-geometry.mts";
+import { CROP_EDGES, cropFromEdges, fitPlayerImage, getCropEdges, getImageBoundsOffset, getOriginalImagePosition,
+  getVisibleImagePosition } from "../../domain/images/image-geometry.mts";
+import { getImageVisibleBounds } from "../../domain/images/image-visible-bounds.mts";
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { BottomEffectControls } from "./bottom-effect-controls";
@@ -20,22 +22,23 @@ import { fieldButtonClass, textInputClass } from "./use-field-input";
 
 type EditingMode = BrushMode | "crop" | "ai" | BottomEffect;
 
-const tools: readonly { label: string; icon: typeof Brush; mode: EditingMode | "reset" }[] = [
-  { label: "Eraser", icon: Eraser, mode: "erase" },
-  { label: "Restore Brush", icon: Brush, mode: "restore" },
-  { label: "Reset Mask", icon: RotateCcw, mode: "reset" },
+const tools: readonly { label: string; icon: typeof Brush; mode: EditingMode | "flip" }[] = [
   { label: "AI Background Removal", icon: WandSparkles, mode: "ai" },
   { label: "Crop", icon: Crop, mode: "crop" },
+  { label: "Eraser", icon: Eraser, mode: "erase" },
+  { label: "Restore Brush", icon: Brush, mode: "restore" },
   { label: "Bottom Cut", icon: ScissorsLineDashed, mode: "cut" },
   { label: "Bottom Fade", icon: Blend, mode: "fade" },
+  { label: "Flip Horizontal", icon: FlipHorizontal2, mode: "flip" },
 ];
 
 const zoomLevels = [1, 1.25, 1.5, 2, 3, 4] as const;
+const toolbarButton = `${fieldButtonClass} ui-tooltip-anchor min-h-11`;
+const originalFlip = { value: false, centered: false };
 
-export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: {
+export function PlayerImageEditor({ layer, asset, close }: {
   layer: PlayerImage;
   asset: Extract<RuntimeImage, { status: "ready" }>;
-  startInCrop?: boolean;
   close: () => void;
 }) {
   const id = useId();
@@ -50,7 +53,8 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState("");
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [mode, setMode] = useState<EditingMode>(startInCrop ? "crop" : "erase");
+  const [mode, setMode] = useState<EditingMode>("erase");
+  const [flip, setFlip] = useState({ value: opened.layer.transform.flipped, centered: false });
   const [crop, setCrop] = useState(opened.layer.transform.crop);
   const [bottomEffects, setBottomEffects] = useState(opened.layer.bottomEffects ?? defaultBottomEffects);
   const [effectPreview, setEffectPreview] = useState<BottomEffects>();
@@ -60,6 +64,9 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
   const [brush, setBrush] = useState<BrushSettings>({ size: 40, hardness: 80, opacity: 100 });
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const resetDialog = useRef<HTMLDialogElement>(null);
+  const resetCancel = useRef<HTMLButtonElement>(null);
+  const resetTrigger = useRef<HTMLButtonElement>(null);
   const pendingApply = useRef<AbortController | null>(null);
   const pendingInference = useRef<AbortController | null>(null);
   const zoom = zoomLevels[zoomIndex];
@@ -95,6 +102,46 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
     session.mask.recordEdit(() => setCrop(crop), () => setCrop(next));
     setCrop(next);
     refreshHistory();
+  }
+
+  function flipImage() {
+    if (!session || busy) return;
+    const next = { value: !flip.value, centered: true };
+    session.mask.recordEdit(() => setFlip(flip), () => setFlip(next));
+    setFlip(next);
+    refreshHistory();
+  }
+
+  function resetImageEdits() {
+    if (!session || busy) return;
+    if (!session.mask.ai && !session.mask.alpha.some(Boolean) && !flip.value &&
+      sameCrop(crop, fullImageCrop) && sameBottomEffects(bottomEffects, defaultBottomEffects)) return;
+    session.mask.resetAll(() => {
+      setCrop(crop);
+      setBottomEffects(bottomEffects);
+      setFlip(flip);
+    }, () => {
+      setCrop(fullImageCrop);
+      setBottomEffects(defaultBottomEffects);
+      setFlip(originalFlip);
+      setBeforeAi(false);
+    });
+    session.refresh();
+    refreshHistory();
+  }
+
+  function flipEdit() {
+    const previous = opened.layer.transform;
+    if (flip.value === previous.flipped) return;
+    const rendered = runtime.get(opened.layer.maskId ?? opened.layer.assetId);
+    const template = store.selectors.template(store.getState());
+    if (!flip.centered || rendered?.status !== "ready" || !template) return { flipped: flip.value };
+    const bounds = getImageVisibleBounds(rendered.resource.image, rendered.dimensions, opened.layer);
+    if (!bounds) return { flipped: flip.value };
+    const base = fitPlayerImage(rendered.dimensions, template.layout.imageFit);
+    const center = getVisibleImagePosition(previous, getImageBoundsOffset(bounds, base, previous.flipped));
+    const anchor = getOriginalImagePosition({ ...previous, ...center }, getImageBoundsOffset(bounds, base, flip.value));
+    return { ...anchor, flipped: flip.value };
   }
 
   function changeBottomEffects(next: BottomEffects) {
@@ -171,10 +218,11 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
       }
       const cropChanged = !sameCrop(crop, opened.layer.transform.crop);
       const effectsChanged = !sameBottomEffects(bottomEffects, opened.layer.bottomEffects);
+      const flipPatch = flipEdit();
       controller.signal.throwIfAborted();
-      if (mask || cropChanged || effectsChanged) {
+      if (mask || cropChanged || effectsChanged || flipPatch) {
         runtime.applyImageEdits(opened.layer, opened.epoch, {
-          crop: cropChanged ? crop : undefined, mask, bottomEffects: effectsChanged ? bottomEffects : undefined,
+          crop: cropChanged ? crop : undefined, mask, bottomEffects: effectsChanged ? bottomEffects : undefined, flip: flipPatch,
         });
       }
       dialog.current?.close();
@@ -193,65 +241,89 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby={`${id}-heading`} onClose={close} data-image-editor-layer={opened.layer.id}
-      onCancel={(event) => { event.preventDefault(); cancel(); }}
+    <dialog ref={dialog} aria-labelledby={`${id}-heading`} data-image-editor-layer={opened.layer.id}
+      onClose={(event) => { if (event.target === event.currentTarget) close(); }}
+      onCancel={(event) => { if (event.target === event.currentTarget) { event.preventDefault(); cancel(); } }}
       onKeyDown={(event) => {
-        if (event.defaultPrevented || event.altKey || event.ctrlKey === event.metaKey || (event.target as HTMLElement).closest("input")) return;
+        const target = event.target as HTMLElement;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey === event.metaKey
+          || target.closest("input") || target.closest("dialog") !== event.currentTarget) return;
         const key = event.key.toLowerCase();
         if (key !== "z" && key !== "y") return;
         event.preventDefault();
         editHistory(key === "y" || event.shiftKey ? "redo" : "undo");
       }}
-      className="ui-dialog h-dvh w-full max-h-none max-w-none rounded-none border-0 p-0 lg:h-[min(48rem,calc(100dvh-2rem))] lg:w-[min(74rem,calc(100%-2rem))] lg:rounded-panel lg:border">
+      className="ui-dialog fixed inset-0 m-0 h-dvh w-dvw max-h-none max-w-none rounded-none border-0 p-0
+        lg:m-auto lg:h-[min(48rem,calc(100dvh-2rem))] lg:w-[min(74rem,calc(100%-2rem))] lg:rounded-panel lg:border">
       <div className="flex h-full min-h-0 flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-6">
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-6">
           <div className="min-w-0">
             <h2 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-lg">Edit Player Image</h2>
             <p className="truncate text-sm text-muted" title={asset.name}>{asset.name}</p>
           </div>
-          <div role="group" aria-label="Image edit history" className="flex shrink-0 gap-1">
-            <button type="button" aria-label="Undo image edit" title="Undo image edit" className={fieldButtonClass}
-              disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}><Undo2 size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label="Redo image edit" title="Redo image edit" className={fieldButtonClass}
-              disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}><Redo2 size={18} aria-hidden="true" /></button>
-          </div>
+          <button type="button" aria-label="Close image editor" title="Close image editor" className={toolbarButton}
+            onClick={cancel}><X size={20} aria-hidden="true" /></button>
         </header>
-        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(14rem,1fr)_auto] overflow-auto overscroll-contain lg:grid-cols-[12rem_minmax(0,1fr)_14rem] lg:grid-rows-1 lg:overflow-hidden">
-          <fieldset className="m-0 min-w-0 border-0 border-b border-border px-3 py-2 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-3">
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] overflow-hidden
+          lg:grid-cols-[12rem_minmax(0,1fr)_14rem] lg:grid-rows-[minmax(0,1fr)]">
+          <div className="flex min-h-0 min-w-0 flex-col lg:col-start-2 lg:row-start-1">
+            {opened.layer.maskId && !opened.mask ? (
+              <p role="alert" className="grid flex-1 place-content-center bg-background p-3 text-sm text-destructive">The saved mask is unavailable.</p>
+            ) : (
+              <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
+                showAi={!(aiActive && beforeAi)} flipped={flip.value}
+                zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
+                bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
+                onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry}
+                interactive={Boolean(session) && !applying && !aiStage}
+                onSession={setSession} onError={setError} onDrawing={(active) => {
+                  setDrawing(active);
+                  if (!active) refreshHistory();
+                }} />
+            )}
+            <div role="group" aria-label="Preview zoom and navigation" className="flex shrink-0 items-center justify-center gap-1 border-t border-border bg-surface px-2 py-1.5">
+              <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
+                className={toolbarButton} onClick={() => setZoomIndex((index) => index - 1)}>
+                <ZoomOut size={17} aria-hidden="true" /><ControlTooltip above>Zoom out</ControlTooltip>
+              </button>
+              <output aria-label="Zoom percentage of fit size" className="min-w-12 text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</output>
+              <button type="button" aria-label="Zoom in" disabled={busy || zoomIndex === zoomLevels.length - 1}
+                className={toolbarButton} onClick={() => setZoomIndex((index) => index + 1)}>
+                <ZoomIn size={17} aria-hidden="true" /><ControlTooltip above>Zoom in</ControlTooltip>
+              </button>
+              <button type="button" aria-label="Pan preview" aria-pressed={panning} disabled={busy}
+                className={`${toolbarButton} aria-pressed:border-primary aria-pressed:bg-selection`}
+                onClick={() => setPanning(!panning)}>
+                <Hand size={17} aria-hidden="true" /><ControlTooltip above>Pan preview</ControlTooltip>
+              </button>
+              <button type="button" aria-label="Fit to view" disabled={busy || zoomIndex === 0}
+                className={toolbarButton} onClick={() => setZoomIndex(0)}>
+                <Maximize size={17} aria-hidden="true" /><ControlTooltip above>Fit to view</ControlTooltip>
+              </button>
+            </div>
+          </div>
+          <fieldset className="m-0 min-w-0 border-0 border-t border-border px-3 py-1.5 lg:col-start-1 lg:row-start-1 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:p-3">
             <legend className="sr-only">Editing tools</legend>
             <div role="group" aria-label="Editing tool list" tabIndex={0}
               className="flex gap-1.5 overflow-x-auto focus-visible:-outline-offset-2 lg:grid lg:overflow-visible">
               {tools.map(({ label, icon: Icon, mode: tool }) => (
                 <button key={label} type="button" disabled={busy}
-                  aria-pressed={tool !== "reset" ? !panning && mode === tool : undefined}
+                  aria-pressed={tool === "flip" ? flip.value : mode === tool}
                   title={label}
                   onClick={() => {
-                    if (tool === "reset") editHistory("reset");
-                    else { setMode(tool); setPanning(false); setBeforeAi(false); }
+                    if (tool === "flip") flipImage();
+                    else { setMode(tool); setBeforeAi(false); }
                   }}
-                  className="ui-button shrink-0 justify-start gap-2 whitespace-nowrap px-2 text-xs aria-pressed:border-primary aria-pressed:bg-selection lg:whitespace-normal lg:text-left lg:text-sm">
+                  className="ui-button min-h-11 shrink-0 justify-start gap-2 whitespace-nowrap px-2 text-xs aria-pressed:border-primary aria-pressed:bg-selection lg:whitespace-normal lg:text-left lg:text-sm">
                   <Icon size={17} aria-hidden="true" />
                   {label}
                 </button>
               ))}
             </div>
           </fieldset>
-          {opened.layer.maskId && !opened.mask ? (
-            <p role="alert" className="grid place-content-center bg-background p-3 text-sm text-destructive">The saved mask is unavailable.</p>
-          ) : (
-            <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
-              showAi={!(aiActive && beforeAi)}
-              zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
-              bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
-              onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry}
-              interactive={Boolean(session) && !applying && !aiStage}
-              onSession={setSession} onError={setError} onDrawing={(active) => {
-                setDrawing(active);
-                if (!active) refreshHistory();
-              }} />
-          )}
-          <section aria-labelledby={`${id}-settings`}
-            className="grid content-start gap-2 border-t border-border p-3 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-4">
+          <section aria-labelledby={`${id}-settings`} tabIndex={0}
+            className="grid h-[min(27dvh,14rem)] min-w-0 content-start gap-2 overflow-y-auto overscroll-contain border-t border-border p-3
+              lg:col-start-3 lg:row-start-1 lg:h-auto lg:border-t-0 lg:border-l lg:p-4">
             <h3 id={`${id}-settings`} className="text-sm font-semibold">
               {aiActive ? "AI Background Removal" : activeEffect === "cut" ? "Bottom Cut" : activeEffect === "fade" ? "Bottom Fade" : cropActive ? "Crop settings" : "Brush settings"}
             </h3>
@@ -281,10 +353,10 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
               )}
               <button type="button" className="ui-button justify-self-start gap-2" disabled={busy || sameCrop(crop, fullImageCrop)}
                 onClick={() => changeCrop(fullImageCrop)}><RotateCcw size={16} aria-hidden="true" /> Reset Crop</button>
-              <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />
+              <CropEdgeControls crop={crop} flipped={flip.value} disabled={busy} change={changeCrop} />
             </> : activeEffect ? (
               <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects} source={asset.dimensions}
-                disabled={!session || applying} adjusting={Boolean(effectPreview)}
+                disabled={!session || applying} adjusting={Boolean(effectPreview)} flipped={flip.value}
                 onChange={changeBottomEffects} onPreview={previewBottomPosition} onCommit={commitBottomPosition}
                 onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry} />
             ) : <>
@@ -294,63 +366,78 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
                 change={(hardness) => setBrush({ ...brush, hardness })} />
               <BrushControl label="Opacity" unit="%" min={1} max={100} value={brush.opacity} disabled={busy}
                 change={(opacity) => setBrush({ ...brush, opacity })} />
+              <button type="button" className="ui-button min-h-11 justify-self-start" disabled={busy}
+                onClick={() => editHistory("reset")}><RotateCcw size={16} aria-hidden="true" /> Reset Brush Mask</button>
             </>}
-            <div role="group" aria-label="Preview zoom and navigation" className="mt-1 flex flex-wrap items-center gap-1">
-              <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
-                className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => setZoomIndex(zoomIndex - 1)}>
-                <ZoomOut size={16} aria-hidden="true" />
-                <ControlTooltip above align="start">Zoom out</ControlTooltip>
-              </button>
-              <button type="button" aria-label="Zoom in" disabled={busy || zoomIndex === zoomLevels.length - 1}
-                className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => setZoomIndex(zoomIndex + 1)}>
-                <ZoomIn size={16} aria-hidden="true" />
-                <ControlTooltip above>Zoom in</ControlTooltip>
-              </button>
-              <button type="button" aria-label="Fit to view" disabled={busy || zoomIndex === 0}
-                className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => setZoomIndex(0)}>
-                <Maximize size={16} aria-hidden="true" />
-                <ControlTooltip above align="end">Fit to view</ControlTooltip>
-              </button>
-              <button type="button" aria-label="Pan preview" aria-pressed={panning} disabled={busy}
-                className={`${fieldButtonClass} ui-tooltip-anchor aria-pressed:border-primary aria-pressed:bg-selection`}
-                onClick={() => setPanning(!panning)}><Hand size={16} aria-hidden="true" /><ControlTooltip above align="end">Pan preview</ControlTooltip></button>
-              <output className="basis-full text-xs tabular-nums text-muted">{zoomIndex === 0 ? "Fit to view" : `${zoom * 100}% of fit`}</output>
-            </div>
           </section>
         </div>
-        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
-          {error && <p role="alert" className="mr-auto text-xs text-destructive">{error}</p>}
-          <button type="button" className="ui-button" onClick={cancel}>Cancel</button>
-          <button type="button" className="ui-button ui-button-primary px-4" disabled={busy} onClick={() => void apply()}>
-            {applying ? "Applying…" : "Apply"}
-          </button>
+        <footer className="shrink-0 border-t border-border bg-surface px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
+          {error && <p role="alert" className="mb-2 text-xs text-destructive">{error}</p>}
+          <div role="group" aria-label="Image edit actions" className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1">
+              <button type="button" aria-label="Undo image edit" title="Undo image edit" className={toolbarButton}
+                disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}><Undo2 size={18} aria-hidden="true" /></button>
+              <button type="button" aria-label="Redo image edit" title="Redo image edit" className={toolbarButton}
+                disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}><Redo2 size={18} aria-hidden="true" /></button>
+              <button ref={resetTrigger} type="button" aria-haspopup="dialog" disabled={busy}
+                className="ui-button min-h-11 px-2 text-xs sm:px-3 sm:text-sm"
+                onClick={() => {
+                  const modal = resetDialog.current;
+                  if (!modal || modal.open) return;
+                  modal.returnValue = "";
+                  modal.showModal();
+                  resetCancel.current?.focus();
+                }}>Reset All</button>
+            </div>
+            <div className="ml-auto flex items-center gap-1">
+              <button type="button" className="ui-button min-h-11 px-2 sm:px-3" onClick={cancel}>Cancel</button>
+              <button type="button" className="ui-button ui-button-primary min-h-11 px-2 sm:px-4" disabled={busy} onClick={() => void apply()}>
+                {applying ? "Applying…" : "Apply"}
+              </button>
+            </div>
+          </div>
         </footer>
       </div>
+      <dialog ref={resetDialog} aria-labelledby={`${id}-reset-title`} aria-describedby={`${id}-reset-detail`}
+        className="ui-dialog w-[calc(100%-2rem)] max-w-sm p-5"
+        onClose={(event) => {
+          event.stopPropagation();
+          if (event.currentTarget.returnValue === "reset") resetImageEdits();
+          resetTrigger.current?.focus();
+        }}>
+        <h3 id={`${id}-reset-title`} className="text-lg">Reset all image edits?</h3>
+        <p id={`${id}-reset-detail`} className="mt-2 text-sm text-muted">This removes the crop, masks, bottom effects, and horizontal flip. You can undo the reset before applying.</p>
+        <form method="dialog" className="mt-4 flex justify-end gap-2">
+          <button ref={resetCancel} value="cancel" className="ui-button min-h-11">Cancel</button>
+          <button value="reset" className="ui-button ui-button-danger min-h-11">Reset Image</button>
+        </form>
+      </dialog>
     </dialog>
   );
 }
 
-function CropEdgeControls({ crop, disabled, change }: { crop: ImageCrop; disabled: boolean; change: (crop: ImageCrop) => void }) {
+function CropEdgeControls({ crop, flipped, disabled, change }: { crop: ImageCrop; flipped: boolean; disabled: boolean; change: (crop: ImageCrop) => void }) {
   const edges = getCropEdges(crop);
   return (
     <details className="text-xs">
       <summary className="cursor-pointer py-1">Trim edges (%)</summary>
       <div className="grid grid-cols-2 gap-2 py-1">
-        {CROP_EDGES.map((edge) => (
-          <label key={edge} className="grid gap-1 capitalize">
+        {CROP_EDGES.map((edge) => {
+          const sourceEdge = flipped && edge === "left" ? "right" : flipped && edge === "right" ? "left" : edge;
+          return <label key={sourceEdge} className="grid gap-1 capitalize">
             {edge}
-            <input key={edges[edge]} type="text" inputMode="decimal" className={`${textInputClass} px-1.5 tabular-nums`}
-              defaultValue={edges[edge]} disabled={disabled}
+            <input key={edges[sourceEdge]} type="text" inputMode="decimal" className={`${textInputClass} px-1.5 tabular-nums`}
+              defaultValue={edges[sourceEdge]} disabled={disabled}
               onBlur={(event) => {
                 const input = event.currentTarget;
-                if (input.value === edges[edge]) return;
-                const next = cropFromEdges({ ...edges, [edge]: input.value });
+                if (input.value === edges[sourceEdge]) return;
+                const next = cropFromEdges({ ...edges, [sourceEdge]: input.value });
                 if (next) change(next);
-                else input.value = edges[edge];
+                else input.value = edges[sourceEdge];
               }}
               onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
-          </label>
-        ))}
+          </label>;
+        })}
       </div>
     </details>
   );

@@ -16,13 +16,14 @@ const cutOptions = {
 };
 const geometryLabels = { x: "Horizontal position", y: "Vertical position", radius: "Radius", width: "Width", height: "Height" };
 
-export function BottomEffectControls({ effect, effects, source, disabled, adjusting, onChange, onPreview, onCommit,
+export function BottomEffectControls({ effect, effects, source, disabled, adjusting, flipped, onChange, onPreview, onCommit,
   onGeometryPreview, onGeometryCommit }: {
   effect: BottomEffect;
   effects: BottomEffects;
   source: CardDimensions;
   disabled: boolean;
   adjusting: boolean;
+  flipped: boolean;
   onChange: (effects: BottomEffects) => void;
   onPreview: (control: BottomEffectPosition, value?: number) => void;
   onCommit: (control: BottomEffectPosition, value: number) => void;
@@ -64,14 +65,15 @@ export function BottomEffectControls({ effect, effects, source, disabled, adjust
       })}
       {geometry && geometryFields.map((field) => {
         const { min, max, value } = getCutGeometryControl(geometry, field, source);
+        const displayX = (position: number) => field === "x" && flipped ? source.width - position : position;
         return <PositionControl key={field} label={geometryLabels[field]} unit="px" min={min} max={max}
-          value={Math.round(value)} step={1} disabled={disabled || !enabled} adjusting={adjusting}
+          value={Math.round(displayX(value))} step={1} disabled={disabled || !enabled} adjusting={adjusting}
           onPreview={(position) => {
-            const next = position === undefined ? undefined : updateCutGeometry(geometry, field, position, source);
+            const next = position === undefined ? undefined : updateCutGeometry(geometry, field, displayX(position), source);
             if (adjusting || next !== geometry) onGeometryPreview(next);
           }}
           onCommit={(position) => {
-            const next = updateCutGeometry(geometry, field, position, source);
+            const next = updateCutGeometry(geometry, field, displayX(position), source);
             if (adjusting || next !== geometry) onGeometryCommit(next);
           }} />;
       })}

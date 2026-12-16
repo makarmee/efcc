@@ -51,3 +51,22 @@ test("cancelled strokes restore the mask and a saved mask round-trips exactly", 
   await readAlphaMask(blob, dimensions, (bytes, offset) => restored.set(bytes, offset));
   assert.deepEqual(restored, mask.alpha);
 });
+
+test("reset all restores brush, AI and draft edits in one undo step", () => {
+  const brush = new Uint8Array([0, 64, 0, 128]);
+  const ai = new Uint8Array([255, 0, 128, 0]);
+  const mask = createBrushMask({ width: 2, height: 2 }, brush.slice(), ai);
+  let flipped = true;
+  mask.resetAll(() => { flipped = true; }, () => { flipped = false; });
+  assert.deepEqual(mask.alpha, new Uint8Array(4));
+  assert.equal(mask.ai, undefined);
+  assert.equal(flipped, false);
+  mask.undo();
+  assert.deepEqual(mask.alpha, brush);
+  assert.equal(mask.ai, ai);
+  assert.equal(flipped, true);
+  assert.equal(mask.canUndo, false);
+  mask.redo();
+  assert.equal(mask.ai, undefined);
+  assert.equal(flipped, false);
+});

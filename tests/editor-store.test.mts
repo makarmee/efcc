@@ -309,19 +309,23 @@ test("duplicate and runtime image data are rejected without changing the project
   assert.equal(state(), before);
 });
 
-test("image transforms and crop edits are independent and reset restores defaults", () => {
+test("reset transformation restores positioning, scale and rotation while preserving image edits", () => {
   const { store, actions, state } = setup();
   addLayers(store, "one", "two");
   const untouched = state().project.images[1];
   const crop = { x: 0.2, y: 0.1, width: 0.7, height: 0.8 };
-  assert.equal(actions.updateImageTransform("one", { x: 12, y: 25, scale: 1.2, rotation: 45, flipped: true }).status, "applied");
-  assert.equal(actions.setImageCrop("one", crop).status, "applied");
+  assert.equal(actions.updateImageTransform("one", { x: 12, y: 25, scale: 1.2, rotation: 45 }).status, "applied");
+  const bottomEffects = { cut: { enabled: true, position: 0.7 }, fade: { enabled: true, start: 0.6, end: 0.9 } };
+  assert.equal(actions.setImageEdits("one", { crop, bottomEffects, flip: { flipped: true } }).status, "applied");
   crop.x = 0;
   assert.equal(state().project.images[0].transform.crop.x, 0.2);
   assert.equal(state().project.images[0].transform.rotation, 45);
   assert.equal(state().project.images[1], untouched);
   assert.equal(actions.resetImageTransform("one").status, "applied");
-  assert.deepEqual(state().project.images[0].transform, createDefaultImageTransform(dimensions));
+  assert.deepEqual(state().project.images[0].transform, {
+    ...createDefaultImageTransform(dimensions), crop: { ...crop, x: 0.2 }, flipped: true,
+  });
+  assert.deepEqual(state().project.images[0].bottomEffects, bottomEffects);
   assert.equal(state().project.images[1], untouched);
 });
 

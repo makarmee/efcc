@@ -70,7 +70,10 @@ type EditorActions = {
   updateImageTransform: EditorAction<[id: string, patch: TransformPatch, group?: HistoryGroup]>;
   setImageCrop: EditorAction<[id: string, crop: ImageCrop]>;
   setImageMask: EditorAction<[id: string, maskId: string | undefined]>;
-  setImageEdits: EditorAction<[id: string, edits: { crop?: ImageCrop; mask?: { id?: string }; bottomEffects?: BottomEffects }]>;
+  setImageEdits: EditorAction<[id: string, edits: {
+    crop?: ImageCrop; mask?: { id?: string }; bottomEffects?: BottomEffects;
+    flip?: Pick<ImageTransform, "flipped"> & Partial<Pick<ImageTransform, "x" | "y">>;
+  }]>;
   resetImageTransform: EditorAction<[id: string]>;
   setFontSize: EditorAction<[field: TextField, size: number, group?: HistoryGroup]>;
   resetFontSize: EditorAction<[field: TextField]>;
@@ -127,6 +130,7 @@ const resolutionSchema = z.strictObject({
 });
 const newImageSchema = playerImageSchema.partial({ transform: true }).extend({ select: z.literal(true).optional() });
 const transformPatchSchema = imageTransformSchema.omit({ crop: true }).partial();
+const imageFlipSchema = imageTransformSchema.pick({ flipped: true, x: true, y: true }).partial({ x: true, y: true });
 const imageOrderSchema = z.array(idSchema);
 
 function invalid(error: { issues: InvalidInput["issues"] }): InvalidInput {
@@ -442,8 +446,13 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         if (!layer) return missing("imageId", "The image layer does not exist.");
         const crop = edits.crop === undefined ? undefined : imageCropSchema.safeParse(edits.crop);
         if (crop && !crop.success) return invalid(crop.error);
-        const transform = crop?.success && !shallow(layer.transform.crop, crop.data)
+        const cropped = crop?.success && !shallow(layer.transform.crop, crop.data)
           ? { ...layer.transform, crop: crop.data } : layer.transform;
+        const flip = edits.flip === undefined ? undefined : imageFlipSchema.safeParse(edits.flip);
+        if (flip && !flip.success) return invalid(flip.error);
+        const flipped = flip?.success ? { ...cropped, x: flip.data.x ?? cropped.x, y: flip.data.y ?? cropped.y,
+          flipped: flip.data.flipped ?? cropped.flipped } : cropped;
+        const transform = shallow(layer.transform, flipped) ? layer.transform : flipped;
         const maskId = edits.mask ? edits.mask.id : layer.maskId;
         const effects = edits.bottomEffects === undefined ? undefined : bottomEffectsSchema.safeParse(edits.bottomEffects);
         if (effects && !effects.success) return invalid(effects.error);
@@ -459,7 +468,9 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
       resetImageTransform(id) {
         const template = currentTemplate();
         return template
-          ? changeTransform(id, () => createDefaultImageTransform(template.dimensions, template.layout.imageAnchor))
+          ? changeTransform(id, ({ crop, flipped }) => ({
+            ...createDefaultImageTransform(template.dimensions, template.layout.imageAnchor), crop, flipped,
+          }))
           : missing("templateId", "Choose a template to reset the image transform.");
       },
       setFontSize(field, size, group) {

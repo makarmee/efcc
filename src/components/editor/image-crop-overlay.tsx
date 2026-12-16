@@ -10,9 +10,10 @@ const handles = [
   { x: 1, y: 1, name: "bottom right", cursor: "cursor-nwse-resize" },
 ] as const;
 
-export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onChange }: {
+export function ImageCropOverlay({ crop, dimensions, flipped, interactive, onDrawing, onChange }: {
   crop: ImageCrop;
   dimensions: CardDimensions;
+  flipped: boolean;
   interactive: boolean;
   onDrawing: (active: boolean) => void;
   onChange: (crop: ImageCrop) => void;
@@ -47,7 +48,7 @@ export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onC
     const { width, height, left, top } = event.currentTarget.getBoundingClientRect();
     if (!width || !height) return;
     return adjustCrop(current.crop, dimensions, {
-      x: (event.clientX - left) / width - current.x,
+      x: ((event.clientX - left) / width - current.x) * (flipped ? -1 : 1),
       y: (event.clientY - top) / height - current.y,
     }, current.handle);
   }
@@ -82,7 +83,7 @@ export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onC
     const y = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
     if (!x && !y) return;
     event.preventDefault();
-    onChange(adjustCrop(crop, dimensions, { x: x / dimensions.width, y: y / dimensions.height }, handle));
+    onChange(adjustCrop(crop, dimensions, { x: x / dimensions.width * (flipped ? -1 : 1), y: y / dimensions.height }, handle));
   }
 
   return (
@@ -98,9 +99,9 @@ export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onC
           className="pointer-events-auto absolute touch-none cursor-move focus-visible:outline-primary"
           style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`, height: `${height * 100}%` }}
           onPointerDown={(event) => start(event)} onKeyDown={(event) => nudge(event)} />
-        {handles.map((handle) => (
-          <button key={handle.name} type="button" aria-label={`Resize crop from ${handle.name} with arrow keys`}
-            className={`pointer-events-auto absolute grid size-7 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-control ${handle.cursor}`}
+        {handles.map((handle, index) => (
+          <button key={handle.name} type="button" aria-label={`Resize crop from ${handles[flipped ? index ^ 1 : index].name} with arrow keys`}
+            className={`pointer-events-auto absolute grid size-7 -translate-x-1/2 -translate-y-1/2 touch-none place-items-center rounded-control ${handles[flipped ? index ^ 1 : index].cursor}`}
             style={{ left: `${(x + (handle.x > 0 ? width : 0)) * 100}%`, top: `${(y + (handle.y > 0 ? height : 0)) * 100}%` }}
             onPointerDown={(event) => start(event, handle)} onKeyDown={(event) => nudge(event, handle)}>
             <span aria-hidden="true" className="size-3 rounded-sm border border-black bg-white shadow-sm" />

@@ -11,7 +11,7 @@ import { fieldButtonClass } from "./use-field-input";
 
 const acceptedImages = [...PLAYER_IMAGE_MIME_TYPES, ".png", ".jpeg", ".jpg", ".webp"].join(",");
 
-export function PlayerImages({ onEdit }: { onEdit: (id: string) => void }) {
+export function PlayerImages({ onEdit }: { onEdit: (id: string, trigger: HTMLButtonElement) => void }) {
   const id = useId();
   const runtime = useImageRuntime();
   const upload = useSyncExternalStore(runtime.subscribeUpload, runtime.uploadState, runtime.uploadState);
@@ -83,7 +83,8 @@ export function PlayerImages({ onEdit }: { onEdit: (id: string) => void }) {
 }
 
 function ImageLayerRow({ layer, name, order, atFront, atBack, selected, onEdit }: {
-  layer: PlayerImage; name: string; order: number; atFront: boolean; atBack: boolean; selected: boolean; onEdit: (id: string) => void;
+  layer: PlayerImage; name: string; order: number; atFront: boolean; atBack: boolean; selected: boolean;
+  onEdit: (id: string, trigger: HTMLButtonElement) => void;
 }) {
   const asset = useImageAsset(layer.assetId);
   const renderAsset = useImageAsset(layer.maskId ?? layer.assetId);
@@ -114,7 +115,7 @@ function ImageLayerRow({ layer, name, order, atFront, atBack, selected, onEdit }
       <div className="flex justify-end gap-1">
         <button type="button" aria-label={`Edit ${label}, layer ${order + 1}`} aria-haspopup="dialog"
           disabled={asset?.status !== "ready"} className={`${fieldButtonClass} ui-tooltip-anchor`}
-          onClick={() => onEdit(layer.id)}>
+          onClick={(event) => onEdit(layer.id, event.currentTarget)}>
           <SquarePen aria-hidden="true" size={16} />
           <ControlTooltip align="end" above>Edit image</ControlTooltip>
         </button>

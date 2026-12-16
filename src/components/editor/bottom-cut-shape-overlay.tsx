@@ -11,10 +11,11 @@ type Handle = (typeof handles)[number];
 const position = (pixels: number, length: number) => `${100 * Math.max(0, Math.min(1, pixels / length))}%`;
 const movePosition = (pixels: number, length: number) => `clamp(18px, ${position(pixels, length)}, calc(100% - 18px))`;
 
-export function BottomCutShapeOverlay({ geometry, arc, source, interactive, onPreview, onCommit }: {
+export function BottomCutShapeOverlay({ geometry, arc, source, flipped, interactive, onPreview, onCommit }: {
   geometry: BottomCutGeometry;
   arc?: BottomCutArc;
   source: CardDimensions;
+  flipped: boolean;
   interactive: boolean;
   onPreview: (geometry?: BottomCutGeometry) => void;
   onCommit: (geometry: BottomCutGeometry) => void;
@@ -45,7 +46,7 @@ export function BottomCutShapeOverlay({ geometry, arc, source, interactive, onPr
     const current = drag.current;
     const rect = overlay.current?.getBoundingClientRect();
     if (current?.id !== event.pointerId || !rect?.width || !rect.height) return;
-    return adjust(current.geometry, (event.clientX - current.x) * source.width / rect.width,
+    return adjust(current.geometry, (event.clientX - current.x) * source.width / rect.width * (flipped ? -1 : 1),
       (event.clientY - current.y) * source.height / rect.height, current.handle);
   }
 
@@ -75,7 +76,7 @@ export function BottomCutShapeOverlay({ geometry, arc, source, interactive, onPr
         const y = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
         if (!x && !y) return;
         event.preventDefault();
-        const next = adjust(geometry, x, y, handle);
+        const next = adjust(geometry, x * (flipped ? -1 : 1), y, handle);
         if (next !== geometry) onCommit(next);
       },
     };
@@ -95,7 +96,7 @@ export function BottomCutShapeOverlay({ geometry, arc, source, interactive, onPr
           <span aria-hidden="true" className="size-3 rounded-full border border-black bg-white" />
         </button>
         {handles.map(handle => (
-          <button key={handle.label} type="button" aria-label={`Resize cut shape from ${handle.label}`}
+          <button key={handle.label} type="button" aria-label={`Resize cut shape from ${flipped && handle.x ? (handle.x < 0 ? "right" : "left") : handle.label}`}
             className={`${handleClass} ${handle.x ? "cursor-ew-resize" : "cursor-ns-resize"}`}
             style={{ left: position(geometry.x + handle.x * radii.x, source.width), top: position(geometry.y + handle.y * radii.y, source.height) }}
             {...control(handle)}>

@@ -372,8 +372,9 @@ export function createEditorImageRuntime(store: EditorStore, loaders: {
     }
   }
 
-  function applyImageEdits(layer: PlayerImage, epoch: number, { crop, mask, bottomEffects }: {
+  function applyImageEdits(layer: PlayerImage, epoch: number, { crop, mask, bottomEffects, flip }: {
     crop?: ImageCrop; mask?: { blob?: Blob }; bottomEffects?: BottomEffects;
+    flip?: Pick<PlayerImage["transform"], "flipped"> & Partial<Pick<PlayerImage["transform"], "x" | "y">>;
   }) {
     const state = store.getState();
     const source = entries.get(layer.assetId);
@@ -390,7 +391,7 @@ export function createEditorImageRuntime(store: EditorStore, loaders: {
       entries.set(id, { id, name: source.name, mimeType: ALPHA_MASK_MIME_TYPE, dimensions: source.dimensions,
         blob, sourceId: source.id, status: "retained" });
     }
-    const result = state.actions.setImageEdits(layer.id, { crop, mask: mask ? { id } : undefined, bottomEffects });
+    const result = state.actions.setImageEdits(layer.id, { crop, mask: mask ? { id } : undefined, bottomEffects, flip });
     if (result.status !== "applied" && result.status !== "noop") {
       if (id) entries.delete(id);
       throw new Error("message" in result ? result.message : "Could not apply the image edits.");

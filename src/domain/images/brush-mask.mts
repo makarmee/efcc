@@ -224,6 +224,32 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
         redo() { ai = next; revision = nextRevision; invalidate(); },
       });
     },
+    resetAll(undoEdits: () => void, redoEdits: () => void) {
+      if (active) return;
+      const brush = alpha.some(Boolean) ? alpha.slice() : undefined;
+      const previousAi = ai;
+      const previousRevision = revision;
+      const resetRevision = brush || previousAi ? Symbol() : revision;
+      function clear() {
+        if (brush) alpha.fill(0);
+        ai = undefined;
+        revision = resetRevision;
+        if (brush || previousAi) invalidate();
+        redoEdits();
+      }
+      clear();
+      record({
+        bytes: (brush?.byteLength ?? 0) + (previousAi?.byteLength ?? 0),
+        undo() {
+          if (brush) alpha.set(brush);
+          ai = previousAi;
+          revision = previousRevision;
+          if (brush || previousAi) invalidate();
+          undoEdits();
+        },
+        redo: clear,
+      });
+    },
     recordEdit(undo: () => void, redo: () => void) {
       if (!active) record({ undo, redo, bytes: 0 });
     },
