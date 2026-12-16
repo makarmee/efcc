@@ -98,11 +98,13 @@ function PositionControl({ label, unit, min, max, value, step, disabled, adjusti
 }) {
   const id = useId();
   const pointer = useRef<number | null>(null);
+  const [hasActivePointer, setHasActivePointer] = useState(false);
   const [input, setInput] = useState<string>();
 
   function finish(event: PointerEvent<HTMLInputElement>, cancelled = false) {
     if (pointer.current !== event.pointerId) return;
     pointer.current = null;
+    setHasActivePointer(false);
     if (cancelled) onPreview();
     else onCommit(event.currentTarget.valueAsNumber);
     onDrawing(false);
@@ -112,11 +114,12 @@ function PositionControl({ label, unit, min, max, value, step, disabled, adjusti
     <div className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-2">
       <label htmlFor={id} className="col-span-2 text-xs font-medium">{label} ({unit})</label>
       <input id={id} type="range" min={min} max={max} step={step} value={value}
-        disabled={disabled || (adjusting && pointer.current === null)} className="w-full min-w-0 touch-none accent-primary"
+        disabled={disabled || (adjusting && !hasActivePointer)} className="w-full min-w-0 touch-none accent-primary"
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0 || pointer.current !== null) return;
           pointer.current = event.pointerId;
           event.currentTarget.setPointerCapture(event.pointerId);
+          setHasActivePointer(true);
           onDrawing(true);
         }}
         onPointerUp={(event) => finish(event)}

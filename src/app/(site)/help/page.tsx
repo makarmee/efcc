@@ -107,7 +107,7 @@ export default function HelpPage() {
                 </div>
                 <a href={`${path}.png`} className="site-guide-image">
                   {/* eslint-disable-next-line @next/next/no-img-element -- Next supplies the optimized sources without a client component. */}
-                  <img {...props} />
+                  <img {...props} alt={props.alt} />
                   <span className="sr-only">Open full-size screenshot</span>
                 </a>
               </section>

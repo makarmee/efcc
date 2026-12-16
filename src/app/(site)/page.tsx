@@ -50,9 +50,9 @@ const steps = [
 ];
 
 const heroCards = [
-  { player: "Zinedine Zidane", file: "zidane", position: "left", height: 2040 },
-  { player: "Ronaldinho", file: "ronaldinho", position: "right", height: 2040 },
-  { player: "Cristiano Ronaldo", file: "ronaldo", position: "center", height: 2064 },
+  { file: "zidane", position: "left", height: 2040 },
+  { file: "ronaldinho", position: "right", height: 2040 },
+  { file: "ronaldo", position: "center", height: 2064 },
 ] as const;
 
 export default function HomePage() {
@@ -75,10 +75,10 @@ export default function HomePage() {
             <p className="site-hero-note"><ShieldCheck aria-hidden="true" size={16} /> Free to use · No account required</p>
           </div>
           <div className="site-hero-art">
-            {heroCards.map(({ player, file, position, height }) => {
+            {heroCards.map(({ file, position, height }) => {
               const center = position === "center";
               const { props } = getImageProps({
-                src: `/hero/${file}.png`, alt: `${player} player card`, width: 1440, height,
+                src: `/hero/${file}.png`, alt: "", width: 1440, height,
                 className: `site-hero-card site-hero-card-${position}`,
                 sizes: center ? "(max-width: 44rem) 37vw, (max-width: 79rem) 21vw, 260px"
                   : "(max-width: 44rem) 31vw, (max-width: 79rem) 18vw, 220px",
@@ -86,7 +86,7 @@ export default function HomePage() {
               });
               if (center) preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" });
               // eslint-disable-next-line @next/next/no-img-element -- Next supplies the optimized sources without a client component.
-              return <img key={file} {...props} />;
+              return <img key={file} {...props} alt={props.alt} />;
             })}
           </div>
         </div>
