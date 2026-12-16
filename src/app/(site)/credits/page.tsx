@@ -33,7 +33,7 @@ export default function CreditsPage() {
         <section>
           <h2>Card artwork and fonts</h2>
           <p>The interface uses Poppins under the SIL Open Font License 1.1. <a href="/site/poppins-license.txt">Poppins license notice</a></p>
-          <p>The supplied backgrounds, frames, and fonts are approved for local evaluation. Their public redistribution rights are unresolved. Attribution does not grant permission to redistribute a work or use a trademark.</p>
+          <p>The supplied backgrounds, frames, and fonts are included for local evaluation. Their public redistribution rights are unresolved. Attribution does not grant permission to redistribute a work or use a trademark.</p>
           <p>The Home page and illustrated Help guide show example cards featuring real football players. The social sharing preview uses a separate AI-generated showcase with fictional players.</p>
         </section>
       </div>

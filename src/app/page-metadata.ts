@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import release from "../../package.json" with { type: "json" };
 
 export const siteName = "EFCC — eFootball Card Creator";
-export const siteVersion = "1.1";
+export const siteVersion = release.version.replace(/\.0$/, "");
 export const siteDescription = "Create free football player cards with EFCC. Edit PNG, JPEG, or WebP portraits in your browser with AI Background Removal and export your card as a PNG.";
 export const publicPaths = ["/", "/editor", "/about", "/credits", "/privacy", "/terms", "/help"] as const;
 
@@ -17,7 +18,7 @@ function readSiteUrl() {
 }
 
 export const siteUrl = readSiteUrl();
-export const siteIsIndexable = Boolean(siteUrl) && process.env.NODE_ENV === "production" && process.env.EFCC_LOCAL_CLUBS !== "1";
+export const siteIsIndexable = Boolean(siteUrl) && process.env.NODE_ENV === "production" && process.env.EFCC_LOCAL_CLUBS === "0";
 
 const socialImage = siteUrl && {
   url: new URL("/site/card-showcase.webp", siteUrl).href,

@@ -2,6 +2,16 @@
 
 **Public release remains blocked.** The repository still records unresolved artwork, font, branding, and club crest clearance. Hosting and privacy review also remain open. See the [open issues and release checklist](#open-issues-and-release-checklist).
 
+## v1.1 manual verification
+
+Use the production build locally before approving the release. See the [README commands](../README.md#verify) and [release notes](../CHANGELOG.md). The checks below are the final manual pass. Earlier sections record the evidence for their own phases.
+
+- Open all seven pages. Check desktop and mobile navigation, Light and Dark modes, Help previews and their full-size PNG links, and the credits and policy links.
+- Upload still PNG, JPEG, and WebP portraits. Check AI Background Removal, brush refinements, rectangular Crop, all three Bottom Cut shapes, Bottom Fade, and Flip Horizontal. Exercise Undo, Redo, Cancel, and Apply. Check the visible bounds and Reset Transformation.
+- Reopen an existing v1.0 project on the same origin and browser profile. Reload after applying v1.1 edits. Compare the preview with a downloaded PNG at each supported scale.
+- Check the model, runtime, and WASM responses on the intended host. Review WebGPU and WASM on target browsers. Keep the evaluation origin out of indexing while approvals are open. For a fixtures-only release candidate, confirm that both the club catalog and individual crest routes return 404.
+- Include the optimized preview artwork and the full-size originals behind the Help screenshots in the asset clearance review. Confirm the canonical URLs, social image, sitemap, and robots directives with the final deployment settings.
+
 ## v1.1 image editor integration
 
 The developer ran the TypeScript checks, lint, automated tests, production build, and manual image-editor checks before this focused review. The review checked mask composition, edit history, record compatibility, export, and AI asset handling.

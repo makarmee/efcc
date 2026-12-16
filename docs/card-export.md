@@ -22,7 +22,7 @@ All sizes are in pixels. Width and height come from the selected template and ar
 
 ## Rasterization and delivery
 
-Export uses applied image settings from the captured project. The open image editor keeps its draft outside that project. The card preview and PNG use the same effective bounds, mask composition, crop, and bottom effects.
+Export uses applied image settings from the captured project. The open image editor keeps its draft outside that project. The card preview and PNG use the same effective bounds, mask composition, crop, and bottom effects. PNG export loads the original backgrounds and frames at every output scale. The editor can use smaller copies of those files for the live preview at suitable display sizes.
 
 A detached Konva stage draws the shared card composition into the selected output bounds. Preview and export use the same logical coordinates, team fitting and border, text strokes and shadows, configured frame fitting and order, canvas and artwork clipping, and player image transforms. These settings scale with the output's pixel ratio. The export stage omits the Transformer and HTML overlays. The supplied backgrounds remain visible through the open center of the frame. The frame-fit mask removes background and portrait pixels outside its bounds, and the inset retains alpha. Fixtures with rounded outer clipping retain transparent corners. [Shared composition](../src/components/preview/card-composition.tsx) · [PNG renderer](../src/components/preview/render-card-png.tsx)
 

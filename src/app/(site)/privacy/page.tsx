@@ -1,5 +1,5 @@
 import { SiteDocument } from "../../../components/layout/site-document";
-import { describePage } from "../../page-metadata";
+import { describePage, siteVersion } from "../../page-metadata";
 
 export const metadata = describePage("/privacy", "Privacy Policy", "Learn how EFCC processes portraits and runs AI Background Removal in your browser, stores projects locally, and handles PNG sharing.");
 
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Analytics and advertising</h2>
-          <p>EFCC v1.1 includes no analytics, advertising, or related tracking integrations.</p>
+          <p>EFCC v{siteVersion} includes no analytics, advertising, or related tracking integrations.</p>
         </section>
       </div>
     </SiteDocument>
