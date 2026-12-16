@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { ImageCrop } from "../../domain/cards/player-image.mts";
-import { adjustCrop, getCropShape, type CropHandle } from "../../domain/images/crop-geometry.mts";
+import { adjustCrop, type CropHandle } from "../../domain/images/crop-geometry.mts";
 
 const handles = [
   { x: -1, y: -1, name: "top left", cursor: "cursor-nwse-resize" },
@@ -23,10 +23,7 @@ export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onC
   const latest = useRef<ImageCrop>(null);
   const [draft, setDraft] = useState<ImageCrop>();
   const { x, y, width, height } = draft ?? crop;
-  const rounded = getCropShape(crop) !== "rectangle";
-  const hole = rounded
-    ? `M ${x} ${y + height / 2} a ${width / 2} ${height / 2} 0 1 0 ${width} 0 a ${width / 2} ${height / 2} 0 1 0 ${-width} 0 Z`
-    : `M ${x} ${y} h ${width} v ${height} h ${-width} Z`;
+  const hole = `M ${x} ${y} h ${width} v ${height} h ${-width} Z`;
 
   useEffect(() => () => {
     if (frame.current !== undefined) cancelAnimationFrame(frame.current);
@@ -94,13 +91,11 @@ export function ImageCropOverlay({ crop, dimensions, interactive, onDrawing, onC
       onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}>
       <svg aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <path d={`M 0 0 H 1 V 1 H 0 Z ${hole}`} fill="black" fillOpacity={0.6} fillRule="evenodd" />
-        {rounded && <rect x={x} y={y} width={width} height={height} fill="none" stroke="white"
-          strokeOpacity={0.6} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />}
         <path d={hole} fill="none" stroke="white" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
       {interactive && <>
         <button type="button" aria-label="Move crop with arrow keys"
-          className={`pointer-events-auto absolute touch-none cursor-move focus-visible:outline-primary ${rounded ? "rounded-[50%]" : ""}`}
+          className="pointer-events-auto absolute touch-none cursor-move focus-visible:outline-primary"
           style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`, height: `${height * 100}%` }}
           onPointerDown={(event) => start(event)} onKeyDown={(event) => nudge(event)} />
         {handles.map((handle) => (

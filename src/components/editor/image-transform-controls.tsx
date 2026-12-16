@@ -1,7 +1,8 @@
 import { Crop, FlipHorizontal2, RotateCcw } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { createDefaultImageTransform, fullImageCrop, type ImageTransform, type PlayerImage } from "../../domain/cards/player-image.mts";
-import { parseTransformNumber } from "../../domain/images/image-geometry.mts";
+import { fitPlayerImage, getImageBoundsOffset, getOriginalImagePosition, getVisibleImagePosition, parseTransformNumber } from "../../domain/images/image-geometry.mts";
+import { getImageVisibleBounds } from "../../domain/images/image-visible-bounds.mts";
 import type { HistoryGroup } from "../../stores/editor-history.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { useImageAsset } from "./image-assets-provider";
@@ -21,9 +22,20 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   const template = useEditorStore((state, select) => select.template(state));
   const { updateImageTransform, setImageCrop, resetImageTransform } = useEditorStore((state) => state.actions);
   const asset = useImageAsset(layer.assetId);
+  const renderAsset = useImageAsset(layer.maskId ?? layer.assetId);
   const trigger = useRef<HTMLButtonElement>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const defaults = template && createDefaultImageTransform(template.dimensions, template.layout.imageAnchor);
+  const bounds = renderAsset?.status === "ready" && getImageVisibleBounds(renderAsset.resource.image, renderAsset.dimensions, layer);
+  const base = template && renderAsset?.status === "ready" ? fitPlayerImage(renderAsset.dimensions, template.layout.imageFit) : undefined;
+  const offset = bounds && base ? getImageBoundsOffset(bounds, base, layer.transform.flipped) : { x: 0, y: 0 };
+
+  function flip(flipped: boolean) {
+    const nextOffset = bounds && base ? getImageBoundsOffset(bounds, base, flipped) : offset;
+    const center = getVisibleImagePosition(layer.transform, offset);
+    const anchor = getOriginalImagePosition({ ...layer.transform, ...center }, nextOffset);
+    updateImageTransform(layer.id, { ...anchor, flipped });
+  }
 
   return (
     <div className="grid min-w-0 gap-3 border-t border-border/50 pt-4">
@@ -31,19 +43,20 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
         <h4 className="text-sm">Transformations</h4>
         <p className="truncate text-xs text-muted" title={asset?.name}>{asset?.name ?? "Selected layer"}</p>
       </div>
+      {renderAsset?.status === "ready" && !bounds && <p className="text-xs text-muted">This image is fully transparent.</p>}
       <div className="grid grid-cols-2 gap-x-2 gap-y-3">
         {fields.map(({ field, label, units }) => (
-          <TransformNumber key={field} id={layer.id} field={field} label={label} units={units} resetTo={defaults?.[field]} />
+          <TransformNumber key={field} id={layer.id} field={field} label={label} units={units} resetTo={defaults?.[field]} offset={offset} />
         ))}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <button type="button" aria-pressed={layer.transform.flipped}
           className={`${actionClass} aria-pressed:border-primary aria-pressed:bg-selection aria-pressed:text-primary`}
-          onClick={() => updateImageTransform(layer.id, { flipped: !layer.transform.flipped })}>
+          onClick={() => flip(!layer.transform.flipped)}>
           <FlipHorizontal2 aria-hidden="true" size={16} className="shrink-0" /> Flip horizontal
         </button>
         <button type="button" aria-label="Reset flip" disabled={!layer.transform.flipped} className={`${fieldButtonClass} ui-tooltip-anchor`}
-          onClick={() => updateImageTransform(layer.id, { flipped: false })}>
+          onClick={() => flip(false)}>
           <RotateCcw aria-hidden="true" size={16} />
           <ControlTooltip align="end" above>Reset flip</ControlTooltip>
         </button>
@@ -66,16 +79,18 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   );
 }
 
-function TransformNumber({ id, field, label, units, resetTo }: {
+function TransformNumber({ id, field, label, units, resetTo, offset }: {
   id: string;
   field: keyof Pick<ImageTransform, "x" | "y" | "scale" | "rotation">;
   label: string;
   units: string;
   resetTo?: number;
+  offset: { x: number; y: number };
 }) {
   const inputId = useId();
   const store = useEditorStoreApi();
-  const value = useEditorStore((state, select) => select.activeImage(state)?.transform[field]);
+  const transform = useEditorStore((state, select) => select.activeImage(state)?.transform);
+  const value = transform && { ...transform, ...getVisibleImagePosition(transform, offset) }[field];
   const { active, keep, bindText, commit } = useFieldInput();
   const feedback = field === "scale" ? "Enter a scale greater than zero." : "Enter a finite number.";
 
@@ -85,7 +100,13 @@ function TransformNumber({ id, field, label, units, resetTo }: {
       keep(input, feedback);
       return;
     }
-    const result = store.getState().actions.updateImageTransform(id, { [field]: parsed }, key);
+    const { project, actions } = store.getState();
+    const current = project.images.find((layer) => layer.id === id)?.transform;
+    if (!current) return;
+    const pose = { ...current, ...getVisibleImagePosition(current, offset) };
+    const next = { ...pose, [field]: parsed };
+    const anchor = parsed === pose[field] ? current : getOriginalImagePosition(next, offset);
+    const result = actions.updateImageTransform(id, { x: anchor.x, y: anchor.y, scale: next.scale, rotation: next.rotation }, key);
     if ((result.status === "applied" || result.status === "noop") && input !== String(parsed)) {
       keep(input);
     } else {

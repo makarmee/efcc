@@ -7,11 +7,12 @@ import { developmentCatalog } from "../src/domain/cards/fixtures/development-cat
 import { bottomEffectsSchema, createDefaultImageTransform, defaultBottomEffects, fullImageCrop, imageCropSchema } from "../src/domain/cards/player-image.mts";
 import { ALPHA_MASK_MIME_TYPE, encodeAlphaMask, readAlphaMask } from "../src/domain/images/alpha-mask.mts";
 import type { ImageResource } from "../src/domain/images/browser-image.mts";
-import { bottomMaskImage, getBottomLimit, updateBottomPosition } from "../src/domain/images/bottom-effects.mts";
-import { adjustCrop, getCropShape, setCropShape } from "../src/domain/images/crop-geometry.mts";
+import { bottomMaskImage, getBottomCutArc, getBottomLimit, updateBottomPosition } from "../src/domain/images/bottom-effects.mts";
+import { adjustCrop, getCropShape } from "../src/domain/images/crop-geometry.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
-  cropFromEdges, fitPlayerImage, getCropEdges, getPlayerImageGeometry, getVisibleHitRects, parseTransformNumber,
+  cropFromEdges, fitPlayerImage, getCropEdges, getImageBoundsOffset, getOriginalImagePosition,
+  getPlayerImageGeometry, getVisibleHitRects, getVisibleImagePosition, parseTransformNumber,
 } from "../src/domain/images/image-geometry.mts";
 import { inspectPlayerImage } from "../src/domain/images/player-image-file.mts";
 import { MAX_PNG_BYTES, PLAYER_PNG_LIMITS, readPngDimensions, validatePngChunks, validatePngRaster, validatePngSize } from "../src/domain/images/png.mts";
@@ -436,24 +437,36 @@ test("crop and flip keep the uncropped image pivot and clip hit regions in norma
   assert.equal(parseTransformNumber("-"), undefined);
 });
 
-test("advanced crop geometry keeps circles square in source pixels and allows independent ellipse resizing", () => {
+test("crop adjustments produce rectangles while legacy round crops remain valid", () => {
   assert.equal(getCropShape(imageCropSchema.parse(fullImageCrop)), "rectangle");
-  const circle = setCropShape(fullImageCrop, "circle", dimensions);
-  assert.deepEqual(circle, { shape: "circle", x: 0, y: 0.25, width: 1, height: 0.5 });
-  const smaller = adjustCrop(circle, dimensions, { x: -0.4, y: -0.2 }, { x: 1, y: 1 });
-  assert.equal(smaller.width * dimensions.width, smaller.height * dimensions.height);
-  assert.equal(smaller.x, circle.x);
-  assert.equal(smaller.y, circle.y);
-  const corner = adjustCrop(smaller, dimensions, { x: -1, y: 1 });
-  assert.equal(corner.x, 0);
-  assert.equal(corner.y + corner.height, 1);
-  const bounded = adjustCrop(corner, dimensions, { x: 1, y: -1 }, { x: 1, y: -1 });
-  assert.equal(bounded.width * dimensions.width, bounded.height * dimensions.height);
-  assert.equal(bounded.y + bounded.height, 1);
-  assert.ok(imageCropSchema.safeParse(bounded).success);
+  const legacy = imageCropSchema.parse({ shape: "circle", x: 0, y: 0.25, width: 1, height: 0.5 });
+  assert.equal(adjustCrop(legacy, dimensions, { x: 0, y: 0 }), legacy);
+  const smaller = adjustCrop(legacy, dimensions, { x: -0.25, y: -0.125 }, { x: 1, y: 1 });
+  assert.deepEqual(smaller, { x: 0, y: 0.25, width: 0.75, height: 0.375 });
+});
 
-  const ellipse = setCropShape(smaller, "ellipse", dimensions);
-  const wider = adjustCrop(ellipse, dimensions, { x: 0.25, y: 0 }, { x: 1, y: 1 });
-  assert.equal(wider.width, ellipse.width + 0.25);
-  assert.equal(wider.height, ellipse.height);
+test("bottom cut curves use the original image aspect ratio and leave the upper portion visible", () => {
+  const cut = { enabled: true, shape: "circle", position: 0.66, curvature: 0.75 } as const;
+  const circle = getBottomCutArc(cut, dimensions)!;
+  const ellipse = getBottomCutArc({ ...cut, shape: "ellipse" }, dimensions)!;
+  assert.equal(circle.rx * dimensions.width, circle.ry * dimensions.height);
+  assert.notEqual(ellipse.rx * dimensions.width, ellipse.ry * dimensions.height);
+  assert.ok(circle.edge >= 0 && circle.edge < cut.position);
+  assert.ok(ellipse.edge >= 0 && ellipse.edge < cut.position);
+  assert.equal(circle.cy + circle.ry, cut.position);
+  assert.equal(getBottomCutArc({ ...cut, curvature: 0 }, dimensions), undefined);
+  assert.ok(getBottomCutArc({ ...cut, position: 0.01 }, dimensions)!.edge >= 0);
+  assert.equal(getBottomCutArc({ ...cut, position: 0 }, dimensions), undefined);
+});
+
+test("visible-center transforms round-trip the original anchor after flip, scaling, and rotation", () => {
+  const bounds = { x: 0.1, y: 0.3, width: 0.4, height: 0.6 };
+  const pose = { x: 120, y: 220, scale: 2, rotation: 90 };
+  const offset = getImageBoundsOffset(bounds, { width: 200, height: 400 }, true);
+  const center = getVisibleImagePosition(pose, offset);
+  assert.ok(Math.abs(center.x - 40) < 1e-9);
+  assert.ok(Math.abs(center.y - 300) < 1e-9);
+  const moved = getOriginalImagePosition({ ...pose, x: center.x + 15, y: center.y - 20 }, offset);
+  assert.ok(Math.abs(moved.x - 135) < 1e-9);
+  assert.ok(Math.abs(moved.y - 200) < 1e-9);
 });

@@ -31,8 +31,14 @@ export const imageTransformSchema = z.strictObject({
 export type ImageTransform = z.infer<typeof imageTransformSchema>;
 
 const imageHeightFraction = z.number().min(0).max(1);
+export const bottomCutShapes = ["straight", "circle", "ellipse"] as const;
+export type BottomCutShape = (typeof bottomCutShapes)[number];
+export const defaultCutCurvature = 0.5;
 export const bottomEffectsSchema = z.strictObject({
-  cut: z.strictObject({ enabled: z.boolean(), position: imageHeightFraction }),
+  cut: z.strictObject({
+    enabled: z.boolean(), position: imageHeightFraction,
+    shape: z.enum(bottomCutShapes).optional(), curvature: imageHeightFraction.optional(),
+  }),
   fade: z.strictObject({ enabled: z.boolean(), start: imageHeightFraction, end: imageHeightFraction })
     .refine(({ start, end }) => start < end, { path: ["end"], message: "Keep the fade end below the fade start." }),
 });
@@ -44,6 +50,8 @@ export const defaultBottomEffects: Readonly<BottomEffects> = Object.freeze({
 
 export function sameBottomEffects(first = defaultBottomEffects, second = defaultBottomEffects) {
   return first.cut.enabled === second.cut.enabled && first.cut.position === second.cut.position
+    && (first.cut.shape ?? "straight") === (second.cut.shape ?? "straight")
+    && (first.cut.curvature ?? defaultCutCurvature) === (second.cut.curvature ?? defaultCutCurvature)
     && first.fade.enabled === second.fade.enabled && first.fade.start === second.fade.start && first.fade.end === second.fade.end;
 }
 

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { BottomEffects, ImageCrop } from "../../domain/cards/player-image.mts";
 import { combineErasure, readAlphaMask, splitImageMask } from "../../domain/images/alpha-mask.mts";
-import { bottomMaskImage, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
+import { bottomCutSvgPath, bottomMaskImage, getBottomCutArc, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
 import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
 import { cropClipPath } from "../../domain/images/crop-geometry.mts";
@@ -34,6 +34,8 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
   onEffectCommit: (control: BottomEffectPosition, value: number) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const cutClipId = useId();
+  const cutArc = getBottomCutArc(bottomEffects.cut, dimensions);
   const scroller = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
@@ -218,13 +220,19 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, name
               onPointerMove={track} onPointerUp={(event) => finish(event)}
               onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
               onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }}>
-            <canvas ref={canvas} role="img" aria-label={`Player image preview, ${name}`} width={width} height={height}
-              className="pointer-events-none block size-full max-w-none"
-              style={{ clipPath: cropActive ? undefined : cropClipPath(crop), maskImage: bottomMaskImage(bottomEffects) }} />
+            {cutArc && <svg aria-hidden="true" className="absolute size-0">
+              <defs><clipPath id={cutClipId} clipPathUnits="objectBoundingBox"><path d={bottomCutSvgPath(cutArc, true)} /></clipPath></defs>
+            </svg>}
+            <div className="pointer-events-none size-full" style={{ clipPath: cutArc ? `url("#${cutClipId}")` : undefined }}>
+              <canvas ref={canvas} role="img" aria-label={`Player image preview, ${name}`} width={width} height={height}
+                className="block size-full max-w-none"
+                style={{ clipPath: cropActive ? undefined : cropClipPath(crop), maskImage: bottomMaskImage(bottomEffects, Boolean(cutArc)) }} />
+            </div>
             {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} interactive={interactive && mode === "crop"}
               onDrawing={onDrawing} onChange={onCropChange} />}
             {activeEffect && bottomEffects[activeEffect].enabled &&
-              <BottomEffectGuides effect={activeEffect} effects={bottomEffects} interactive={interactive && mode === activeEffect}
+              <BottomEffectGuides effect={activeEffect} effects={bottomEffects} arc={activeEffect === "cut" ? cutArc : undefined}
+                interactive={interactive && mode === activeEffect}
                 onPreview={onEffectPreview} onCommit={onEffectCommit} />}
             {canDraw && <span ref={cursor} hidden aria-hidden="true"
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_0_1px_black]"

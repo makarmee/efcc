@@ -1,7 +1,15 @@
-import { RotateCcw } from "lucide-react";
+import { Circle, Ellipse, Minus, RotateCcw } from "lucide-react";
 import { useId, useRef, useState, type PointerEvent } from "react";
-import { defaultBottomEffects, sameBottomEffects, type BottomEffects } from "../../domain/cards/player-image.mts";
+import { bottomCutShapes, defaultBottomEffects, sameBottomEffects, type BottomEffects } from "../../domain/cards/player-image.mts";
 import { bottomPositionLabels, getBottomPosition, getBottomPositionRange, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
+import { ControlTooltip } from "../ui/control-tooltip";
+import { fieldButtonClass } from "./use-field-input";
+
+const cutOptions = {
+  straight: { label: "Straight Cut", icon: Minus },
+  circle: { label: "Circular Cut", icon: Circle },
+  ellipse: { label: "Elliptical Cut", icon: Ellipse },
+};
 
 export function BottomEffectControls({ effect, effects, disabled, adjusting, onChange, onPreview, onCommit }: {
   effect: BottomEffect;
@@ -14,7 +22,8 @@ export function BottomEffectControls({ effect, effects, disabled, adjusting, onC
 }) {
   const { enabled } = effects[effect];
   const label = effect === "cut" ? "Bottom Cut" : "Bottom Fade";
-  const positions: BottomEffectPosition[] = effect === "cut" ? ["cut"] : ["start", "end"];
+  const shape = effects.cut.shape ?? "straight";
+  const positions: BottomEffectPosition[] = effect === "cut" ? shape === "straight" ? ["cut"] : ["cut", "curvature"] : ["start", "end"];
   const reset = { ...effects, [effect]: defaultBottomEffects[effect] };
   return (
     <>
@@ -23,6 +32,17 @@ export function BottomEffectControls({ effect, effects, disabled, adjusting, onC
           onChange={(event) => onChange({ ...effects, [effect]: { ...effects[effect], enabled: event.currentTarget.checked } })} />
         Enable {label}
       </label>
+      {effect === "cut" && <div role="group" aria-label="Bottom cut shape" className="flex flex-wrap gap-1">
+        {bottomCutShapes.map((option) => {
+          const { label, icon: Icon } = cutOptions[option];
+          return <button key={option} type="button" aria-label={label} aria-pressed={shape === option} disabled={disabled || adjusting || !enabled}
+            className={`${fieldButtonClass} ui-tooltip-anchor aria-pressed:border-primary aria-pressed:bg-selection`}
+            onClick={() => onChange({ ...effects, cut: { ...effects.cut, shape: option } })}>
+            <Icon size={18} aria-hidden="true" />
+            <ControlTooltip above>{label}</ControlTooltip>
+          </button>;
+        })}
+      </div>}
       {positions.map((control) => (
         <PositionControl key={control} control={control} effects={effects} disabled={disabled || !enabled} adjusting={adjusting}
           onPreview={(value) => onPreview(control, value)} onCommit={(value) => onCommit(control, value)} />

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { Group, Layer, Rect, Shape, Transformer } from "react-konva";
+import { Group, Layer, Shape, Transformer } from "react-konva";
 import type { Context } from "konva/lib/Context";
 import type { Group as KonvaGroup } from "konva/lib/Group";
 import type { Shape as KonvaShape } from "konva/lib/Shape";
@@ -8,15 +8,16 @@ import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { EditorState } from "../../domain/cards/editor-state.mts";
 import type { ImageTransform, PlayerImage } from "../../domain/cards/player-image.mts";
 import type { ImageResource } from "../../domain/images/browser-image.mts";
-import { fitPlayerImage, getPlayerImageGeometry, getVisibleHitRects } from "../../domain/images/image-geometry.mts";
+import { fitPlayerImage, getImageBoundsOffset, getOriginalImagePosition, getVisibleHitRects } from "../../domain/images/image-geometry.mts";
+import { getImageVisibleBounds } from "../../domain/images/image-visible-bounds.mts";
 import type { EditorStore } from "../../stores/editor-store.mts";
 import { getPlayerPlacement, PlayerImageArt } from "./player-image-art";
 
 const noSceneDrawing = () => {};
 
-function applyNodeTransform(node: KonvaGroup, { x, y, scale, rotation }: ImageTransform) {
+function applyNodeTransform(node: KonvaGroup, { x, y, scaleX, scaleY, rotation }: NonNullable<ReturnType<typeof getPlayerPlacement>>) {
   // Transformer matrix decomposition can leave a skew that the domain does not store.
-  node.setAttrs({ x, y, scaleX: scale, scaleY: scale, rotation, skewX: 0, skewY: 0 });
+  node.setAttrs({ x, y, scaleX, scaleY, rotation, skewX: 0, skewY: 0 });
   node.getLayer()?.batchDraw();
 }
 
@@ -32,10 +33,9 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
   previewScale: number;
   store: EditorStore;
 }) {
-  const { crop } = layer.transform;
   const base = useMemo(() => fitPlayerImage(dimensions, fit), [dimensions, fit]);
-  const geometry = getPlayerImageGeometry(dimensions, base, layer.transform);
-  const hitRects = useMemo(() => getVisibleHitRects(resource.mask, crop, base), [resource.mask, crop, base]);
+  const bounds = getImageVisibleBounds(resource.image, dimensions, layer);
+  const hitRects = useMemo(() => bounds ? getVisibleHitRects(resource.mask, bounds, base) : [], [resource.mask, bounds, base]);
   const imageNode = useRef<KonvaGroup>(null);
   const gesture = useRef<{ layer: PlayerImage; selection: EditorState["selection"]; epoch: number; scale: number } | null>(null);
 
@@ -48,8 +48,9 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
     const transformer = node.getStage()?.findOne<KonvaTransformer>("Transformer");
     if (transformer?.isTransforming() && transformer.nodes().includes(node)) transformer.stopTransform();
     const current = project.images.find(({ id }) => id === node.id());
-    if (current) applyNodeTransform(node, current.transform);
-  }), [store]);
+    const placement = current && bounds && getPlayerPlacement(current, base, bounds);
+    if (placement) applyNodeTransform(node, placement);
+  }), [store, base, bounds]);
 
   function start() {
     const state = store.getState();
@@ -59,7 +60,7 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
 
   function commit(resizing: boolean, event?: Event) {
     const node = imageNode.current;
-    if (!node) return;
+    if (!node || !bounds) return;
     const initial = gesture.current;
     gesture.current = null;
     const state = store.getState();
@@ -68,28 +69,31 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
       && initial.epoch === store.getProjectEpoch() && initial.scale === previewScale
       && state.ui.selectedImageId === layer.id && !state.ui.pendingTransition) {
       const previous = initial.layer.transform;
-      const position = {
-        x: unchangedWithinPrecision(node.x(), previous.x),
-        y: unchangedWithinPrecision(node.y(), previous.y),
+      const scale = resizing ? unchangedWithinPrecision(node.scaleX(), previous.scale) : previous.scale;
+      const rotation = resizing ? unchangedWithinPrecision(node.rotation(), previous.rotation) : previous.rotation;
+      const position = getOriginalImagePosition({ x: node.x(), y: node.y(), scale, rotation },
+        getImageBoundsOffset(bounds, base, previous.flipped));
+      const next: Partial<ImageTransform> = {
+        x: unchangedWithinPrecision(position.x, previous.x),
+        y: unchangedWithinPrecision(position.y, previous.y),
+        scale, rotation,
       };
-      const next = resizing ? {
-        ...position,
-        scale: unchangedWithinPrecision(node.scaleX(), previous.scale),
-        rotation: unchangedWithinPrecision(node.rotation(), previous.rotation),
-      } : position;
       state.actions.updateImageTransform(layer.id, next);
     }
     const committed = store.getState().project.images.find(({ id }) => id === layer.id);
-    if (committed) applyNodeTransform(node, committed.transform);
+    const placement = committed && getPlayerPlacement(committed, base, bounds);
+    if (placement) applyNodeTransform(node, placement);
   }
 
   function hit(context: Context, shape: KonvaShape) {
     context.beginPath();
-    for (const rect of hitRects) context.rect(rect.x, rect.y, rect.width, rect.height);
+    if (hitRects.length) for (const rect of hitRects) context.rect(rect.x, rect.y, rect.width, rect.height);
+    else context.rect(0, 0, shape.width(), shape.height());
     context.fillStrokeShape(shape);
   }
 
-  const placement = getPlayerPlacement(layer, base);
+  if (!bounds) return null;
+  const placement = getPlayerPlacement(layer, base, bounds);
   if (!placement) return null;
 
   return (
@@ -97,9 +101,8 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
       onPointerDown={() => store.getState().actions.selectImage(layer.id)}
       onDragStart={start} onDragEnd={(event) => commit(false, event.evt)}
       onTransformStart={start} onTransformEnd={(event) => commit(true, event.evt)}>
-      <Rect x={-base.width / 2} y={-base.height / 2} {...base} opacity={0} listening={false} />
-      <PlayerImageArt image={resource.image} geometry={geometry} crop={crop} bottomEffects={layer.bottomEffects}>
-        <Shape width={geometry.width} height={geometry.height} fill="#000" sceneFunc={noSceneDrawing} hitFunc={hit} />
+      <PlayerImageArt image={resource.image} dimensions={dimensions} layer={layer} base={base} bounds={bounds}>
+        <Shape width={bounds.width * base.width} height={bounds.height * base.height} fill="#000" sceneFunc={noSceneDrawing} hitFunc={hit} />
       </PlayerImageArt>
     </Group>
   );
@@ -117,12 +120,13 @@ export function PlayerImageTransformer({ active, resource, previewScale, templat
     if (!transformer) return;
     const image = active && resource && transformer.getStage()?.findOne(`#${active.id}`);
     transformer.nodes(image ? [image] : []);
+    transformer.visible(Boolean(image));
     transformer.forceUpdate();
   }, [active, resource, previewScale, templateId]);
 
   return (
     <Layer id="image-editor-controls">
-      <Transformer ref={transform} visible={Boolean(active && resource)}
+      <Transformer ref={transform} visible={false}
         keepRatio centeredScaling shiftBehavior="none" flipEnabled={false}
         enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
         anchorSize={16 / previewScale} anchorCornerRadius={4 / previewScale}

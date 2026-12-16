@@ -1,13 +1,13 @@
 "use client";
 
-import { Blend, Brush, Circle, Crop, Ellipse, Eraser, Hand, LoaderCircle, Maximize, RectangleHorizontal, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
+import { Blend, Brush, Crop, Eraser, Hand, LoaderCircle, Maximize, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { cropShapes, defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
+import { defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { encodeImageMask, imageMaskMatches } from "../../domain/images/alpha-mask.mts";
 import { removeBackground, type BackgroundRemovalStage } from "../../domain/images/background-removal.mts";
 import { updateBottomPosition, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mts";
-import { getCropShape, sameCrop, setCropShape } from "../../domain/images/crop-geometry.mts";
+import { getCropShape, sameCrop } from "../../domain/images/crop-geometry.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
 import type { ImageEditTarget } from "../../domain/images/image-edit-draft.mts";
 import { CROP_EDGES, cropFromEdges, getCropEdges } from "../../domain/images/image-geometry.mts";
@@ -31,7 +31,6 @@ const tools: readonly { label: string; icon: typeof Brush; mode: EditingMode | "
 ];
 
 const zoomLevels = [1, 1.25, 1.5, 2, 3, 4] as const;
-const cropIcons = { rectangle: RectangleHorizontal, circle: Circle, ellipse: Ellipse };
 
 export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: {
   layer: PlayerImage;
@@ -268,21 +267,12 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
                 <RotateCcw size={16} aria-hidden="true" /> Reset AI Mask
               </button>
             </> : cropActive ? <>
-              <div role="group" aria-label="Crop shape" className="flex flex-wrap gap-1">
-                {cropShapes.map((shape) => {
-                  const Icon = cropIcons[shape];
-                  return <button key={shape} type="button" aria-label={`${shape[0].toUpperCase()}${shape.slice(1)} crop`}
-                    aria-pressed={getCropShape(crop) === shape} disabled={busy}
-                    className={`${fieldButtonClass} ui-tooltip-anchor aria-pressed:border-primary aria-pressed:bg-selection`}
-                    onClick={() => { changeCrop(setCropShape(crop, shape, asset.dimensions)); setPanning(false); }}>
-                    <Icon size={18} aria-hidden="true" />
-                    <ControlTooltip above><span className="capitalize">{shape}</span></ControlTooltip>
-                  </button>;
-                })}
-              </div>
+              {getCropShape(crop) !== "rectangle" && (
+                <p className="text-xs text-muted">Adjust or reset this crop to replace its saved shape with a rectangle.</p>
+              )}
               <button type="button" className="ui-button justify-self-start gap-2" disabled={busy || sameCrop(crop, fullImageCrop)}
                 onClick={() => changeCrop(fullImageCrop)}><RotateCcw size={16} aria-hidden="true" /> Reset Crop</button>
-              {getCropShape(crop) === "rectangle" && <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />}
+              <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />
             </> : activeEffect ? (
               <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects}
                 disabled={!session || applying} adjusting={Boolean(effectPreview)}

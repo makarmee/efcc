@@ -2,6 +2,34 @@ import type { CardDimensions } from "../cards/card-rules.mts";
 import { imageCropSchema, type ImageCrop, type ImageTransform } from "../cards/player-image.mts";
 import type { ImageHitMask } from "./browser-image.mts";
 
+export type ImageBounds = { x: number; y: number; width: number; height: number };
+type ImagePoint = Pick<ImageBounds, "x" | "y">;
+type ImagePose = Pick<ImageTransform, "x" | "y" | "scale" | "rotation">;
+
+export function getImageBoundsOffset(bounds: ImageBounds, base: CardDimensions, flipped: boolean): ImagePoint {
+  return {
+    x: (bounds.x + bounds.width / 2 - 0.5) * base.width * (flipped ? -1 : 1),
+    y: (bounds.y + bounds.height / 2 - 0.5) * base.height,
+  };
+}
+
+function moveByImageOffset(pose: ImagePose, offset: ImagePoint, direction: 1 | -1) {
+  const radians = pose.rotation / 180 * Math.PI;
+  const cos = Math.cos(radians), sin = Math.sin(radians);
+  return {
+    x: pose.x + direction * pose.scale * (offset.x * cos - offset.y * sin),
+    y: pose.y + direction * pose.scale * (offset.x * sin + offset.y * cos),
+  };
+}
+
+export function getVisibleImagePosition(pose: ImagePose, offset: ImagePoint) {
+  return moveByImageOffset(pose, offset, 1);
+}
+
+export function getOriginalImagePosition(pose: ImagePose, offset: ImagePoint) {
+  return moveByImageOffset(pose, offset, -1);
+}
+
 export function fitPlayerImage(image: CardDimensions, fit: CardDimensions): CardDimensions {
   const scale = Math.min(fit.width / image.width, fit.height / image.height);
   return { width: image.width * scale, height: image.height * scale };
