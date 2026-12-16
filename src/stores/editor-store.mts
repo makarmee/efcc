@@ -8,8 +8,8 @@ import {
   type EditorState, type EditorUiState, type SelectionChange, type TransitionConflict,
 } from "../domain/cards/editor-state.mts";
 import {
-  createDefaultImageTransform, imageCropSchema, imageTransformSchema, playerImageSchema,
-  type ImageCrop, type ImageTransform, type PlayerImage,
+  bottomEffectsSchema, createDefaultImageTransform, imageCropSchema, imageTransformSchema, playerImageSchema, sameBottomEffects,
+  type BottomEffects, type ImageCrop, type ImageTransform, type PlayerImage,
 } from "../domain/cards/player-image.mts";
 import type { PlayerInfo, PlayerPosition, TeamSelection } from "../domain/cards/player.mts";
 import { resolveDefaultTypography, resolveTemplate } from "../domain/cards/registry.mts";
@@ -70,7 +70,7 @@ type EditorActions = {
   updateImageTransform: EditorAction<[id: string, patch: TransformPatch, group?: HistoryGroup]>;
   setImageCrop: EditorAction<[id: string, crop: ImageCrop]>;
   setImageMask: EditorAction<[id: string, maskId: string | undefined]>;
-  setImageEdits: EditorAction<[id: string, edits: { crop?: ImageCrop; mask?: { id?: string } }]>;
+  setImageEdits: EditorAction<[id: string, edits: { crop?: ImageCrop; mask?: { id?: string }; bottomEffects?: BottomEffects }]>;
   resetImageTransform: EditorAction<[id: string]>;
   setFontSize: EditorAction<[field: TextField, size: number, group?: HistoryGroup]>;
   resetFontSize: EditorAction<[field: TextField]>;
@@ -445,8 +445,11 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         const transform = crop?.success && !shallow(layer.transform.crop, crop.data)
           ? { ...layer.transform, crop: crop.data } : layer.transform;
         const maskId = edits.mask ? edits.mask.id : layer.maskId;
-        if (layer.maskId === maskId && transform === layer.transform) return NOOP;
-        const unmasked = { id: layer.id, assetId: layer.assetId, transform };
+        const effects = edits.bottomEffects === undefined ? undefined : bottomEffectsSchema.safeParse(edits.bottomEffects);
+        if (effects && !effects.success) return invalid(effects.error);
+        const bottomEffects = effects && !sameBottomEffects(layer.bottomEffects, effects.data) ? effects.data : layer.bottomEffects;
+        if (layer.maskId === maskId && transform === layer.transform && bottomEffects === layer.bottomEffects) return NOOP;
+        const unmasked = { id: layer.id, assetId: layer.assetId, transform, ...(bottomEffects && { bottomEffects }) };
         const replacement = maskId === undefined ? unmasked : { ...unmasked, maskId };
         const candidate = { ...project, images: project.images.map((image) => image === layer ? replacement : image) };
         const problem = assets?.checkRestore(candidate);

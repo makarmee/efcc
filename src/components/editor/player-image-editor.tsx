@@ -2,8 +2,9 @@
 
 import { Blend, Brush, Circle, Crop, Ellipse, Eraser, Hand, Maximize, RectangleHorizontal, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { cropShapes, fullImageCrop, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
+import { cropShapes, defaultBottomEffects, fullImageCrop, sameBottomEffects, type BottomEffects, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { encodeAlphaMask, readAlphaMask } from "../../domain/images/alpha-mask.mts";
+import { updateBottomPosition, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mts";
 import { getCropShape, sameCrop, setCropShape } from "../../domain/images/crop-geometry.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
@@ -11,18 +12,21 @@ import type { ImageEditTarget } from "../../domain/images/image-edit-draft.mts";
 import { CROP_EDGES, cropFromEdges, getCropEdges } from "../../domain/images/image-geometry.mts";
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
+import { BottomEffectControls } from "./bottom-effect-controls";
 import { useImageRuntime } from "./image-assets-provider";
 import { ImageMaskPreview, type MaskPreviewSession } from "./image-mask-preview";
 import { fieldButtonClass, textInputClass } from "./use-field-input";
 
-const tools: readonly { label: string; icon: typeof Brush; mode?: BrushMode | "crop" | "reset" }[] = [
+type EditingMode = BrushMode | "crop" | BottomEffect;
+
+const tools: readonly { label: string; icon: typeof Brush; mode?: EditingMode | "reset" }[] = [
   { label: "Eraser", icon: Eraser, mode: "erase" },
   { label: "Restore Brush", icon: Brush, mode: "restore" },
   { label: "Reset Mask", icon: RotateCcw, mode: "reset" },
   { label: "AI Background Removal", icon: WandSparkles },
   { label: "Crop", icon: Crop, mode: "crop" },
-  { label: "Bottom Cut", icon: ScissorsLineDashed },
-  { label: "Bottom Fade", icon: Blend },
+  { label: "Bottom Cut", icon: ScissorsLineDashed, mode: "cut" },
+  { label: "Bottom Fade", icon: Blend, mode: "fade" },
 ];
 
 const zoomLevels = [1, 1.25, 1.5, 2, 3, 4] as const;
@@ -46,16 +50,20 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState("");
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [mode, setMode] = useState<BrushMode | "crop">(startInCrop ? "crop" : "erase");
+  const [mode, setMode] = useState<EditingMode>(startInCrop ? "crop" : "erase");
   const [crop, setCrop] = useState(opened.layer.transform.crop);
+  const [bottomEffects, setBottomEffects] = useState(opened.layer.bottomEffects ?? defaultBottomEffects);
+  const [effectPreview, setEffectPreview] = useState<BottomEffects>();
   const [panning, setPanning] = useState(false);
   const [brush, setBrush] = useState<BrushSettings>({ size: 40, hardness: 80, opacity: 100 });
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingApply = useRef<AbortController | null>(null);
   const zoom = zoomLevels[zoomIndex];
-  const busy = !session || drawing || applying;
+  const busy = !session || drawing || applying || Boolean(effectPreview);
   const cropActive = mode === "crop";
+  const activeEffect = mode === "cut" || mode === "fade" ? mode : undefined;
+  const visibleEffects = effectPreview ?? bottomEffects;
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -81,8 +89,24 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
     refreshHistory();
   }
 
+  function changeBottomEffects(next: BottomEffects) {
+    setEffectPreview(undefined);
+    if (!session || applying || sameBottomEffects(bottomEffects, next)) return;
+    session.mask.recordEdit(() => setBottomEffects(bottomEffects), () => setBottomEffects(next));
+    setBottomEffects(next);
+    refreshHistory();
+  }
+
+  function previewBottomPosition(control: BottomEffectPosition, value?: number) {
+    setEffectPreview(value === undefined ? undefined : updateBottomPosition(bottomEffects, control, value));
+  }
+
+  function commitBottomPosition(control: BottomEffectPosition, value: number) {
+    changeBottomEffects(updateBottomPosition(bottomEffects, control, value));
+  }
+
   async function apply() {
-    if (!session || drawing || pendingApply.current) return;
+    if (!session || busy || pendingApply.current) return;
     const controller = new AbortController();
     pendingApply.current = controller;
     setApplying(true);
@@ -102,9 +126,12 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
         if (!unchanged) mask = { blob: hasCoverage ? await encodeAlphaMask(alpha, controller.signal) : undefined };
       }
       const cropChanged = !sameCrop(crop, opened.layer.transform.crop);
+      const effectsChanged = !sameBottomEffects(bottomEffects, opened.layer.bottomEffects);
       controller.signal.throwIfAborted();
-      if (mask || cropChanged) {
-        runtime.applyImageEdits(opened.layer, opened.epoch, { crop: cropChanged ? crop : undefined, mask });
+      if (mask || cropChanged || effectsChanged) {
+        runtime.applyImageEdits(opened.layer, opened.epoch, {
+          crop: cropChanged ? crop : undefined, mask, bottomEffects: effectsChanged ? bottomEffects : undefined,
+        });
       }
       dialog.current?.close();
     } catch (failure) {
@@ -169,6 +196,7 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
           ) : (
             <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
               zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
+              bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
               interactive={Boolean(session) && !applying}
               onSession={setSession} onError={setError} onDrawing={(active) => {
                 setDrawing(active);
@@ -177,7 +205,9 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
           )}
           <section aria-labelledby={`${id}-settings`}
             className="grid content-start gap-2 border-t border-border p-3 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-4">
-            <h3 id={`${id}-settings`} className="text-sm font-semibold">{cropActive ? "Crop settings" : "Brush settings"}</h3>
+            <h3 id={`${id}-settings`} className="text-sm font-semibold">
+              {activeEffect === "cut" ? "Bottom Cut" : activeEffect === "fade" ? "Bottom Fade" : cropActive ? "Crop settings" : "Brush settings"}
+            </h3>
             {cropActive ? <>
               <div role="group" aria-label="Crop shape" className="flex flex-wrap gap-1">
                 {cropShapes.map((shape) => {
@@ -194,7 +224,11 @@ export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: 
               <button type="button" className="ui-button justify-self-start gap-2" disabled={busy || sameCrop(crop, fullImageCrop)}
                 onClick={() => changeCrop(fullImageCrop)}><RotateCcw size={16} aria-hidden="true" /> Reset Crop</button>
               {getCropShape(crop) === "rectangle" && <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />}
-            </> : <>
+            </> : activeEffect ? (
+              <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects}
+                disabled={!session || applying} adjusting={Boolean(effectPreview)}
+                onChange={changeBottomEffects} onPreview={previewBottomPosition} onCommit={commitBottomPosition} />
+            ) : <>
               <BrushControl label="Brush size" unit="px" min={1} max={300} value={brush.size} disabled={busy}
                 change={(size) => setBrush({ ...brush, size })} />
               <BrushControl label="Hardness" unit="%" min={0} max={100} value={brush.hardness} disabled={busy}

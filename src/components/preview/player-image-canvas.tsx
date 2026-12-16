@@ -98,7 +98,7 @@ export function PlayerImageNode({ layer, dimensions, resource, fit, previewScale
       onDragStart={start} onDragEnd={(event) => commit(false, event.evt)}
       onTransformStart={start} onTransformEnd={(event) => commit(true, event.evt)}>
       <Rect x={-base.width / 2} y={-base.height / 2} {...base} opacity={0} listening={false} />
-      <PlayerImageArt image={resource.image} geometry={geometry} crop={crop}>
+      <PlayerImageArt image={resource.image} geometry={geometry} crop={crop} bottomEffects={layer.bottomEffects}>
         <Shape width={geometry.width} height={geometry.height} fill="#000" sceneFunc={noSceneDrawing} hitFunc={hit} />
       </PlayerImageArt>
     </Group>

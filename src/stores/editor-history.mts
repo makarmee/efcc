@@ -1,6 +1,6 @@
 import { shallow } from "zustand/vanilla/shallow";
 import type { EditorState } from "../domain/cards/editor-state.mts";
-import { imageAssetIds } from "../domain/cards/player-image.mts";
+import { imageAssetIds, sameBottomEffects } from "../domain/cards/player-image.mts";
 
 export const DEFAULT_HISTORY_CAPACITY = 50;
 export type HistoryGroup = symbol;
@@ -35,6 +35,7 @@ export function sameImageLayers(previous: EditorState["images"], next: EditorSta
     if (image === other) return true;
     const { crop, ...transform } = other.transform;
     return image.id === other.id && image.assetId === other.assetId && image.maskId === other.maskId
+      && sameBottomEffects(image.bottomEffects, other.bottomEffects)
       && shallow(image.transform.crop, crop)
       && shallow(image.transform, { ...transform, crop: image.transform.crop });
   }));

@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
-import { createDefaultImageTransform, fullImageCrop, imageCropSchema } from "../src/domain/cards/player-image.mts";
+import { bottomEffectsSchema, createDefaultImageTransform, defaultBottomEffects, fullImageCrop, imageCropSchema } from "../src/domain/cards/player-image.mts";
 import { ALPHA_MASK_MIME_TYPE, encodeAlphaMask, readAlphaMask } from "../src/domain/images/alpha-mask.mts";
 import type { ImageResource } from "../src/domain/images/browser-image.mts";
+import { bottomMaskImage, getBottomLimit, updateBottomPosition } from "../src/domain/images/bottom-effects.mts";
 import { adjustCrop, getCropShape, setCropShape } from "../src/domain/images/crop-geometry.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
@@ -198,13 +199,15 @@ test("applied masks keep the original and transform, participate in history, and
 
     const before = store.getState().project.images[0];
     const crop = { x: 0.125, y: 0.125, width: 0.75, height: 0.5, shape: "ellipse" } as const;
+    const bottomEffects = { cut: { enabled: true, position: 0.6 }, fade: { enabled: true, start: 0.35, end: 0.7 } };
     const count = store.selectors.undoCount(store.getState());
-    runtime.applyImageEdits(before, store.getProjectEpoch(), { crop, mask: { blob } });
+    runtime.applyImageEdits(before, store.getProjectEpoch(), { crop, mask: { blob }, bottomEffects });
     const combined = store.getState().project;
     const [cropped] = combined.images;
     assert.deepEqual(cropped.transform, { ...before.transform, crop });
     assert.equal(cropped.id, before.id);
     assert.equal(cropped.assetId, before.assetId);
+    assert.deepEqual(cropped.bottomEffects, bottomEffects);
     assert.ok(cropped.maskId);
     assert.equal(store.selectors.undoCount(store.getState()), count + 1);
     store.getState().actions.undo();
@@ -218,6 +221,9 @@ test("applied masks keep the original and transform, participate in history, and
       assert.equal(await reopened.restoreSavedProject(structuredClone(combined), combinedLease.assets, () => true), true);
       assert.deepEqual(fresh.getState().project.images[0], cropped);
       assert.equal(reopened.get(before.assetId)?.blob, sourceFile);
+      assert.equal(reopened.get(cropped.maskId)?.blob, blob);
+      reopened.applyMask(fresh.getState().project.images[0], fresh.getProjectEpoch());
+      assert.deepEqual(fresh.getState().project.images[0], { id: cropped.id, assetId: cropped.assetId, transform: cropped.transform, bottomEffects });
     } finally {
       combinedLease.release();
     }
@@ -225,6 +231,20 @@ test("applied masks keep the original and transform, participate in history, and
     dispose();
     disposeReopened();
   }
+});
+
+test("bottom effects default to full visibility, constrain fade handles, and combine at the earliest alpha limit", () => {
+  assert.equal(bottomMaskImage(defaultBottomEffects), undefined);
+  const effects = { cut: { enabled: true, position: 0.5 }, fade: { enabled: true, start: 0.25, end: 0.75 } };
+  assert.ok(bottomEffectsSchema.safeParse(effects).success);
+  assert.equal(getBottomLimit(effects), 0.5);
+  assert.equal(bottomMaskImage(effects), "linear-gradient(to bottom, black 25%, rgba(0, 0, 0, 0.5) 50%, transparent 50%)");
+  assert.equal(updateBottomPosition(effects, "start", 1).fade.start, 0.749);
+  assert.equal(updateBottomPosition(effects, "end", 0).fade.end, 0.251);
+  assert.equal(getBottomLimit(updateBottomPosition(effects, "cut", 0)), 0);
+  assert.equal(getBottomLimit(updateBottomPosition(effects, "cut", 1)), 0.75);
+  assert.equal(getBottomLimit({ ...effects, cut: { ...effects.cut, enabled: false } }), 0.75);
+  assert.equal(bottomEffectsSchema.safeParse({ ...effects, fade: { ...effects.fade, start: 0.75 } }).success, false);
 });
 
 function setup(beforeReady?: () => Promise<void>, historyCapacity?: number) {

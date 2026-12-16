@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
-import type { ImageCrop } from "../../domain/cards/player-image.mts";
+import type { BottomEffects, ImageCrop } from "../../domain/cards/player-image.mts";
 import { readAlphaMask } from "../../domain/images/alpha-mask.mts";
+import { bottomMaskImage, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
 import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
 import { cropClipPath } from "../../domain/images/crop-geometry.mts";
+import { BottomEffectGuides } from "./bottom-effect-guides";
 import { ImageCropOverlay } from "./image-crop-overlay";
 
 export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
 
-export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, crop, cropActive, interactive, onSession, onDrawing, onError, onCropChange }: {
+export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, crop, cropActive, interactive, onSession,
+  onDrawing, onError, onCropChange, bottomEffects, activeEffect, onEffectPreview, onEffectCommit }: {
   source: CanvasImageSource;
   dimensions: CardDimensions;
   initialMask?: Blob;
   name: string;
   zoom: number;
-  mode: BrushMode | "pan" | "crop";
+  mode: BrushMode | "pan" | "crop" | BottomEffect;
   brush: BrushSettings;
   crop: ImageCrop;
   cropActive: boolean;
@@ -24,6 +27,10 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
   onDrawing: (drawing: boolean) => void;
   onError: (message: string) => void;
   onCropChange: (crop: ImageCrop) => void;
+  bottomEffects: BottomEffects;
+  activeEffect?: BottomEffect;
+  onEffectPreview: (control: BottomEffectPosition, value?: number) => void;
+  onEffectCommit: (control: BottomEffectPosition, value: number) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -168,7 +175,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
               className={`relative select-none ${canDraw ? "touch-none cursor-none" : mode === "pan" ? "cursor-grab active:cursor-grabbing" : ""}`}
               onPointerDown={(event) => {
                 const editor = session.current;
-                if (!interactive || !editor || mode === "crop" || !event.isPrimary || event.button !== 0 || pointer.current !== null || pan.current) return;
+                if (!interactive || !editor || !event.isPrimary || event.button !== 0 || pointer.current !== null || pan.current) return;
                 if (mode === "pan") {
                   const view = scroller.current;
                   if (!view || event.pointerType === "touch") return;
@@ -177,6 +184,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
                   pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: view.scrollLeft, top: view.scrollTop };
                   return;
                 }
+                if (mode !== "erase" && mode !== "restore") return;
                 const rect = event.currentTarget.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
                 event.preventDefault();
@@ -192,9 +200,13 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
               onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
               onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }}>
             <canvas ref={canvas} role="img" aria-label={`Player image preview, ${name}`} width={width} height={height}
-              className="pointer-events-none block size-full max-w-none" style={{ clipPath: cropActive ? undefined : cropClipPath(crop) }} />
+              className="pointer-events-none block size-full max-w-none"
+              style={{ clipPath: cropActive ? undefined : cropClipPath(crop), maskImage: bottomMaskImage(bottomEffects) }} />
             {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} interactive={interactive && mode === "crop"}
               onDrawing={onDrawing} onChange={onCropChange} />}
+            {activeEffect && bottomEffects[activeEffect].enabled &&
+              <BottomEffectGuides effect={activeEffect} effects={bottomEffects} interactive={interactive && mode === activeEffect}
+                onPreview={onEffectPreview} onCommit={onEffectCommit} />}
             {canDraw && <span ref={cursor} hidden aria-hidden="true"
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_0_1px_black]"
               style={{ width: `${brush.size / dimensions.width * 100}%`, height: `${brush.size / dimensions.height * 100}%` }} />}

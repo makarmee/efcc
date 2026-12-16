@@ -30,10 +30,28 @@ export const imageTransformSchema = z.strictObject({
 });
 export type ImageTransform = z.infer<typeof imageTransformSchema>;
 
+const imageHeightFraction = z.number().min(0).max(1);
+export const bottomEffectsSchema = z.strictObject({
+  cut: z.strictObject({ enabled: z.boolean(), position: imageHeightFraction }),
+  fade: z.strictObject({ enabled: z.boolean(), start: imageHeightFraction, end: imageHeightFraction })
+    .refine(({ start, end }) => start < end, { path: ["end"], message: "Keep the fade end below the fade start." }),
+});
+export type BottomEffects = z.infer<typeof bottomEffectsSchema>;
+export const defaultBottomEffects: Readonly<BottomEffects> = Object.freeze({
+  cut: Object.freeze({ enabled: false, position: 0.75 }),
+  fade: Object.freeze({ enabled: false, start: 0.65, end: 1 }),
+});
+
+export function sameBottomEffects(first = defaultBottomEffects, second = defaultBottomEffects) {
+  return first.cut.enabled === second.cut.enabled && first.cut.position === second.cut.position
+    && first.fade.enabled === second.fade.enabled && first.fade.start === second.fade.start && first.fade.end === second.fade.end;
+}
+
 export const playerImageSchema = z.strictObject({
   id: idSchema,
   assetId: idSchema,
   maskId: idSchema.optional(),
+  bottomEffects: bottomEffectsSchema.optional(),
   transform: imageTransformSchema,
 });
 export type PlayerImage = z.infer<typeof playerImageSchema>;
