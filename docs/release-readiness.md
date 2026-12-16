@@ -1,6 +1,16 @@
-# EFCC Phase 13 release readiness
+# EFCC release readiness
 
-**Public release remains blocked.** The tested local editor and production build meet the verified technical checks, and the PNG fallback defect is fixed. Artwork and font redistribution, embedded branding, and approved original club crests remain unresolved. The [QA report](testing-and-optimization.md) records the supported observations. The [SRS matrix](requirements-traceability.md) records coverage requirement by requirement.
+**Public release remains blocked.** The repository still records unresolved artwork, font, branding, and club crest clearance. Hosting and privacy review also remain open. See the [open issues and release checklist](#open-issues-and-release-checklist).
+
+## v1.1 image editor integration
+
+The developer ran the TypeScript checks, lint, automated tests, production build, and manual image-editor checks before this focused review. The review checked mask composition, edit history, record compatibility, export, and AI asset handling.
+
+The image editor now combines masks before downsampling to prevent erased colors from leaking into the draft preview. An active bottom-effect drag now blocks Apply and local history until the drag finishes or cancels.
+
+EFCC v1.1 retains the v1.0 IndexedDB store and record versions. It reads earlier PNG assets and image settings. The local U²-Netp and ONNX Runtime Web files have bundled license notices. The browser worker prefers WebGPU and falls back to WASM. See [Image editor](image-editor.md) and [Project persistence](project-persistence.md).
+
+The final host must serve the local `/ai/` assets with the application. Check the worker, model, and WASM responses on the deployment origin. WebGPU hardware coverage and peak memory on low-memory devices remain open.
 
 ## Phase 13.5 public website
 

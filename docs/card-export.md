@@ -16,11 +16,13 @@ All sizes are in pixels. Width and height come from the selected template and ar
 ## Validation and preparation
 
 1. Capture the current project reference and epoch. Require a completed card with a valid selection, player name, rating, position, team, and the required number of images. Big Time also requires a valid date.
-2. Lease the original player image Blobs while the export runs. Reuse ready decoded assets and retry unavailable decodes where possible. Load local background, frame, separate stars if configured, and the selected team artwork through the shared loader.
+2. Lease the source and mask Blobs while the export runs. Reuse ready decoded assets and retry unavailable decodes where possible. Load local background, frame, separate stars if configured, and the selected team artwork through the shared loader.
 3. Load the configured text faces before measuring or drawing the card. Local faces try WOFF2, WOFF, then TrueType where those sources are configured. The preview and export dialog indicate when characters fall back to a system face. A required font that fails to load blocks export.
 4. Cancel or discard results when the composition or its epoch changes. Closing the dialog clears its prepared file. The editor can retry preparation or encoding after a failure. [Export session](../src/domain/export/export-session.mts) · [Preparation](../src/components/preview/prepare-card-export.mts) · [Asset and font loader](../src/components/preview/rendering-assets.mts)
 
 ## Rasterization and delivery
+
+Export uses applied image settings from the captured project. The open image editor keeps its draft outside that project. The card preview and PNG use the same effective bounds, mask composition, crop, and bottom effects.
 
 A detached Konva stage draws the shared card composition into the selected output bounds. Preview and export use the same logical coordinates, team fitting and border, text strokes and shadows, configured frame fitting and order, canvas and artwork clipping, and player image transforms. These settings scale with the output's pixel ratio. The export stage omits the Transformer and HTML overlays. The supplied backgrounds remain visible through the open center of the frame. The frame-fit mask removes background and portrait pixels outside its bounds, and the inset retains alpha. Fixtures with rounded outer clipping retain transparent corners. [Shared composition](../src/components/preview/card-composition.tsx) · [PNG renderer](../src/components/preview/render-card-png.tsx)
 

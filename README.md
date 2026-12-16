@@ -3,7 +3,7 @@
 EFCC is a free, unofficial browser editor for creating custom football player cards. It was developed by Mahdi. [Developer profile](https://github.com/makarmee)
 
 - Create Epic, Big Time, Show Time, and Highlight cards with compatible templates and frames.
-- Add player details, a national flag or available club crest, and transparent PNG portraits. Move, scale, rotate, flip, and crop portraits in the editor.
+- Add player details, a national flag or available club crest, and PNG, JPEG, or WebP portraits. Edit portraits locally with crop, masks, and background removal.
 - Undo and redo edits. Auto Save stores the current project and its portraits in IndexedDB for the same browser profile and site origin.
 - Export PNGs at 1×, 2×, or 3× and share them on supported browsers.
 
@@ -30,7 +30,7 @@ Open [the homepage](http://localhost:3000/) or [go straight to the editor](http:
 | `/terms` | Terms of Use |
 | `/help` | Illustrated guide and FAQ |
 
-Open the editor, choose a card style, and add a transparent PNG portrait and player details. Select a team mark and use **Export** to save the finished card. [Editor workflow](docs/editor-ui.md)
+Open the editor and choose a card style. Add a portrait and enter the player details. Select a team mark. Use **Export** to save the finished card. [Editor workflow](docs/editor-ui.md)
 
 ## Production configuration
 

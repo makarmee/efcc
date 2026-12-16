@@ -10,11 +10,12 @@ export default function PrivacyPage() {
         <p className="site-note"><strong>Pre-release draft.</strong> Hosting and provider log settings are pending review before public deployment.</p>
         <section>
           <h2>Creating a card</h2>
-          <p>EFCC requires no account. The editor checks and processes uploaded PNG portraits in your browser. The website does not upload your portrait files or project to an EFCC server.</p>
+          <p>EFCC requires no account. The editor processes PNG, JPEG, and WebP portraits in your browser. Your portrait files and project stay on your device.</p>
+          <p>AI Background Removal downloads the model and its runtime from EFCC. A worker in your browser processes the image locally.</p>
         </section>
         <section>
           <h2>Storage in your browser</h2>
-          <p>The editor automatically saves the current project to IndexedDB. This includes player details, card settings, image edits, and the PNG files needed by the project. You can reopen the project using the same browser profile and website address while its site data is available. EFCC uses Local Storage to remember your Light, Dark, or System theme preference.</p>
+          <p>The editor automatically saves the current project to IndexedDB. It saves player details, card settings, original image files, and any brush or AI masks. Reopen the project with the same browser profile and website address while the site data is available. EFCC uses Local Storage for your theme preference.</p>
           <p><strong>Reset All</strong> clears the current card and can be undone during the editing session. To remove the browser’s stored project, images, and preferences, close EFCC tabs and clear this site’s data in your browser settings. Clear it separately on each browser profile or device you used. Review and delete downloaded copies separately.</p>
         </section>
         <section>

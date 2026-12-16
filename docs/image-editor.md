@@ -2,61 +2,62 @@
 
 ## Upload and validation
 
-Player Images accepts files from the native chooser or the drop area. The chooser supports multiple files for templates with more than one slot. The editor processes one batch at a time, in file order. It reports the result for each rejected file. Each valid file takes the next available slot. The editor adds the new layer at the front and selects it.
+Open **Player Images** and select **Choose or drop images**. Upload still PNG, JPEG, or WebP files within the size and layer limits. The editor accepts opaque and transparent images. It adds each valid layer at the front of the stack.
 
-The main editor and the prototype share the PNG validator and decoder. The file limit is 10 MiB (10 × 1024 × 1024 bytes), the existing 10 MB convention. The validator checks the signature, IHDR, dimensions, chunk boundaries, critical chunk order and CRCs. It then streams the combined IDAT raster through the browser's zlib inflater. It checks the expected scanline lengths and filter bytes, including interlaced images, and stops when the data exceeds the raster dimensions. The browser decodes the validated image, and the validator compares its dimensions with IHDR. It reads pixels in tiles of up to 512 × 512 and requires at least one pixel with alpha below 255. The filename and MIME type do not determine acceptance. [W3C PNG specification](https://www.w3.org/TR/png-3/)
-
-Both upload surfaces accept still PNGs and reject APNG animation chunks before decode. Strict zlib validation also rejects unused bytes after the compressed raster, even if a viewer tolerates padding in the final IDAT chunk. All processing occurs in the browser. The registry retains the original bytes. [Compression Standard](https://compression.spec.whatwg.org/#supported-formats)
-
-### Development size limits
+The main editor detects the format from the file bytes. It checks dimensions and the file structure before the browser decodes the image. For PNG, the shared validator checks CRCs, scanline lengths, and filter bytes. The editor rejects animated PNG and WebP files. The registry keeps the original Blob. [Format validation](../src/domain/images/player-image-file.mts) · [PNG validation](testing-and-optimization.md#png-validation-and-image-resources)
 
 | Resource | Limit |
 | --- | --- |
-| Decoded width or height | 4,096 px per side |
-| Decoded area | 8,000,000 pixels per file |
-| Ready bitmap area | 32,000,000 pixels per editor session |
-| Concurrent decodes | One per editor session, including restoration |
-| Live and retained originals | 64 MiB of encoded data per editor session |
-| Unowned cached originals | At most 32 assets and 32 MiB, within the session total |
+| Encoded input per file | 10 MiB |
+| Decoded dimensions | 4,096 px per side and 8,000,000 pixels per file |
+| Original and masked bitmap area | 32,000,000 pixels per editor session |
+| Concurrent decodes | One per editor session |
+| Encoded assets across the session and history | 64 MiB |
+| Unowned cached assets | 32 assets and 32 MiB within the session budget |
 
-The image limit applies before decode. At four bytes per pixel, 8 million pixels require about 31 MiB for one RGBA buffer. The session limit allows approximately 122 MiB of RGBA bitmap data. Decoder internals, GPU copies, and the card canvases can increase actual memory use. The separate tile buffer uses up to 1 MiB of RGBA data. These provisional limits protect browser resources. They are independent of the template rules for the number of layers. Browser canvas limits vary by device. [MDN canvas size limits](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas#maximum_canvas_size)
-
-## Runtime assets
-
-Each editor owns an [image registry](../src/domain/images/editor-image-runtime.mts). The registry holds the original Blob, filename, PNG MIME type, dimensions, and stable asset ID. A ready entry holds a decoded image and a small thumbnail URL. The decoder uses `createImageBitmap` when available and the image element decoder otherwise. Both branches run after shared validation. Upload and original revalidation during draft restoration require `DecompressionStream` support. The project stores layer IDs, asset IDs, and transformations. [Browser availability for DecompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream)
-
-Multiple layers can reference one asset. When its last current layer disappears, the registry releases the decoded resource and revokes the thumbnail URL. Undo, Redo, and active transaction references pin the original within the shared session budget. An original can decode again if a later composition references it.
-
-Reset All clears the image layers and triggers the same release rules. Hiding a cached editor releases decoded resources and retains originals for the session. Disposal releases resources and clears the registry. A temporary decode URL, if needed, is revoked after decoding. If an add operation fails, the registry removes the incomplete entry and releases its resources.
-
-Uploads check the project epoch, card selection, pending transition, and available slots before publishing. A reset, replacement, or card selection change can invalidate in-flight work. The editor discards resources from expired operations. The preview reports missing or unavailable image resources and continues to draw the other layers.
+The largest allowed image uses about 31 MiB for one RGBA bitmap. The session pixel budget excludes extra decoder buffers, editor canvases, and the AI runtime. Browser memory and canvas limits vary by device.
 
 ## Layers and placement
 
-The project stores layers from back to front. The list shows the front layer first. Move Forward and Move Backward update the same project order. After removal, the editor selects a surviving neighbor if one is available.
+Select a layer from the list or click its visible pixels on the card. Drag the image or enter **Position X** and **Position Y** in logical card pixels. Enter **Scale** as a whole percentage of fit. Enter **Rotation** in whole clockwise degrees.
 
-The original image fits inside the template's `imageFit` rectangle with equal horizontal and vertical scaling. The initial factor is the smaller of fit width divided by source width and fit height divided by source height. The initial `Scale` value of 1 uses that fitted size. The center of the uncropped image starts at the template's `imageAnchor`, which defaults to the card center. A compatible template change retains logical coordinates and recomputes the fit from the target template.
+The original image fits the template proportionally. The effective bounds use source alpha, composed masks, crop, and bottom effects. Handles scale and rotate around the visible center. The stored source anchor preserves placement as the visible bounds change. The controls round the displayed values and retain internal precision.
 
-The template places its player image layer before or after the frame. The composition clips at the card edges. The Transformer lives on a separate editor layer. The image hit mask approximates alpha with a sample up to 128 px on the longest side. A fully transparent region can pass selection through to an image below it. Decorative elements do not take image selection.
+**Reset Transformation** restores the template anchor, scale, and rotation. The layer keeps its crop, masks, bottom effects, and flip. The layer list remains accessible when an image is fully transparent. The preview hides its canvas handles.
 
-## Transformations and crop
+## Edit Player Image
 
-Position X and Position Y use logical pixels from the card's top-left corner. Positive rotation is clockwise. Scale is a positive uniform multiplier. The controls accept finite numbers. A temporary invalid value stays in the field until it becomes valid or loses focus.
+Open the image editor with the pencil button on the card or **Edit Image** in the layer list.
 
-Dragging moves the original image center. Corner handles scale uniformly around that center. The rotation handle uses the same pivot. The handles stay a consistent screen size as preview zoom changes. A direct resize stops before a handle box becomes smaller than 2 screen pixels. The numeric scale field uses the domain's positive-value rule. [Konva Transformer](https://konvajs.org/docs/react/Transformer.html)
+1. Use **Crop** to set a rectangle. Drag the boundary or enter percentages under **Trim edges (%)**.
+2. Use **Eraser** or **Restore Brush** for local adjustments.
+3. Use **Bottom Cut** for a straight, circular, or elliptical lower edge. Move the shape or use its size controls.
+4. Use **Bottom Fade** to set the start and end of the fade.
+5. Use **Flip Horizontal** to mirror the draft.
+6. Select **Apply** to commit the draft. Select **Cancel** to discard it.
 
-Crop edits percentages of the original image from its four edges. The editor converts them to a normalized source rectangle with `x`, `y`, `width`, and `height`. Opposite trim values must add up to less than 100%. Apply commits the rectangle. Cancel and Escape close the dialog with the prior crop.
+Use **Pan preview** to move the zoomed image. The toolbar keeps its zoom and pan settings as you switch tools. Image gestures are inactive in pan mode.
 
-The crop applies in the original unflipped source coordinates. The visible portion stays in its original position relative to the uncropped center. Horizontal flip mirrors that portion around the same center. Uniform scaling and rotation then operate around that center. The crop dialog shows the original orientation for repeated edits.
+Local **Undo** and **Redo** affect only the draft. A finished gesture adds one local history entry. **Reset All** in the image editor clears the edits after confirmation. The reset is undoable until the dialog closes. **Apply** creates one entry in the main editor history.
 
-Each position field, scale, rotation, flip, and crop has a reset. Reset image transformations restores the selected image to the template's default anchor, scale 1, zero rotation, the original orientation, and the full crop. Other layers keep their transformations.
+## Masks and effective bounds
 
-## History and storage boundaries
+The editor stores every mask in original-image coordinates. Brush and AI coverage multiply the source alpha. Restore Brush reduces both types of coverage and respects the original alpha. **Reset AI Mask** clears AI coverage and keeps brush edits.
 
-Konva changes the displayed node during a gesture. Drag end and Transform end publish one validated edit. Cancelling a crop discards its draft, and Apply publishes one edit. An uninterrupted multi-file upload groups its successful adds. Focused numeric fields group valid edits until blur, Enter, or unmount.
+The editor preview combines masks with the source before scaling. The runtime reuses the same mask composition for the card and export. It measures effective bounds in source-pixel strips. The sampled hit mask controls pointer selection. The renderer applies crop and bottom effects within the effective bounds.
 
-A conflict dialog can identify real uploaded layers by filename and thumbnail. Confirmation removes the explicitly selected layer IDs in one project update with any accompanying date and font choices. The registry follows the same rules for releasing the images removed by a conflict.
+Older round crops keep their appearance until a crop edit replaces them. Older curved bottom cuts retain their appearance until a shape edit replaces their stored curvature with explicit geometry.
 
-See [editor history](editor-history.md) for pinning, byte-budget eviction, and restore behavior. [IndexedDB persistence](project-persistence.md) saves original Blobs and metadata by asset ID. Saves and PNG exports hold their original images until the operation finishes. The preview and export share the same card composition.
+## AI Background Removal
 
-Phase 13 reproduced the image-element discrepancy in Edge and verified rejection through both application upload paths. The raster check bounds image data. The browser decoder still interprets ancillary metadata and color profiles. [Phase 13 PNG findings](testing-and-optimization.md#png-validation-and-image-resources)
+Select **Remove Background** under **AI Background Removal**. Wait for the result or select **Cancel background removal**. Compare **Before** and **After**. Use **Eraser** and **Restore Brush** to refine the mask.
+
+The first request loads the U²-Netp model and ONNX Runtime Web from local site assets. The editor sends 320 × 320 pixels to a browser worker. The worker prefers WebGPU when an adapter is available. It falls back to single-threaded WASM. The browser sends no portrait data to the server.
+
+The worker reuses its session across requests. Cancellation, a timeout, or a worker error terminates it. After one minute without a request, the editor terminates an idle worker. Fine edges depend on the model and source image. The model license, checksum, runtime license, and download sizes are in the [bundled notices](../public/ai/NOTICE.txt).
+
+## History and storage
+
+The registry holds ready bitmaps and thumbnail URLs for referenced assets. History retains encoded Blobs within its budgets. The registry releases unreferenced decoded images and revokes their thumbnail URLs. A later undo can decode the asset again. Upload and restoration check that their results still belong to the active editor.
+
+Local brush history allows up to 25 entries and 24 MiB of mask snapshots. The main history stores project snapshots and references the source and mask assets. IndexedDB saves the active project and its required assets. See [Editor history](editor-history.md) and [Project persistence](project-persistence.md).

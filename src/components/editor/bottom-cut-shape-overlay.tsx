@@ -11,12 +11,13 @@ type Handle = (typeof handles)[number];
 const position = (pixels: number, length: number) => `${100 * Math.max(0, Math.min(1, pixels / length))}%`;
 const movePosition = (pixels: number, length: number) => `clamp(18px, ${position(pixels, length)}, calc(100% - 18px))`;
 
-export function BottomCutShapeOverlay({ geometry, arc, source, flipped, interactive, onPreview, onCommit }: {
+export function BottomCutShapeOverlay({ geometry, arc, source, flipped, interactive, onDrawing, onPreview, onCommit }: {
   geometry: BottomCutGeometry;
   arc?: BottomCutArc;
   source: CardDimensions;
   flipped: boolean;
   interactive: boolean;
+  onDrawing: (active: boolean) => void;
   onPreview: (geometry?: BottomCutGeometry) => void;
   onCommit: (geometry: BottomCutGeometry) => void;
 }) {
@@ -40,6 +41,7 @@ export function BottomCutShapeOverlay({ geometry, arc, source, flipped, interact
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, geometry, handle };
+    onDrawing(true);
   }
 
   function locate(event: PointerEvent<HTMLButtonElement>) {
@@ -57,6 +59,7 @@ export function BottomCutShapeOverlay({ geometry, arc, source, flipped, interact
     drag.current = null;
     if (next && next !== current.geometry) onCommit(next);
     else onPreview();
+    onDrawing(false);
   }
 
   function control(handle?: Handle) {

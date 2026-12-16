@@ -2,9 +2,13 @@
 
 ## Records and validation
 
-The browser opens IndexedDB database `efcc` at version 1. The `projects` object store uses the key `active`. Its record contains format version 1, a monotonic revision, a unique commit ID, a save timestamp, and the editor's serializable composition snapshot. The snapshot has its own schema version. The `assets` store uses the stable asset ID as the key. Each record contains the original filename, PNG MIME type, dimensions, and original Blob.
+The browser opens IndexedDB database `efcc` at version 1. The `projects` store uses the key `active`. Its record contains the format version, revision, commit ID, save time, and project snapshot. The `assets` store uses the stable asset ID as the key. An original asset includes its filename, MIME type, dimensions, and original Blob.
 
-The persistence layer reads the project and its required originals in one read transaction. It checks the record format and validates the draft against the active card and team catalogs. Startup checks asset metadata, PNG structure, dimensions, and the runtime resource budget. It decodes only the originals referenced by the active composition, one at a time, and checks actual transparency. It publishes the validated card and registers the original IDs together, then enables editing and Auto Save. Those decoded resources serve the first preview. A blank database becomes ready without writing the default draft.
+Image settings store crop and bottom effects as metadata. An optional mask ID links to a separate asset with the original asset ID and matching dimensions. The mask contains compressed brush and AI coverage in source-image coordinates. The original Blob is independent of the mask.
+
+Startup reads the project and required assets in one transaction. It validates the snapshot against the card and team catalogs. It checks each referenced file and enforces the runtime budget. The runtime decodes originals before dependent masks and publishes the project after validation. A blank database becomes ready without writing the default draft.
+
+EFCC v1.1 opens v1.0 projects on the same origin and browser profile with no database upgrade. Image edits are optional in the current format. Existing transforms, rectangular crops, and original PNG Blobs retain their values. The current reader also accepts earlier brush-only mask records. Compatibility is for opening older projects in v1.1. Earlier builds do not understand all v1.1 image settings and mask assets.
 
 The IndexedDB version controls object-store upgrades. The record format and composition schema versions control validation and migration. The initial database upgrade creates both stores. A future migration should read and validate its source version, convert records and references explicitly, validate the result, then commit it transactionally. Unsupported versions and invalid data enter recovery, where the original records are protected pending a user decision.
 
@@ -14,7 +18,7 @@ Zustand owns the active composition. Auto Save watches its validated project sna
 
 Each write acquires temporary ownership of its referenced originals. That ownership counts under the existing 64 MiB runtime encoded-image ceiling and ends after completion or failure. The write transaction checks the previous revision and commit ID, adds required assets, removes obsolete persisted assets, and updates the active record. All changes commit together. Metadata edits reuse existing Blob records for stable asset IDs. The status reports “Saved locally” only after the write transaction completes.
 
-History remains in the session. Saving a removal can delete the original from IndexedDB while history still owns the runtime Blob. Undo can restore that original and save it again. Startup hydration starts with empty history. Reset All remains an undoable store operation. Its blank draft saves normally and the same transaction removes obsolete persisted assets.
+History stays in the session. Apply sends one image edit to the card history and Auto Save. Local image drafts and their history stay in the open image editor. Saving a removal can delete an asset from IndexedDB while history retains its runtime Blob. Undo can restore the asset and save it again. A reload opens the saved project with empty history.
 
 ## Tabs, errors, and recovery
 
@@ -28,7 +32,7 @@ When the document becomes hidden, on `pagehide`, and when the editor is detached
 
 Projects and uploaded image bytes remain in the current browser profile and origin. The save path uses no network storage or image processing. The theme keeps its existing Local Storage settings. Browser storage can be cleared or evicted. `navigator.storage.estimate()` reports an origin-wide estimate whose available space can change. EFCC uses actual transaction results for quota handling and leaves browser persistence permissions to the user. [Storage estimates](https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate) · [Browser quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
-Restoration checks each stored original's PNG structure and raster before either browser decoder runs. A validation or decoder failure uses the existing recovery path, which retains the saved record. [PNG validation and browser coverage](testing-and-optimization.md#png-validation-and-image-resources)
+Restoration checks each original file before decode. For PNG, this includes the compressed raster. It also checks mask dimensions, source links, and decoded length. A validation or decoder error enters recovery and preserves the saved record. [PNG validation and browser coverage](testing-and-optimization.md#png-validation-and-image-resources)
 
 ## Performance findings
 

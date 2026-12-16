@@ -2,10 +2,11 @@ import { useRef, type PointerEvent } from "react";
 import type { BottomEffects } from "../../domain/cards/player-image.mts";
 import { bottomPositionLabels, getBottomPosition, getBottomPositionRange, type BottomEffect, type BottomEffectPosition } from "../../domain/images/bottom-effects.mts";
 
-export function BottomEffectGuides({ effect, effects, interactive, onPreview, onCommit }: {
+export function BottomEffectGuides({ effect, effects, interactive, onDrawing, onPreview, onCommit }: {
   effect: BottomEffect;
   effects: BottomEffects;
   interactive: boolean;
+  onDrawing: (active: boolean) => void;
   onPreview: (control: BottomEffectPosition, value?: number) => void;
   onCommit: (control: BottomEffectPosition, value: number) => void;
 }) {
@@ -20,6 +21,7 @@ export function BottomEffectGuides({ effect, effects, interactive, onPreview, on
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     active.current = { id: event.pointerId, control, y: (event.clientY - bounds.top) / bounds.height, value };
+    onDrawing(true);
   }
 
   function locate(event: PointerEvent<HTMLButtonElement>) {
@@ -36,6 +38,7 @@ export function BottomEffectGuides({ effect, effects, interactive, onPreview, on
     active.current = null;
     if (position === undefined) onPreview(gesture.control);
     else onCommit(gesture.control, position);
+    onDrawing(false);
   }
 
   return (

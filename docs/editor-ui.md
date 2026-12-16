@@ -72,11 +72,13 @@ The preview fits one crest or flag inside the template team box and preserves it
 
 ## Player Images
 
-Choose or drop transparent PNG files under **Player Images** on desktop or in the **Images** tab on mobile. The panel shows the template capacity and reports rejected files individually. Select a layer in the list or on the card. The list shows the frontmost layer first and provides move and remove buttons.
+Choose or drop still PNG, JPEG, or WebP files under **Player Images**. On mobile, open the **Images** tab. The panel shows the template capacity and reports rejected files individually. The layer list shows the frontmost image first.
 
-Drag an image to move it. Use the corner handles to scale it or the rotation handle to rotate it. The numeric controls edit the same transform and support individual resets. The crop dialog previews the original image and applies the crop on confirmation. The global Reset All clears the draft.
+Select a layer in the list or on the card. Drag the image to move it. Use the corner handles to scale the visible image. Use the rotation handle to rotate it. **Reset Transformation** preserves the image edits.
 
-See the [image editor guide](image-editor.md) for validation, image retention, crop behavior, and development size limits.
+Open **Edit Player Image** from the layer list or the pencil button on the selection. The modal keeps the preview and action toolbars available across tools. **Apply** commits the draft as one change. **Cancel** discards the draft. The main editor's **Reset All** clears the card.
+
+See the [image editor guide](image-editor.md) for tool behavior, image formats, and size limits.
 
 ## Preview and zoom
 
@@ -118,7 +120,7 @@ The save status beneath the header shows restoration, pending changes, saving, a
 | Export | Download a PNG from the header at 1×, 2×, or 3× template resolution |
 | Player information and font sizes | Available in Player Information and Typography |
 | Club or national team | Search and select imported national flags, fictional club fixtures, or real crests when the local evaluation pack is enabled. [Team asset catalog](team-assets.md) |
-| Image editing | Upload, order, transform, and crop transparent PNG layers |
+| Image editing | Upload and arrange PNG, JPEG, or WebP layers. Crop, mask, and remove backgrounds in the image editor. |
 | Selection conflict resolution | Available for image limits, dates, and font sizes |
 
 The Export dialog shows any missing card requirements and defaults to 2×. You can edit the filename before downloading. The dialog offers direct file sharing when the browser supports it. PNGs preserve the card artwork, player image edits, and transparency shown in the preview. [PNG export](card-export.md)

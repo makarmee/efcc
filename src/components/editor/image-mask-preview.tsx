@@ -82,11 +82,14 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flip
     backing.width = dimensions.width;
     backing.height = dimensions.height;
     const context = backing.getContext("2d");
+    const tileCanvas = document.createElement("canvas");
+    tileCanvas.width = tileCanvas.height = MASK_TILE_SIDE;
+    const tileContext = tileCanvas.getContext("2d");
     const controller = new AbortController();
     let frame: number | undefined;
 
     async function open() {
-      if (!context || !preview) throw new Error("Could not create the image editor canvas.");
+      if (!context || !preview || !tileContext) throw new Error("Could not create the image editor canvas.");
       const planes = initialMask && await splitImageMask(initialMask);
       async function readPlane(blob?: Blob) {
         if (!blob) return;
@@ -98,7 +101,8 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flip
       const initialAi = await readPlane(planes?.ai);
       controller.signal.throwIfAborted();
       const mask = createBrushMask(dimensions, initial, initialAi);
-      const pixels = context.createImageData(MASK_TILE_SIDE, MASK_TILE_SIDE);
+      const pixels = tileContext.createImageData(MASK_TILE_SIDE, MASK_TILE_SIDE);
+      if (!initial && !initialAi) context.drawImage(source, 0, 0, dimensions.width, dimensions.height);
 
       function draw() {
         frame = undefined;
@@ -111,13 +115,15 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flip
               pixels.data[(y * MASK_TILE_SIDE + x) * 4 + 3] = ai ? combineErasure(mask.alpha[index], ai[index]) : mask.alpha[index];
             }
           }
-          context!.putImageData(pixels, tile.x, tile.y, 0, 0, tile.width, tile.height);
+          // Compose at source resolution so downsampling cannot mix colors from erased pixels into the preview.
+          tileContext!.putImageData(pixels, 0, 0, 0, 0, tile.width, tile.height);
+          tileContext!.globalCompositeOperation = "source-out";
+          tileContext!.drawImage(source, tile.x, tile.y, tile.width, tile.height, 0, 0, tile.width, tile.height);
+          context!.clearRect(tile.x, tile.y, tile.width, tile.height);
+          context!.drawImage(tileCanvas, 0, 0, tile.width, tile.height, tile.x, tile.y, tile.width, tile.height);
         }
         preview!.clearRect(0, 0, width, height);
-        preview!.drawImage(source, 0, 0, width, height);
-        preview!.globalCompositeOperation = "destination-out";
         preview!.drawImage(backing, 0, 0, width, height);
-        preview!.globalCompositeOperation = "source-over";
       }
 
       const editor = { mask, refresh() { if (frame === undefined) frame = requestAnimationFrame(draw); } };
@@ -136,6 +142,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flip
       pointer.current = null;
       pan.current = null;
       backing.width = backing.height = 0;
+      tileCanvas.width = tileCanvas.height = 0;
       element.width = element.height = 0;
       onSession(undefined);
     };
@@ -236,10 +243,11 @@ export function ImageMaskPreview({ source, dimensions, initialMask, showAi, flip
             {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} flipped={flipped} interactive={interactive && mode === "crop"}
               onDrawing={onDrawing} onChange={onCropChange} />}
             {cutGeometry ? <BottomCutShapeOverlay geometry={cutGeometry} arc={cutArc} source={dimensions} flipped={flipped}
-              interactive={interactive && mode === "cut"} onPreview={onGeometryPreview} onCommit={onGeometryCommit} />
+              interactive={interactive && mode === "cut"} onDrawing={onDrawing}
+              onPreview={onGeometryPreview} onCommit={onGeometryCommit} />
               : activeEffect && bottomEffects[activeEffect].enabled &&
               <BottomEffectGuides effect={activeEffect} effects={bottomEffects}
-                interactive={interactive && mode === activeEffect}
+                interactive={interactive && mode === activeEffect} onDrawing={onDrawing}
                 onPreview={onEffectPreview} onCommit={onEffectCommit} />}
             {canDraw && <span ref={cursor} hidden aria-hidden="true"
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_0_1px_black]"

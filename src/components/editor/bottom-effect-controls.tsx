@@ -16,7 +16,7 @@ const cutOptions = {
 };
 const geometryLabels = { x: "Horizontal position", y: "Vertical position", radius: "Radius", width: "Width", height: "Height" };
 
-export function BottomEffectControls({ effect, effects, source, disabled, adjusting, flipped, onChange, onPreview, onCommit,
+export function BottomEffectControls({ effect, effects, source, disabled, adjusting, flipped, onChange, onPreview, onCommit, onDrawing,
   onGeometryPreview, onGeometryCommit }: {
   effect: BottomEffect;
   effects: BottomEffects;
@@ -25,6 +25,7 @@ export function BottomEffectControls({ effect, effects, source, disabled, adjust
   adjusting: boolean;
   flipped: boolean;
   onChange: (effects: BottomEffects) => void;
+  onDrawing: (active: boolean) => void;
   onPreview: (control: BottomEffectPosition, value?: number) => void;
   onCommit: (control: BottomEffectPosition, value: number) => void;
   onGeometryPreview: (geometry?: BottomCutGeometry) => void;
@@ -59,7 +60,7 @@ export function BottomEffectControls({ effect, effects, source, disabled, adjust
         const { min, max } = getBottomPositionRange(effects, control);
         const percent = (value: number) => Number((value * 100).toFixed(1));
         return <PositionControl key={control} label={bottomPositionLabels[control]} unit="%" min={percent(min)} max={percent(max)}
-          value={percent(getBottomPosition(effects, control))} step={0.1} disabled={disabled || !enabled} adjusting={adjusting}
+          value={percent(getBottomPosition(effects, control))} step={0.1} disabled={disabled || !enabled} adjusting={adjusting} onDrawing={onDrawing}
           onPreview={(value) => onPreview(control, value === undefined ? undefined : value / 100)}
           onCommit={(value) => onCommit(control, value / 100)} />;
       })}
@@ -67,7 +68,7 @@ export function BottomEffectControls({ effect, effects, source, disabled, adjust
         const { min, max, value } = getCutGeometryControl(geometry, field, source);
         const displayX = (position: number) => field === "x" && flipped ? source.width - position : position;
         return <PositionControl key={field} label={geometryLabels[field]} unit="px" min={min} max={max}
-          value={Math.round(displayX(value))} step={1} disabled={disabled || !enabled} adjusting={adjusting}
+          value={Math.round(displayX(value))} step={1} disabled={disabled || !enabled} adjusting={adjusting} onDrawing={onDrawing}
           onPreview={(position) => {
             const next = position === undefined ? undefined : updateCutGeometry(geometry, field, displayX(position), source);
             if (adjusting || next !== geometry) onGeometryPreview(next);
@@ -85,12 +86,13 @@ export function BottomEffectControls({ effect, effects, source, disabled, adjust
   );
 }
 
-function PositionControl({ label, unit, min, max, value, step, disabled, adjusting, onPreview, onCommit }: {
+function PositionControl({ label, unit, min, max, value, step, disabled, adjusting, onDrawing, onPreview, onCommit }: {
   label: string;
   unit: "%" | "px";
   min: number; max: number; value: number; step: number;
   disabled: boolean;
   adjusting: boolean;
+  onDrawing: (active: boolean) => void;
   onPreview: (value?: number) => void;
   onCommit: (value: number) => void;
 }) {
@@ -103,6 +105,7 @@ function PositionControl({ label, unit, min, max, value, step, disabled, adjusti
     pointer.current = null;
     if (cancelled) onPreview();
     else onCommit(event.currentTarget.valueAsNumber);
+    onDrawing(false);
   }
 
   return (
@@ -114,6 +117,7 @@ function PositionControl({ label, unit, min, max, value, step, disabled, adjusti
           if (!event.isPrimary || event.button !== 0 || pointer.current !== null) return;
           pointer.current = event.pointerId;
           event.currentTarget.setPointerCapture(event.pointerId);
+          onDrawing(true);
         }}
         onPointerUp={(event) => finish(event)}
         onPointerCancel={(event) => finish(event, true)}

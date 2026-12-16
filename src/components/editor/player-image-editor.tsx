@@ -90,6 +90,11 @@ export function PlayerImageEditor({ layer, asset, close }: {
     if (session) setLocalHistory({ undo: session.mask.canUndo, redo: session.mask.canRedo });
   }
 
+  function trackGesture(active: boolean) {
+    setDrawing(active);
+    if (!active) refreshHistory();
+  }
+
   function editHistory(action: "undo" | "redo" | "reset") {
     if (busy || !session) return;
     session.mask[action]();
@@ -276,10 +281,7 @@ export function PlayerImageEditor({ layer, asset, close }: {
                 bottomEffects={visibleEffects} activeEffect={activeEffect} onEffectPreview={previewBottomPosition} onEffectCommit={commitBottomPosition}
                 onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry}
                 interactive={Boolean(session) && !applying && !aiStage}
-                onSession={setSession} onError={setError} onDrawing={(active) => {
-                  setDrawing(active);
-                  if (!active) refreshHistory();
-                }} />
+                onSession={setSession} onError={setError} onDrawing={trackGesture} />
             )}
             <div role="group" aria-label="Preview zoom and navigation" className="flex shrink-0 items-center justify-center gap-1 border-t border-border bg-surface px-2 py-1.5">
               <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
@@ -356,7 +358,7 @@ export function PlayerImageEditor({ layer, asset, close }: {
               <CropEdgeControls crop={crop} flipped={flip.value} disabled={busy} change={changeCrop} />
             </> : activeEffect ? (
               <BottomEffectControls key={activeEffect} effect={activeEffect} effects={visibleEffects} source={asset.dimensions}
-                disabled={!session || applying} adjusting={Boolean(effectPreview)} flipped={flip.value}
+                disabled={!session || applying} adjusting={drawing || Boolean(effectPreview)} flipped={flip.value} onDrawing={trackGesture}
                 onChange={changeBottomEffects} onPreview={previewBottomPosition} onCommit={commitBottomPosition}
                 onGeometryPreview={previewCutGeometry} onGeometryCommit={commitCutGeometry} />
             ) : <>

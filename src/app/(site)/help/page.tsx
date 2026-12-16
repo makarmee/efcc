@@ -27,12 +27,22 @@ const steps = [
     id: "portrait", label: "Portraits", title: "4. Upload and position portraits", image: "image-editing",
     alt: "Player Images lists two Ronaldo portraits. The front layer is selected, with resize and rotation handles visible in the preview.",
     content: <>
-      <p>Use <strong>Choose or drop PNGs</strong> in <strong>Player Images</strong> (<strong>Images</strong> on mobile) to add transparent PNGs up to 10 MB each. Check the template’s layer limit in the panel.</p>
+      <p>Use <strong>Choose or drop images</strong> in <strong>Player Images</strong> (<strong>Images</strong> on mobile). Add still PNG, JPEG, or WebP images up to 10 MB each. Check the template’s layer limit in the panel.</p>
       <ul>
-        <li>Select a layer and drag it into place on the preview or use the position fields under <strong>Transformations</strong>. Use the corner and rotation handles to scale and rotate it.</li>
-        <li>Open <strong>Crop image</strong> to trim the visible area, or use <strong>Flip horizontal</strong> to mirror it.</li>
+        <li>Select a layer and drag it into place, or use the position fields. Use the handles to scale and rotate the visible image.</li>
+        <li>Use <strong>Reset Transformation</strong> to reset position, scale, and rotation. The portrait keeps its image edits.</li>
         <li>Use the arrow buttons in the layer list to change the stacking order. Use the trash button to remove a portrait.</li>
       </ul>
+      <h4>Edit a portrait</h4>
+      <p>Select the pencil button on the portrait or beside its layer to open <strong>Edit Player Image</strong>.</p>
+      <ul>
+        <li>Use <strong>Crop</strong> to trim the image. Use <strong>Flip Horizontal</strong> to mirror it.</li>
+        <li>Use <strong>AI Background Removal</strong> to remove a background in your browser. Use <strong>Eraser</strong> and <strong>Restore Brush</strong> to refine the result.</li>
+        <li>Use <strong>Bottom Cut</strong> for a straight or curved edge. Use <strong>Bottom Fade</strong> for a gradual transition.</li>
+        <li>Use <strong>Pan preview</strong> to move the zoomed view. Use <strong>Undo</strong> or <strong>Redo</strong> to revisit draft edits.</li>
+        <li>Select <strong>Apply</strong> to keep all edits as one change. Select <strong>Cancel</strong> to discard the draft.</li>
+      </ul>
+      <p><strong>Reset All</strong> inside the image editor restores the original portrait and keeps its card transformation. Apply the reset to save it.</p>
     </>,
   },
   {
@@ -51,8 +61,9 @@ const questions = [
   ["Is EFCC free?", "Yes. You can create and download cards for free."],
   ["Do I need an account?", "No. Open the editor and start creating."],
   ["Which card types are supported?", "Epic, Big Time, Show Time, and Highlight."],
-  ["Which image formats are accepted?", "The editor accepts PNG portraits with transparency."],
-  ["Why must my player image be transparent?", "Transparent pixels let the card artwork show through around the player. Remove the photo background and export a PNG with transparency before uploading."],
+  ["Which image formats are accepted?", "The editor accepts still PNG, JPEG, and WebP images. Existing transparency is preserved."],
+  ["How do I remove a background?", "Open Edit Player Image and select Remove Background under AI Background Removal. The first run downloads the model and runtime from EFCC. The browser processes the portrait locally."],
+  ["How do I edit a fully transparent portrait?", "Open Edit Image from the layer list. Use Restore Brush or reset the effect that hid the image. Apply the changes to restore it on the card."],
   ["Why are some frames unavailable?", "Each template offers a compatible set of frames designed for its card style and layout."],
   ["Why does Big Time require a date?", "The date is part of the Big Time design. You can leave it empty while editing and fill it in before export."],
   ["Where is my project saved?", "Your current project and its portraits are stored in this browser’s IndexedDB. Return using the same browser profile and website address. Clearing this site’s data removes the saved project."],
