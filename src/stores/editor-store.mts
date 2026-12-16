@@ -70,6 +70,7 @@ type EditorActions = {
   updateImageTransform: EditorAction<[id: string, patch: TransformPatch, group?: HistoryGroup]>;
   setImageCrop: EditorAction<[id: string, crop: ImageCrop]>;
   setImageMask: EditorAction<[id: string, maskId: string | undefined]>;
+  setImageEdits: EditorAction<[id: string, edits: { crop?: ImageCrop; mask?: { id?: string } }]>;
   resetImageTransform: EditorAction<[id: string]>;
   setFontSize: EditorAction<[field: TextField, size: number, group?: HistoryGroup]>;
   resetFontSize: EditorAction<[field: TextField]>;
@@ -430,15 +431,22 @@ function initializeEditorStore(catalog: TemplateCatalog, teams: TeamRegistry, in
         return parsed.success ? changeTransform(id, (transform) => ({ ...transform, ...parsed.data }), group) : invalid(parsed.error);
       },
       setImageCrop(id, crop) {
-        const parsed = imageCropSchema.safeParse(crop);
-        return parsed.success ? changeTransform(id, (transform) => ({ ...transform, crop: parsed.data })) : invalid(parsed.error);
+        return actions.setImageEdits(id, { crop });
       },
       setImageMask(id, maskId) {
+        return actions.setImageEdits(id, { mask: { id: maskId } });
+      },
+      setImageEdits(id, edits) {
         const { project } = get();
         const layer = project.images.find((image) => image.id === id);
         if (!layer) return missing("imageId", "The image layer does not exist.");
-        if (layer.maskId === maskId) return NOOP;
-        const unmasked = { id: layer.id, assetId: layer.assetId, transform: layer.transform };
+        const crop = edits.crop === undefined ? undefined : imageCropSchema.safeParse(edits.crop);
+        if (crop && !crop.success) return invalid(crop.error);
+        const transform = crop?.success && !shallow(layer.transform.crop, crop.data)
+          ? { ...layer.transform, crop: crop.data } : layer.transform;
+        const maskId = edits.mask ? edits.mask.id : layer.maskId;
+        if (layer.maskId === maskId && transform === layer.transform) return NOOP;
+        const unmasked = { id: layer.id, assetId: layer.assetId, transform };
         const replacement = maskId === undefined ? unmasked : { ...unmasked, maskId };
         const candidate = { ...project, images: project.images.map((image) => image === layer ? replacement : image) };
         const problem = assets?.checkRestore(candidate);

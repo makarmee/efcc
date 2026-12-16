@@ -1,11 +1,11 @@
 import { Crop, FlipHorizontal2, RotateCcw } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { createDefaultImageTransform, type ImageTransform, type PlayerImage } from "../../domain/cards/player-image.mts";
+import { createDefaultImageTransform, fullImageCrop, type ImageTransform, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { parseTransformNumber } from "../../domain/images/image-geometry.mts";
 import type { HistoryGroup } from "../../stores/editor-history.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
-import { CropPlayerImage } from "./crop-player-image";
 import { useImageAsset } from "./image-assets-provider";
+import { PlayerImageEditor } from "./player-image-editor";
 import { fieldButtonClass, textInputClass, useFieldInput } from "./use-field-input";
 import { ControlTooltip } from "../ui/control-tooltip";
 
@@ -20,7 +20,7 @@ const fields = [
 export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
   const template = useEditorStore((state, select) => select.template(state));
   const { updateImageTransform, setImageCrop, resetImageTransform } = useEditorStore((state) => state.actions);
-  const asset = useImageAsset(layer.maskId ?? layer.assetId);
+  const asset = useImageAsset(layer.assetId);
   const trigger = useRef<HTMLButtonElement>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const defaults = template && createDefaultImageTransform(template.dimensions, template.layout.imageAnchor);
@@ -54,11 +54,11 @@ export function ImageTransformControls({ layer }: { layer: PlayerImage }) {
           <Crop aria-hidden="true" size={16} className="shrink-0" /> Crop image
         </button>
         <button type="button" className={actionClass}
-          onClick={() => setImageCrop(layer.id, { x: 0, y: 0, width: 1, height: 1 })}>Reset crop</button>
+          onClick={() => setImageCrop(layer.id, fullImageCrop)}>Reset crop</button>
       </div>
       <button type="button" disabled={!defaults} className={actionClass}
         onClick={() => resetImageTransform(layer.id)}>Reset image transformations</button>
-      {cropOpen && asset?.status === "ready" && <CropPlayerImage layer={layer} asset={asset} close={() => {
+      {cropOpen && asset?.status === "ready" && <PlayerImageEditor layer={layer} asset={asset} startInCrop close={() => {
         setCropOpen(false);
         trigger.current?.focus();
       }} />}

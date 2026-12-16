@@ -1,39 +1,43 @@
 "use client";
 
-import { Blend, Brush, Crop, Eraser, Hand, Maximize, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
+import { Blend, Brush, Circle, Crop, Ellipse, Eraser, Hand, Maximize, RectangleHorizontal, Redo2, RotateCcw, ScissorsLineDashed, Undo2, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import type { PlayerImage } from "../../domain/cards/player-image.mts";
+import { cropShapes, fullImageCrop, type ImageCrop, type PlayerImage } from "../../domain/cards/player-image.mts";
 import { encodeAlphaMask, readAlphaMask } from "../../domain/images/alpha-mask.mts";
 import type { BrushMode, BrushSettings } from "../../domain/images/brush-mask.mts";
+import { getCropShape, sameCrop, setCropShape } from "../../domain/images/crop-geometry.mts";
 import type { RuntimeImage } from "../../domain/images/editor-image-runtime.mts";
-import type { MaskEditTarget } from "../../domain/images/image-edit-draft.mts";
+import type { ImageEditTarget } from "../../domain/images/image-edit-draft.mts";
+import { CROP_EDGES, cropFromEdges, getCropEdges } from "../../domain/images/image-geometry.mts";
 import { useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { useImageRuntime } from "./image-assets-provider";
 import { ImageMaskPreview, type MaskPreviewSession } from "./image-mask-preview";
-import { fieldButtonClass } from "./use-field-input";
+import { fieldButtonClass, textInputClass } from "./use-field-input";
 
-const tools: readonly { label: string; icon: typeof Brush; mode?: BrushMode | "reset" }[] = [
+const tools: readonly { label: string; icon: typeof Brush; mode?: BrushMode | "crop" | "reset" }[] = [
   { label: "Eraser", icon: Eraser, mode: "erase" },
   { label: "Restore Brush", icon: Brush, mode: "restore" },
   { label: "Reset Mask", icon: RotateCcw, mode: "reset" },
   { label: "AI Background Removal", icon: WandSparkles },
-  { label: "Crop", icon: Crop },
+  { label: "Crop", icon: Crop, mode: "crop" },
   { label: "Bottom Cut", icon: ScissorsLineDashed },
   { label: "Bottom Fade", icon: Blend },
 ];
 
 const zoomLevels = [1, 1.25, 1.5, 2, 3, 4] as const;
+const cropIcons = { rectangle: RectangleHorizontal, circle: Circle, ellipse: Ellipse };
 
-export function PlayerImageEditor({ layer, asset, close }: {
+export function PlayerImageEditor({ layer, asset, startInCrop = false, close }: {
   layer: PlayerImage;
   asset: Extract<RuntimeImage, { status: "ready" }>;
+  startInCrop?: boolean;
   close: () => void;
 }) {
   const id = useId();
   const store = useEditorStoreApi();
   const runtime = useImageRuntime();
-  const [opened] = useState<MaskEditTarget>(() => ({
+  const [opened] = useState<ImageEditTarget>(() => ({
     layer, epoch: store.getProjectEpoch(), mask: layer.maskId ? runtime.get(layer.maskId)?.blob : undefined,
   }));
   const [session, setSession] = useState<MaskPreviewSession>();
@@ -42,7 +46,8 @@ export function PlayerImageEditor({ layer, asset, close }: {
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState("");
   const [zoomIndex, setZoomIndex] = useState(0);
-  const [brushMode, setBrushMode] = useState<BrushMode>("erase");
+  const [mode, setMode] = useState<BrushMode | "crop">(startInCrop ? "crop" : "erase");
+  const [crop, setCrop] = useState(opened.layer.transform.crop);
   const [panning, setPanning] = useState(false);
   const [brush, setBrush] = useState<BrushSettings>({ size: 40, hardness: 80, opacity: 100 });
   const dialog = useRef<HTMLDialogElement>(null);
@@ -50,6 +55,7 @@ export function PlayerImageEditor({ layer, asset, close }: {
   const pendingApply = useRef<AbortController | null>(null);
   const zoom = zoomLevels[zoomIndex];
   const busy = !session || drawing || applying;
+  const cropActive = mode === "crop";
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -68,6 +74,13 @@ export function PlayerImageEditor({ layer, asset, close }: {
     refreshHistory();
   }
 
+  function changeCrop(next: ImageCrop) {
+    if (!session || applying || sameCrop(crop, next)) return;
+    session.mask.recordEdit(() => setCrop(crop), () => setCrop(next));
+    setCrop(next);
+    refreshHistory();
+  }
+
   async function apply() {
     if (!session || drawing || pendingApply.current) return;
     const controller = new AbortController();
@@ -75,23 +88,27 @@ export function PlayerImageEditor({ layer, asset, close }: {
     setApplying(true);
     setError("");
     try {
-      const { alpha } = session.mask;
-      const hasCoverage = alpha.some(Boolean);
-      let unchanged = !hasCoverage;
-      if (opened.mask) {
-        unchanged = true;
-        await readAlphaMask(opened.mask, asset.dimensions, (bytes, offset) => {
-          if (unchanged && bytes.some((byte, index) => byte !== alpha[offset + index])) unchanged = false;
-        }, controller.signal);
+      let mask: { blob?: Blob } | undefined;
+      if (session.mask.modified) {
+        const { alpha } = session.mask;
+        const hasCoverage = alpha.some(Boolean);
+        let unchanged = !hasCoverage;
+        if (opened.mask) {
+          unchanged = true;
+          await readAlphaMask(opened.mask, asset.dimensions, (bytes, offset) => {
+            if (unchanged && bytes.some((byte, index) => byte !== alpha[offset + index])) unchanged = false;
+          }, controller.signal);
+        }
+        if (!unchanged) mask = { blob: hasCoverage ? await encodeAlphaMask(alpha, controller.signal) : undefined };
       }
-      if (!unchanged) {
-        const blob = hasCoverage ? await encodeAlphaMask(alpha, controller.signal) : undefined;
-        controller.signal.throwIfAborted();
-        runtime.applyMask(opened.layer, opened.epoch, blob);
+      const cropChanged = !sameCrop(crop, opened.layer.transform.crop);
+      controller.signal.throwIfAborted();
+      if (mask || cropChanged) {
+        runtime.applyImageEdits(opened.layer, opened.epoch, { crop: cropChanged ? crop : undefined, mask });
       }
       dialog.current?.close();
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Could not apply the image mask.");
+      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Could not apply the image edits.");
     } finally {
       pendingApply.current = null;
       if (!controller.signal.aborted) setApplying(false);
@@ -107,7 +124,7 @@ export function PlayerImageEditor({ layer, asset, close }: {
     <dialog ref={dialog} aria-labelledby={`${id}-heading`} onClose={close} data-image-editor-layer={opened.layer.id}
       onCancel={(event) => { event.preventDefault(); cancel(); }}
       onKeyDown={(event) => {
-        if (event.defaultPrevented || event.altKey || event.ctrlKey === event.metaKey || (event.target as HTMLElement).closest('input[type="number"]')) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey === event.metaKey || (event.target as HTMLElement).closest("input")) return;
         const key = event.key.toLowerCase();
         if (key !== "z" && key !== "y") return;
         event.preventDefault();
@@ -120,10 +137,10 @@ export function PlayerImageEditor({ layer, asset, close }: {
             <h2 id={`${id}-heading`} ref={heading} tabIndex={-1} className="text-lg">Edit Player Image</h2>
             <p className="truncate text-sm text-muted" title={asset.name}>{asset.name}</p>
           </div>
-          <div role="group" aria-label="Mask history" className="flex shrink-0 gap-1">
-            <button type="button" aria-label="Undo mask edit" title="Undo mask edit" className={fieldButtonClass}
+          <div role="group" aria-label="Image edit history" className="flex shrink-0 gap-1">
+            <button type="button" aria-label="Undo image edit" title="Undo image edit" className={fieldButtonClass}
               disabled={busy || !localHistory.undo} onClick={() => editHistory("undo")}><Undo2 size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label="Redo mask edit" title="Redo mask edit" className={fieldButtonClass}
+            <button type="button" aria-label="Redo image edit" title="Redo image edit" className={fieldButtonClass}
               disabled={busy || !localHistory.redo} onClick={() => editHistory("redo")}><Redo2 size={18} aria-hidden="true" /></button>
           </div>
         </header>
@@ -132,13 +149,13 @@ export function PlayerImageEditor({ layer, asset, close }: {
             <legend className="sr-only">Editing tools</legend>
             <div role="group" aria-label="Editing tool list" tabIndex={0}
               className="flex gap-1.5 overflow-x-auto focus-visible:-outline-offset-2 lg:grid lg:overflow-visible">
-              {tools.map(({ label, icon: Icon, mode }) => (
-                <button key={label} type="button" disabled={busy || !mode}
-                  aria-pressed={mode && mode !== "reset" ? !panning && brushMode === mode : undefined}
-                  title={mode ? label : `${label} is unavailable`}
+              {tools.map(({ label, icon: Icon, mode: tool }) => (
+                <button key={label} type="button" disabled={busy || !tool}
+                  aria-pressed={tool && tool !== "reset" ? !panning && mode === tool : undefined}
+                  title={tool ? label : `${label} is unavailable`}
                   onClick={() => {
-                    if (mode === "reset") editHistory("reset");
-                    else if (mode) { setBrushMode(mode); setPanning(false); }
+                    if (tool === "reset") editHistory("reset");
+                    else if (tool) { setMode(tool); setPanning(false); }
                   }}
                   className="ui-button shrink-0 justify-start gap-2 whitespace-nowrap px-2 text-xs aria-pressed:border-primary aria-pressed:bg-selection lg:whitespace-normal lg:text-left lg:text-sm">
                   <Icon size={17} aria-hidden="true" />
@@ -151,7 +168,8 @@ export function PlayerImageEditor({ layer, asset, close }: {
             <p role="alert" className="grid place-content-center bg-background p-3 text-sm text-destructive">The saved mask is unavailable.</p>
           ) : (
             <ImageMaskPreview source={asset.resource.image} dimensions={asset.dimensions} initialMask={opened.mask} name={asset.name}
-              zoom={zoom} mode={panning ? "pan" : brushMode} brush={brush} interactive={Boolean(session) && !applying}
+              zoom={zoom} mode={panning ? "pan" : mode} brush={brush} crop={crop} cropActive={cropActive} onCropChange={changeCrop}
+              interactive={Boolean(session) && !applying}
               onSession={setSession} onError={setError} onDrawing={(active) => {
                 setDrawing(active);
                 if (!active) refreshHistory();
@@ -159,13 +177,31 @@ export function PlayerImageEditor({ layer, asset, close }: {
           )}
           <section aria-labelledby={`${id}-settings`}
             className="grid content-start gap-2 border-t border-border p-3 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:p-4">
-            <h3 id={`${id}-settings`} className="text-sm font-semibold">Brush settings</h3>
-            <BrushControl label="Brush size" unit="px" min={1} max={300} value={brush.size} disabled={busy}
-              change={(size) => setBrush({ ...brush, size })} />
-            <BrushControl label="Hardness" unit="%" min={0} max={100} value={brush.hardness} disabled={busy}
-              change={(hardness) => setBrush({ ...brush, hardness })} />
-            <BrushControl label="Opacity" unit="%" min={1} max={100} value={brush.opacity} disabled={busy}
-              change={(opacity) => setBrush({ ...brush, opacity })} />
+            <h3 id={`${id}-settings`} className="text-sm font-semibold">{cropActive ? "Crop settings" : "Brush settings"}</h3>
+            {cropActive ? <>
+              <div role="group" aria-label="Crop shape" className="flex flex-wrap gap-1">
+                {cropShapes.map((shape) => {
+                  const Icon = cropIcons[shape];
+                  return <button key={shape} type="button" aria-label={`${shape[0].toUpperCase()}${shape.slice(1)} crop`}
+                    aria-pressed={getCropShape(crop) === shape} disabled={busy}
+                    className={`${fieldButtonClass} ui-tooltip-anchor aria-pressed:border-primary aria-pressed:bg-selection`}
+                    onClick={() => { changeCrop(setCropShape(crop, shape, asset.dimensions)); setPanning(false); }}>
+                    <Icon size={18} aria-hidden="true" />
+                    <ControlTooltip above><span className="capitalize">{shape}</span></ControlTooltip>
+                  </button>;
+                })}
+              </div>
+              <button type="button" className="ui-button justify-self-start gap-2" disabled={busy || sameCrop(crop, fullImageCrop)}
+                onClick={() => changeCrop(fullImageCrop)}><RotateCcw size={16} aria-hidden="true" /> Reset Crop</button>
+              {getCropShape(crop) === "rectangle" && <CropEdgeControls crop={crop} disabled={busy} change={changeCrop} />}
+            </> : <>
+              <BrushControl label="Brush size" unit="px" min={1} max={300} value={brush.size} disabled={busy}
+                change={(size) => setBrush({ ...brush, size })} />
+              <BrushControl label="Hardness" unit="%" min={0} max={100} value={brush.hardness} disabled={busy}
+                change={(hardness) => setBrush({ ...brush, hardness })} />
+              <BrushControl label="Opacity" unit="%" min={1} max={100} value={brush.opacity} disabled={busy}
+                change={(opacity) => setBrush({ ...brush, opacity })} />
+            </>}
             <div role="group" aria-label="Preview zoom and navigation" className="mt-1 flex flex-wrap items-center gap-1">
               <button type="button" aria-label="Zoom out" disabled={busy || zoomIndex === 0}
                 className={`${fieldButtonClass} ui-tooltip-anchor`} onClick={() => setZoomIndex(zoomIndex - 1)}>
@@ -198,6 +234,32 @@ export function PlayerImageEditor({ layer, asset, close }: {
         </footer>
       </div>
     </dialog>
+  );
+}
+
+function CropEdgeControls({ crop, disabled, change }: { crop: ImageCrop; disabled: boolean; change: (crop: ImageCrop) => void }) {
+  const edges = getCropEdges(crop);
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer py-1">Trim edges (%)</summary>
+      <div className="grid grid-cols-2 gap-2 py-1">
+        {CROP_EDGES.map((edge) => (
+          <label key={edge} className="grid gap-1 capitalize">
+            {edge}
+            <input key={edges[edge]} type="text" inputMode="decimal" className={`${textInputClass} px-1.5 tabular-nums`}
+              defaultValue={edges[edge]} disabled={disabled}
+              onBlur={(event) => {
+                const input = event.currentTarget;
+                if (input.value === edges[edge]) return;
+                const next = cropFromEdges({ ...edges, [edge]: input.value });
+                if (next) change(next);
+                else input.value = edges[edge];
+              }}
+              onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 

@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
+import type { ImageCrop } from "../../domain/cards/player-image.mts";
 import { readAlphaMask } from "../../domain/images/alpha-mask.mts";
 import { createBrushMask, MASK_TILE_SIDE, type BrushMode, type BrushSettings } from "../../domain/images/brush-mask.mts";
 import { fitPlayerImage } from "../../domain/images/image-geometry.mts";
+import { cropClipPath } from "../../domain/images/crop-geometry.mts";
+import { ImageCropOverlay } from "./image-crop-overlay";
 
 export type MaskPreviewSession = { mask: ReturnType<typeof createBrushMask>; refresh: () => void };
 
-export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, interactive, onSession, onDrawing, onError }: {
+export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, mode, brush, crop, cropActive, interactive, onSession, onDrawing, onError, onCropChange }: {
   source: CanvasImageSource;
   dimensions: CardDimensions;
   initialMask?: Blob;
   name: string;
   zoom: number;
-  mode: BrushMode | "pan";
+  mode: BrushMode | "pan" | "crop";
   brush: BrushSettings;
+  crop: ImageCrop;
+  cropActive: boolean;
   interactive: boolean;
   onSession: (session: MaskPreviewSession | undefined) => void;
   onDrawing: (drawing: boolean) => void;
   onError: (message: string) => void;
+  onCropChange: (crop: ImageCrop) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -31,7 +37,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
   const scale = Math.min(1, 1024 / Math.max(dimensions.width, dimensions.height));
   const width = Math.max(1, Math.round(dimensions.width * scale));
   const height = Math.max(1, Math.round(dimensions.height * scale));
-  const canDraw = interactive && mode !== "pan";
+  const canDraw = interactive && (mode === "erase" || mode === "restore");
 
   useEffect(() => {
     const element = viewport.current;
@@ -112,7 +118,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
     };
   }
 
-  function showCursor(event: PointerEvent<HTMLCanvasElement>, rect: DOMRect) {
+  function showCursor(event: PointerEvent<HTMLDivElement>, rect: DOMRect) {
     if (!cursor.current) return;
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -121,7 +127,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
     cursor.current.style.top = `${y}px`;
   }
 
-  function track(event: PointerEvent<HTMLCanvasElement>) {
+  function track(event: PointerEvent<HTMLDivElement>) {
     const drag = pan.current;
     if (drag?.id === event.pointerId && scroller.current) {
       scroller.current.scrollTo(drag.left + drag.x - event.clientX, drag.top + drag.y - event.clientY);
@@ -137,7 +143,7 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
     session.current.refresh();
   }
 
-  function finish(event: PointerEvent<HTMLCanvasElement>, cancel = false) {
+  function finish(event: PointerEvent<HTMLDivElement>, cancel = false) {
     if (pan.current?.id === event.pointerId) {
       pan.current = null;
       if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -158,12 +164,11 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
       <div ref={scroller} role="region" aria-label="Image preview" tabIndex={zoom > 1 ? 0 : undefined}
         className="absolute inset-0 overflow-auto overscroll-contain focus-visible:-outline-offset-2">
         <div className="grid min-h-full w-max min-w-full place-items-center p-3">
-          <div className="relative" style={{ width: fitted.width * zoom, height: fitted.height * zoom }}>
-            <canvas ref={canvas} role="img" tabIndex={-1} aria-label={`Player image preview, ${name}`} width={width} height={height}
-              className={`block size-full max-w-none select-none ${canDraw ? "touch-none cursor-none" : mode === "pan" ? "cursor-grab active:cursor-grabbing" : ""}`}
+          <div tabIndex={-1} style={{ width: fitted.width * zoom, height: fitted.height * zoom }}
+              className={`relative select-none ${canDraw ? "touch-none cursor-none" : mode === "pan" ? "cursor-grab active:cursor-grabbing" : ""}`}
               onPointerDown={(event) => {
                 const editor = session.current;
-                if (!interactive || !editor || !event.isPrimary || event.button !== 0 || pointer.current !== null || pan.current) return;
+                if (!interactive || !editor || mode === "crop" || !event.isPrimary || event.button !== 0 || pointer.current !== null || pan.current) return;
                 if (mode === "pan") {
                   const view = scroller.current;
                   if (!view || event.pointerType === "touch") return;
@@ -185,7 +190,11 @@ export function ImageMaskPreview({ source, dimensions, initialMask, name, zoom, 
               }}
               onPointerMove={track} onPointerUp={(event) => finish(event)}
               onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
-              onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }} />
+              onPointerLeave={() => { if (cursor.current) cursor.current.hidden = true; }}>
+            <canvas ref={canvas} role="img" aria-label={`Player image preview, ${name}`} width={width} height={height}
+              className="pointer-events-none block size-full max-w-none" style={{ clipPath: cropActive ? undefined : cropClipPath(crop) }} />
+            {cropActive && <ImageCropOverlay crop={crop} dimensions={dimensions} interactive={interactive && mode === "crop"}
+              onDrawing={onDrawing} onChange={onCropChange} />}
             {canDraw && <span ref={cursor} hidden aria-hidden="true"
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white shadow-[0_0_0_1px_black]"
               style={{ width: `${brush.size / dimensions.width * 100}%`, height: `${brush.size / dimensions.height * 100}%` }} />}

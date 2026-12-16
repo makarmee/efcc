@@ -8,6 +8,7 @@ export type MaskTile = CardDimensions & BrushPoint & { id: number };
 type TileChange = { tile: MaskTile; before: Uint8Array; after?: Uint8Array };
 type StrokeTile = { tile: MaskTile; before: Uint8Array; coverage: Uint8Array; changed: boolean };
 type Stroke = { mode: BrushMode; brush: BrushSettings; last: BrushPoint; tiles: Map<number, StrokeTile> };
+type HistoryStep = { undo: () => void; redo: () => void; bytes: number };
 
 export const MASK_TILE_SIDE = 64;
 const MAX_HISTORY_BYTES = 24 * 1024 * 1024;
@@ -24,8 +25,9 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
   });
   const dirty = new Set<MaskTile>(initial ? tiles : []);
   let active: Stroke | undefined;
-  let history: { changes: TileChange[]; bytes: number }[] = [];
+  let history: HistoryStep[] = [];
   let cursor = 0;
+  let revision: symbol | undefined;
 
   function copy(tile: MaskTile) {
     const data = new Uint8Array(tile.width * tile.height);
@@ -45,14 +47,30 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
     dirty.add(tile);
   }
 
-  function record(changes: TileChange[]) {
-    if (!changes.length) return false;
+  function record(step: HistoryStep) {
     history = history.slice(0, cursor);
-    history.push({ changes, bytes: changes.reduce((sum, change) => sum + change.before.length + (change.after?.length ?? 0), 0) });
+    history.push(step);
     let bytes = history.reduce((sum, step) => sum + step.bytes, 0);
     while (history.length > MAX_HISTORY_STEPS || bytes > MAX_HISTORY_BYTES) bytes -= history.shift()!.bytes;
     cursor = history.length;
-    return true;
+  }
+
+  function recordTiles(changes: TileChange[]) {
+    if (!changes.length) return;
+    const previous = revision;
+    const next = Symbol();
+    revision = next;
+    record({
+      bytes: changes.reduce((sum, change) => sum + change.before.length + (change.after?.length ?? 0), 0),
+      undo: () => {
+        for (const { tile, before } of changes) write(tile, before);
+        revision = previous;
+      },
+      redo: () => {
+        for (const { tile, after } of changes) write(tile, after);
+        revision = next;
+      },
+    });
   }
 
   function segment(stroke: Stroke, from: BrushPoint, to: BrushPoint) {
@@ -131,6 +149,7 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
     },
     get canUndo() { return cursor > 0; },
     get canRedo() { return cursor < history.length; },
+    get modified() { return revision !== undefined; },
     begin(point: BrushPoint, mode: BrushMode, brush: BrushSettings) {
       active = { mode, brush: { ...brush }, last: point, tiles: new Map() };
       segment(active, point, point);
@@ -145,15 +164,15 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
         else changes.push({ tile, before, after: copy(tile) });
       }
       active = undefined;
-      record(changes);
+      recordTiles(changes);
     },
     undo() {
       if (active || cursor === 0) return;
-      for (const { tile, before } of history[--cursor].changes) write(tile, before);
+      history[--cursor].undo();
     },
     redo() {
       if (active || cursor === history.length) return;
-      for (const { tile, after } of history[cursor++].changes) write(tile, after);
+      history[cursor++].redo();
     },
     reset() {
       if (active) return;
@@ -164,7 +183,10 @@ export function createBrushMask({ width, height }: CardDimensions, initial?: Uin
         write(tile);
         changes.push({ tile, before });
       }
-      record(changes);
+      recordTiles(changes);
+    },
+    recordEdit(undo: () => void, redo: () => void) {
+      if (!active) record({ undo, redo, bytes: 0 });
     },
   };
 }

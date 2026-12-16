@@ -2,7 +2,7 @@ import type { EditorStore } from "../../stores/editor-store.mts";
 import { getHistoryAssetIds, type HistoryAssetPolicy } from "../../stores/editor-history.mts";
 import type { CardDimensions } from "../cards/card-rules.mts";
 import type { EditorState } from "../cards/editor-state.mts";
-import { imageAssetIds, type PlayerImage } from "../cards/player-image.mts";
+import { imageAssetIds, type ImageCrop, type PlayerImage } from "../cards/player-image.mts";
 import { ALPHA_MASK_MIME_TYPE } from "./alpha-mask.mts";
 import { createMaskedImageResource, decodeImageResource, dimensionsMatch, preparePlayerImage, type ImageResource } from "./browser-image.mts";
 import { inspectPlayerImage, MAX_PLAYER_IMAGE_BYTES, type PlayerImageMimeType } from "./player-image-file.mts";
@@ -372,13 +372,14 @@ export function createEditorImageRuntime(store: EditorStore, loaders: {
     }
   }
 
-  function applyMask(layer: PlayerImage, epoch: number, blob?: Blob) {
+  function applyImageEdits(layer: PlayerImage, epoch: number, { crop, mask }: { crop?: ImageCrop; mask?: { blob?: Blob } }) {
     const state = store.getState();
     const source = entries.get(layer.assetId);
     if (!connected || epoch !== store.getProjectEpoch() || state.ui.pendingTransition
       || state.project.images.find(({ id }) => id === layer.id) !== layer || source?.status !== "ready") {
       throw new Error("The image layer changed while editing. Close the editor and reopen the layer.");
     }
+    const blob = mask?.blob;
     const id = blob && `mask-${assetSuffix()}`;
     if (id && blob) {
       if (blob.type !== ALPHA_MASK_MIME_TYPE || !blob.size || blob.size > MAX_PLAYER_IMAGE_BYTES) {
@@ -387,10 +388,10 @@ export function createEditorImageRuntime(store: EditorStore, loaders: {
       entries.set(id, { id, name: source.name, mimeType: ALPHA_MASK_MIME_TYPE, dimensions: source.dimensions,
         blob, sourceId: source.id, status: "retained" });
     }
-    const result = state.actions.setImageMask(layer.id, id);
+    const result = state.actions.setImageEdits(layer.id, { crop, mask: mask ? { id } : undefined });
     if (result.status !== "applied" && result.status !== "noop") {
       if (id) entries.delete(id);
-      throw new Error("message" in result ? result.message : "Could not apply the image mask.");
+      throw new Error("message" in result ? result.message : "Could not apply the image edits.");
     }
   }
 
@@ -408,7 +409,8 @@ export function createEditorImageRuntime(store: EditorStore, loaders: {
     acquireOriginals,
     acquireSave: acquireOriginals,
     restoreSavedProject,
-    applyMask,
+    applyImageEdits,
+    applyMask: (layer: PlayerImage, epoch: number, blob?: Blob) => applyImageEdits(layer, epoch, { mask: { blob } }),
     retry,
     get: (id: string) => entries.get(id),
     getVersion: () => version,

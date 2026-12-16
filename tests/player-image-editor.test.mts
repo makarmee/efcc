@@ -4,9 +4,10 @@ import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
-import { createDefaultImageTransform } from "../src/domain/cards/player-image.mts";
+import { createDefaultImageTransform, fullImageCrop, imageCropSchema } from "../src/domain/cards/player-image.mts";
 import { ALPHA_MASK_MIME_TYPE, encodeAlphaMask, readAlphaMask } from "../src/domain/images/alpha-mask.mts";
 import type { ImageResource } from "../src/domain/images/browser-image.mts";
+import { adjustCrop, getCropShape, setCropShape } from "../src/domain/images/crop-geometry.mts";
 import { createEditorImageRuntime } from "../src/domain/images/editor-image-runtime.mts";
 import {
   cropFromEdges, fitPlayerImage, getCropEdges, getPlayerImageGeometry, getVisibleHitRects, parseTransformNumber,
@@ -145,7 +146,7 @@ test("applied masks keep the original and transform, participate in history, and
   const dispose = runtime.connect();
   const fresh = createEditorStore(catalog);
   const reopened = createEditorImageRuntime(fresh, loaders);
-  const disposeReopened = reopened.connect();
+  let disposeReopened = reopened.connect();
   try {
     await runtime.upload([sourceFile]);
     const initial = store.getState().project.images[0];
@@ -194,6 +195,32 @@ test("applied masks keep the original and transform, participate in history, and
     assert.equal(restored?.status === "ready" && restored.resource.image, maskedImage);
     runtime.applyMask(store.getState().project.images[0], store.getProjectEpoch());
     assert.equal(store.getState().project.images[0].maskId, undefined);
+
+    const before = store.getState().project.images[0];
+    const crop = { x: 0.125, y: 0.125, width: 0.75, height: 0.5, shape: "ellipse" } as const;
+    const count = store.selectors.undoCount(store.getState());
+    runtime.applyImageEdits(before, store.getProjectEpoch(), { crop, mask: { blob } });
+    const combined = store.getState().project;
+    const [cropped] = combined.images;
+    assert.deepEqual(cropped.transform, { ...before.transform, crop });
+    assert.equal(cropped.id, before.id);
+    assert.equal(cropped.assetId, before.assetId);
+    assert.ok(cropped.maskId);
+    assert.equal(store.selectors.undoCount(store.getState()), count + 1);
+    store.getState().actions.undo();
+    assert.deepEqual(store.getState().project.images[0], before);
+    store.getState().actions.redo();
+    assert.deepEqual(store.getState().project.images[0], cropped);
+    const combinedLease = runtime.acquireSave(combined);
+    try {
+      disposeReopened();
+      disposeReopened = reopened.connect();
+      assert.equal(await reopened.restoreSavedProject(structuredClone(combined), combinedLease.assets, () => true), true);
+      assert.deepEqual(fresh.getState().project.images[0], cropped);
+      assert.equal(reopened.get(before.assetId)?.blob, sourceFile);
+    } finally {
+      combinedLease.release();
+    }
   } finally {
     dispose();
     disposeReopened();
@@ -387,4 +414,26 @@ test("crop and flip keep the uncropped image pivot and clip hit regions in norma
   assert.equal(parseTransformNumber("-24.5"), -24.5);
   assert.equal(parseTransformNumber("4e2"), 400);
   assert.equal(parseTransformNumber("-"), undefined);
+});
+
+test("advanced crop geometry keeps circles square in source pixels and allows independent ellipse resizing", () => {
+  assert.equal(getCropShape(imageCropSchema.parse(fullImageCrop)), "rectangle");
+  const circle = setCropShape(fullImageCrop, "circle", dimensions);
+  assert.deepEqual(circle, { shape: "circle", x: 0, y: 0.25, width: 1, height: 0.5 });
+  const smaller = adjustCrop(circle, dimensions, { x: -0.4, y: -0.2 }, { x: 1, y: 1 });
+  assert.equal(smaller.width * dimensions.width, smaller.height * dimensions.height);
+  assert.equal(smaller.x, circle.x);
+  assert.equal(smaller.y, circle.y);
+  const corner = adjustCrop(smaller, dimensions, { x: -1, y: 1 });
+  assert.equal(corner.x, 0);
+  assert.equal(corner.y + corner.height, 1);
+  const bounded = adjustCrop(corner, dimensions, { x: 1, y: -1 }, { x: 1, y: -1 });
+  assert.equal(bounded.width * dimensions.width, bounded.height * dimensions.height);
+  assert.equal(bounded.y + bounded.height, 1);
+  assert.ok(imageCropSchema.safeParse(bounded).success);
+
+  const ellipse = setCropShape(smaller, "ellipse", dimensions);
+  const wider = adjustCrop(ellipse, dimensions, { x: 0.25, y: 0 }, { x: 1, y: 1 });
+  assert.equal(wider.width, ellipse.width + 0.25);
+  assert.equal(wider.height, ellipse.height);
 });
