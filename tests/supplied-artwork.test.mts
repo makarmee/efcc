@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { getPreviewLayers, fitTeamMark } from "../src/components/preview/preview-model.mts";
+import { getArtworkThumbnail, getPreviewArtworkPath } from "../src/components/preview/preview-artwork.mts";
 import { cardFontFamily, prepareCardFonts, usesCardFontFallback } from "../src/components/preview/rendering-assets.mts";
 import { templateCatalogSchema } from "../src/domain/cards/catalog.mts";
 import { developmentCatalog } from "../src/domain/cards/fixtures/development-catalog.mts";
@@ -21,6 +22,22 @@ const epic = templates.find(({ id }) => id === "supplied-epic-27")!;
 const bigTime = templates.find(({ id }) => id === "supplied-big-time-24")!;
 const teamCatalog = developmentTeams;
 const publicFile = (url: string) => new URL(`../public${url}`, import.meta.url);
+
+test("the active artwork gallery has versioned thumbnails and previews retain the original at larger sizes", () => {
+  const assets = [...templates.filter(({ archived }) => !archived).map(({ background }) => background.path),
+    ...frames.map(({ asset }) => asset.path).filter((path) => path.startsWith("/frames/"))];
+  for (const original of assets) {
+    const thumbnail = getArtworkThumbnail(original);
+    assert.ok(thumbnail, original);
+    const data = readFileSync(publicFile(thumbnail));
+    const hash = createHash("sha256").update(data).digest("hex").slice(0, 12);
+    assert.ok(thumbnail.endsWith(`-thumb-${hash}.webp`), original);
+    assert.ok(data.length <= readFileSync(publicFile(original)).length, original);
+  }
+  const background = "/backgrounds/epic1.png";
+  assert.match(getPreviewArtworkPath(background, 640), /^\/preview-art\//);
+  assert.equal(getPreviewArtworkPath(background, 641), background);
+});
 
 test("the supplied catalog validates across all four types and preserves independent frame and background identities", () => {
   assert.equal(templates.length, 39);

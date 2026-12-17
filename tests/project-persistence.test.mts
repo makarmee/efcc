@@ -43,6 +43,7 @@ function setup(overrides: {
   read?: ProjectStorage["read"];
   write?: ProjectStorage["write"];
   open?: () => Promise<ProjectStorage>;
+  onRestoreSnapshot?: (snapshot: unknown) => void;
   prepareProject?: (snapshot: unknown) => Promise<void> | undefined;
 } = {}) {
   const store = createEditorStore(catalog);
@@ -76,7 +77,10 @@ function setup(overrides: {
       store.getState().actions.replaceProject(project);
       return true;
     },
-  }, { time, open: overrides.open ?? (async () => db), prepareProject: overrides.prepareProject });
+  }, {
+    time, open: overrides.open ?? (async () => db),
+    onRestoreSnapshot: overrides.onRestoreSnapshot, prepareProject: overrides.prepareProject,
+  });
   return { store, save, time, writes, images, actions: store.getState().actions, setupDb: db,
     saved: () => saved, leases: () => leases, closed: () => closed };
 }
@@ -132,6 +136,7 @@ test("a deferred team catalog can be retried without replacing the saved card", 
   const record = makeRecord(snapshot);
   const revision = recordRevision(record);
   let attempts = 0;
+  let artworkSnapshot: unknown;
   const session = setup({
     async read(parse) {
       const project = parse(snapshot);
@@ -139,8 +144,11 @@ test("a deferred team catalog can be retried without replacing the saved card", 
         revision, assets: [], problem: new PersistenceError("invalid", "The saved team is missing."),
       };
     },
+    onRestoreSnapshot(snapshot) { artworkSnapshot = snapshot; },
     async prepareProject(unrecognized) {
       assert.equal(unrecognized, snapshot);
+      assert.equal(artworkSnapshot, snapshot);
+      assert.notEqual(session.store.getState().project, snapshot);
       if (++attempts === 1) throw new Error("The catalog is offline.");
       session.store.teams.setLocalClubs([{
         kind: "club", id: team.clubId, name: "Deferred Club", association: { code: "test", name: "Test" },

@@ -58,7 +58,7 @@ async function main() {
     if (!element || element.disabled) throw Error("Missing button " + name);
     element.click();
   },name,scope);
-  const resize = (width,height,mobile) => send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile});
+  const resize = (width,height,mobile,deviceScaleFactor=1) => send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor,mobile});
   async function moveRadioRight(value) {
     await run(value => document.querySelector(`[data-card-configuration] input[value="${value}"]`).focus(),value);
     const key = {key:"ArrowRight",code:"ArrowRight",windowsVirtualKeyCode:39};
@@ -236,7 +236,8 @@ async function main() {
       await selectType(type);
       mobile.push(await inspectGallery(type));
     }
-    await resize(1440,1650,false);
+    // Use original-resolution artwork in the live canvas for the export pixel comparison.
+    await resize(1440,1650,false,2);
     await waitFor(()=>Boolean(document.querySelector("aside details")));
     await selectType("epic");
     await run(()=>[...document.querySelectorAll("aside details")].find(d=>d.querySelector("summary").textContent.trim()==="Player Images").open=true);

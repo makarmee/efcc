@@ -32,7 +32,12 @@ function failureMessage(error: unknown, fallback: string) {
 export function createAutoSave(
   store: EditorStore,
   runtime: Pick<EditorImageRuntime, "acquireSave" | "restoreSavedProject">,
-  dependencies: { open?: OpenStorage; time?: typeof clock; prepareProject?: (snapshot: unknown) => Promise<void> | undefined } = {},
+  dependencies: {
+    open?: OpenStorage;
+    time?: typeof clock;
+    onRestoreSnapshot?: (snapshot: unknown) => void;
+    prepareProject?: (snapshot: unknown) => Promise<void> | undefined;
+  } = {},
 ) {
   const open = dependencies.open ?? openProjectStorage;
   const time = dependencies.time ?? clock;
@@ -145,6 +150,9 @@ export function createAutoSave(
       if (!current()) return;
       let unrecognized: unknown;
       read = await db.read((snapshot) => {
+        if (current() && store.getState().project === initial && store.getProjectEpoch() === epoch) {
+          dependencies.onRestoreSnapshot?.(snapshot);
+        }
         const project = store.parseProject(snapshot);
         if (!project) unrecognized = snapshot;
         return project;

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { TemplateCatalog } from "../../domain/cards/catalog.mts";
+import { cardSelectionSchema, getSelectionIssue, resolveSelectedFrame, resolveTemplate } from "../../domain/cards/registry.mts";
 import type { TeamCatalog } from "../../domain/cards/team-catalog.mts";
+import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { teamSelectionSchema } from "../../domain/cards/player.mts";
 import { createEditorImageRuntime } from "../../domain/images/editor-image-runtime.mts";
 import { createAutoSave } from "../../domain/persistence/auto-save.mts";
@@ -21,6 +23,7 @@ export function EditorSession({ catalog, teamCatalog, localClubsEnabled }: {
 }) {
   const [store] = useState(() => createEditorStore(catalog, teamCatalog));
   const [runtime] = useState(() => createEditorImageRuntime(store));
+  const [restoringArtwork, setRestoringArtwork] = useState<{ template: CardTemplate; frame: CardFrame }>();
   const [loadClubs] = useState(() => {
     if (!localClubsEnabled) return undefined;
     let request: Promise<void> | undefined;
@@ -30,6 +33,16 @@ export function EditorSession({ catalog, teamCatalog, localClubsEnabled }: {
       .catch((error: unknown) => { request = undefined; throw error; });
   });
   const [save] = useState(() => createAutoSave(store, runtime, {
+    onRestoreSnapshot(snapshot) {
+      if (!snapshot || typeof snapshot !== "object" || !("selection" in snapshot)) return;
+      const parsed = cardSelectionSchema.safeParse(snapshot.selection);
+      if (!parsed.success || getSelectionIssue(catalog, parsed.data)) return;
+      const { templateId, frameId } = parsed.data;
+      if (!templateId || !frameId) return;
+      const template = resolveTemplate(catalog, templateId);
+      const frame = resolveSelectedFrame(catalog, templateId, frameId);
+      if (template && frame) setRestoringArtwork({ template, frame });
+    },
     prepareProject(snapshot) {
       if (!loadClubs || !snapshot || typeof snapshot !== "object" || !("team" in snapshot)) return;
       const team = teamSelectionSchema.safeParse(snapshot.team);
@@ -81,7 +94,8 @@ export function EditorSession({ catalog, teamCatalog, localClubsEnabled }: {
           <EditorHeader restoring={restoring} saveBeforeLeaving={save.flushBeforeLeaving} />
           <PersistenceStatus status={status} save={save} />
           <main inert={restoring} aria-busy={restoring} className="grid min-w-0 lg:min-h-0 lg:flex-1 lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-            <PreviewWorkspace onEditImage={editImage} restoring={restoring} onArtworkSettled={showGallery} />
+            <PreviewWorkspace onEditImage={editImage} restoring={restoring} restoringArtwork={restoringArtwork}
+              onArtworkSettled={showGallery} />
             <EditorSidebar catalog={catalog} editingImage={editingImage} onEditImage={editImage}
               onCloseImage={closeImageEditor} loadClubs={loadClubs} galleryReady={galleryReady} />
           </main>

@@ -1,6 +1,7 @@
 import { Focus, LayoutTemplate, LoaderCircle, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { memo, useEffect, useRef, useState } from "react";
+import type { CardFrame, CardTemplate } from "../../domain/cards/template.mts";
 import { useEditorStore, useEditorStoreApi } from "../../stores/editor-store-provider.mts";
 import { ControlTooltip } from "../ui/control-tooltip";
 import { getPreviewArtworkPath } from "./preview-artwork.mts";
@@ -18,9 +19,10 @@ const CardCanvas = dynamic(() => import("./card-canvas"), {
 
 const zoomButton = "ui-button ui-tooltip-anchor min-w-11 border-0 p-0 text-muted";
 
-export const PreviewWorkspace = memo(function PreviewWorkspace({ onEditImage, restoring, onArtworkSettled }: {
+export const PreviewWorkspace = memo(function PreviewWorkspace({ onEditImage, restoring, restoringArtwork, onArtworkSettled }: {
   onEditImage: (id: string, trigger: HTMLButtonElement) => void;
   restoring: boolean;
+  restoringArtwork?: { template: CardTemplate; frame: CardFrame };
   onArtworkSettled: () => void;
 }) {
   const store = useEditorStoreApi();
@@ -46,30 +48,33 @@ export const PreviewWorkspace = memo(function PreviewWorkspace({ onEditImage, re
   const dimensions = template?.dimensions;
   const scale = dimensions ? getPreviewScale(bounds, dimensions, zoom) : 0;
   const ready = Boolean(template && frame);
-  const renderedWidth = dimensions && scale > 0 ? Math.ceil(dimensions.width * scale * window.devicePixelRatio) : 0;
-  const hasViewport = renderedWidth > 0;
-  const backgroundPath = template && getPreviewArtworkPath(template.background.path, renderedWidth);
-  const framePath = frame && getPreviewArtworkPath(frame.asset.path, renderedWidth);
+  const artworkTemplate = restoring ? restoringArtwork?.template : template;
+  const artworkFrame = restoring ? restoringArtwork?.frame : frame;
+  const artworkDimensions = artworkTemplate?.dimensions;
+  const artworkScale = artworkDimensions ? getPreviewScale(bounds, artworkDimensions, restoring ? FIT_ZOOM : zoom) : 0;
+  const renderedWidth = artworkDimensions && artworkScale > 0
+    ? Math.ceil(artworkDimensions.width * artworkScale * window.devicePixelRatio) : 0;
+  const backgroundPath = renderedWidth && artworkTemplate ? getPreviewArtworkPath(artworkTemplate.background.path, renderedWidth) : undefined;
+  const framePath = renderedWidth && artworkFrame ? getPreviewArtworkPath(artworkFrame.asset.path, renderedWidth) : undefined;
 
   useEffect(() => {
-    if (restoring) return;
-    if (!template || !frame) {
-      onArtworkSettled();
+    if (!artworkTemplate || !artworkFrame) {
+      if (!restoring) onArtworkSettled();
       return;
     }
-    if (!backgroundPath || !framePath || !hasViewport) return;
+    if (!backgroundPath || !framePath) return;
     let current = true;
-    const stars = getSeparateStars(template, frame)?.asset.path;
+    const stars = getSeparateStars(artworkTemplate, artworkFrame)?.asset.path;
     const requests = [
-      loadPreviewCardArtwork(backgroundPath, template.background.path),
-      loadPreviewCardArtwork(framePath, frame.asset.path),
+      loadPreviewCardArtwork(backgroundPath, artworkTemplate.background.path),
+      loadPreviewCardArtwork(framePath, artworkFrame.asset.path),
       ...(stars ? [loadPreviewCardArtwork(stars, stars)] : []),
     ];
     void Promise.allSettled(requests).then(() => {
-      if (current) onArtworkSettled();
+      if (current && !restoring) onArtworkSettled();
     });
     return () => { current = false; };
-  }, [restoring, template, frame, backgroundPath, framePath, hasViewport, onArtworkSettled]);
+  }, [restoring, artworkTemplate, artworkFrame, backgroundPath, framePath, onArtworkSettled]);
 
   useEffect(() => {
     if (restoring || !template || !frame) return;

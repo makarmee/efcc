@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { CardDimensions } from "../../domain/cards/card-rules.mts";
 import type { AssetReference } from "../../domain/cards/template.mts";
+import { getArtworkThumbnail } from "../preview/preview-artwork.mts";
 import { getThumbnailSources } from "./card-configuration-model.mts";
 
 export function AssetThumbnail({ asset, thumbnail, dimensions, description, transparent = false, eager = false, galleryCard = false, enabled = true, selected = false }: {
@@ -16,7 +17,7 @@ export function AssetThumbnail({ asset, thumbnail, dimensions, description, tran
   enabled?: boolean;
   selected?: boolean;
 }) {
-  const sources = getThumbnailSources(asset.path, thumbnail?.path);
+  const sources = getThumbnailSources(asset.path, thumbnail?.path ?? getArtworkThumbnail(asset.path));
   return (
     <div className={`grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-md border border-border/35 bg-background
       ${galleryCard ? "aspect-[12/17] w-full" : "h-28"} ${transparent ? "asset-checkerboard" : ""}`}>

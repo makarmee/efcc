@@ -1,6 +1,10 @@
 {
+  "/backgrounds/bigtime1.png": {
+    "thumbnail": "/preview-art/backgrounds-bigtime1-thumb-904160fc3ddf.webp"
+  },
   "/backgrounds/bigtime10.png": {
-    "path": "/preview-art/backgrounds-bigtime10-be9aae8f566a.webp",
+    "thumbnail": "/preview-art/backgrounds-bigtime10-thumb-39c840b6ded2.webp",
+    "path": "/preview-art/backgrounds-bigtime10-49afccfd0b31.webp",
     "width": 640,
     "original": {
       "width": 1055,
@@ -8,7 +12,8 @@
     }
   },
   "/backgrounds/bigtime11.png": {
-    "path": "/preview-art/backgrounds-bigtime11-b98033bf65be.webp",
+    "thumbnail": "/preview-art/backgrounds-bigtime11-thumb-3deb44928049.webp",
+    "path": "/preview-art/backgrounds-bigtime11-1eb0f8fc8e6b.webp",
     "width": 640,
     "original": {
       "width": 1055,
@@ -16,15 +21,38 @@
     }
   },
   "/backgrounds/bigtime2.png": {
-    "path": "/preview-art/backgrounds-bigtime2-7b3e814245ce.webp",
+    "thumbnail": "/preview-art/backgrounds-bigtime2-thumb-32b6b6159654.webp",
+    "path": "/preview-art/backgrounds-bigtime2-1d7b4f9c2abd.webp",
     "width": 640,
     "original": {
       "width": 1088,
       "height": 1536
     }
   },
+  "/backgrounds/bigtime3.webp": {
+    "thumbnail": "/preview-art/backgrounds-bigtime3-thumb-55fbc7940776.webp"
+  },
+  "/backgrounds/bigtime4.webp": {
+    "thumbnail": "/preview-art/backgrounds-bigtime4-thumb-273111a108ed.webp"
+  },
+  "/backgrounds/bigtime5.jpg": {
+    "thumbnail": "/preview-art/backgrounds-bigtime5-thumb-713b5767e690.webp",
+    "path": "/preview-art/backgrounds-bigtime5-06634a472a7f.webp",
+    "width": 640,
+    "original": {
+      "width": 1300,
+      "height": 1834
+    }
+  },
+  "/backgrounds/bigtime6.webp": {
+    "thumbnail": "/preview-art/backgrounds-bigtime6-thumb-225553fa76b3.webp"
+  },
+  "/backgrounds/bigtime7.jpg": {
+    "thumbnail": "/preview-art/backgrounds-bigtime7-thumb-88272b2cfb9f.webp"
+  },
   "/backgrounds/bigtime8.png": {
-    "path": "/preview-art/backgrounds-bigtime8-1ded0ac10003.webp",
+    "thumbnail": "/preview-art/backgrounds-bigtime8-thumb-1e49dffe411b.webp",
+    "path": "/preview-art/backgrounds-bigtime8-48c95fc5bb46.webp",
     "width": 640,
     "original": {
       "width": 1088,
@@ -32,7 +60,8 @@
     }
   },
   "/backgrounds/bigtime9.png": {
-    "path": "/preview-art/backgrounds-bigtime9-1055c845ead3.webp",
+    "thumbnail": "/preview-art/backgrounds-bigtime9-thumb-6eb00d629180.webp",
+    "path": "/preview-art/backgrounds-bigtime9-d64a43f46e53.webp",
     "width": 640,
     "original": {
       "width": 1055,
@@ -40,7 +69,8 @@
     }
   },
   "/backgrounds/epic1.png": {
-    "path": "/preview-art/backgrounds-epic1-15902ef2ca69.webp",
+    "thumbnail": "/preview-art/backgrounds-epic1-thumb-3d045fc157c3.webp",
+    "path": "/preview-art/backgrounds-epic1-a4189262edb3.webp",
     "width": 640,
     "original": {
       "width": 1089,
@@ -48,7 +78,8 @@
     }
   },
   "/backgrounds/epic2.png": {
-    "path": "/preview-art/backgrounds-epic2-fe6bbff649af.webp",
+    "thumbnail": "/preview-art/backgrounds-epic2-thumb-d9532f9ed138.webp",
+    "path": "/preview-art/backgrounds-epic2-36a90ac4b353.webp",
     "width": 640,
     "original": {
       "width": 1089,
@@ -56,15 +87,53 @@
     }
   },
   "/backgrounds/epic3.png": {
-    "path": "/preview-art/backgrounds-epic3-46a49f1eddf3.webp",
+    "thumbnail": "/preview-art/backgrounds-epic3-thumb-8b27f7d5ff52.webp",
+    "path": "/preview-art/backgrounds-epic3-69e787ce5451.webp",
     "width": 640,
     "original": {
       "width": 1085,
       "height": 1536
     }
   },
+  "/backgrounds/epic4.webp": {
+    "thumbnail": "/preview-art/backgrounds-epic4-thumb-d9b8d2203e3f.webp"
+  },
+  "/backgrounds/epic5.jpg": {
+    "thumbnail": "/preview-art/backgrounds-epic5-thumb-120af605debf.webp",
+    "path": "/preview-art/backgrounds-epic5-04c83802c56e.webp",
+    "width": 640,
+    "original": {
+      "width": 2888,
+      "height": 4096
+    }
+  },
+  "/backgrounds/highight4.webp": {
+    "thumbnail": "/preview-art/backgrounds-highight4-thumb-3bf3598c15c2.webp"
+  },
+  "/backgrounds/highlight1.jpg": {
+    "thumbnail": "/preview-art/backgrounds-highlight1-thumb-fbb25024f2a3.webp"
+  },
+  "/backgrounds/highlight2.png": {
+    "thumbnail": "/preview-art/backgrounds-highlight2-thumb-fa0debd35e9c.webp"
+  },
+  "/backgrounds/highlight3.webp": {
+    "thumbnail": "/preview-art/backgrounds-highlight3-thumb-2964e1923f6f.webp"
+  },
+  "/backgrounds/highlight5.webp": {
+    "thumbnail": "/preview-art/backgrounds-highlight5-thumb-8e122a8ab73b.webp"
+  },
+  "/backgrounds/highlight7.webp": {
+    "thumbnail": "/preview-art/backgrounds-highlight7-thumb-5b2c9ba54d9e.webp"
+  },
+  "/backgrounds/highlight8.webp": {
+    "thumbnail": "/preview-art/backgrounds-highlight8-thumb-2db3bac5ab24.webp"
+  },
+  "/backgrounds/showtime1 (1).webp": {
+    "thumbnail": "/preview-art/backgrounds-showtime1-1--thumb-44b9c8275a1e.webp"
+  },
   "/backgrounds/showtime2.jpeg": {
-    "path": "/preview-art/backgrounds-showtime2-ebe5dea5b474.webp",
+    "thumbnail": "/preview-art/backgrounds-showtime2-thumb-ce2426fd5e1e.webp",
+    "path": "/preview-art/backgrounds-showtime2-b2da11fe3d29.webp",
     "width": 640,
     "original": {
       "width": 2149,
@@ -72,14 +141,22 @@
     }
   },
   "/backgrounds/showtime3.png": {
-    "path": "/preview-art/backgrounds-showtime3-be86b83ca49b.webp",
+    "thumbnail": "/preview-art/backgrounds-showtime3-thumb-53496ed8d5f2.webp",
+    "path": "/preview-art/backgrounds-showtime3-99846b343347.webp",
     "width": 640,
     "original": {
       "width": 1090,
       "height": 1536
     }
   },
+  "/backgrounds/showtime4.png": {
+    "thumbnail": "/preview-art/backgrounds-showtime4-thumb-aa0b3f377684.webp"
+  },
+  "/backgrounds/showtime5.webp": {
+    "thumbnail": "/preview-art/backgrounds-showtime5-thumb-521394965af9.webp"
+  },
   "/frames/epic_lime_blue_blue.png": {
+    "thumbnail": "/preview-art/frames-epic-lime-blue-blue-thumb-0690205c35b0.webp",
     "path": "/preview-art/frames-epic-lime-blue-blue-fe56ed2fb30d.webp",
     "width": 640,
     "original": {
@@ -88,6 +165,7 @@
     }
   },
   "/frames/epic_lime_blue_orange.png": {
+    "thumbnail": "/preview-art/frames-epic-lime-blue-orange-thumb-71c8a046fc1b.webp",
     "path": "/preview-art/frames-epic-lime-blue-orange-758e345ad7bb.webp",
     "width": 640,
     "original": {
@@ -96,6 +174,7 @@
     }
   },
   "/frames/epic_lime_blue_yellow.png": {
+    "thumbnail": "/preview-art/frames-epic-lime-blue-yellow-thumb-75bc9b288db4.webp",
     "path": "/preview-art/frames-epic-lime-blue-yellow-e8b273178d23.webp",
     "width": 640,
     "original": {
@@ -104,6 +183,7 @@
     }
   },
   "/frames/epic_single_blue.png": {
+    "thumbnail": "/preview-art/frames-epic-single-blue-thumb-73c6e2742c26.webp",
     "path": "/preview-art/frames-epic-single-blue-8c023e1d298f.webp",
     "width": 640,
     "original": {
@@ -111,7 +191,11 @@
       "height": 1490
     }
   },
+  "/frames/highlight.png": {
+    "thumbnail": "/preview-art/frames-highlight-thumb-a513d448a892.webp"
+  },
   "/frames/highlight_single_blue.png": {
+    "thumbnail": "/preview-art/frames-highlight-single-blue-thumb-bc525ad959b4.webp",
     "path": "/preview-art/frames-highlight-single-blue-0105340d00af.webp",
     "width": 640,
     "original": {
@@ -120,6 +204,7 @@
     }
   },
   "/frames/showtime_blue_blue.png": {
+    "thumbnail": "/preview-art/frames-showtime-blue-blue-thumb-9a5dd1da4b5d.webp",
     "path": "/preview-art/frames-showtime-blue-blue-1a8d5d557981.webp",
     "width": 640,
     "original": {
@@ -128,6 +213,7 @@
     }
   },
   "/frames/showtime_blue_orange.png": {
+    "thumbnail": "/preview-art/frames-showtime-blue-orange-thumb-0972c546fddd.webp",
     "path": "/preview-art/frames-showtime-blue-orange-5e77936ff5a1.webp",
     "width": 640,
     "original": {
@@ -136,6 +222,7 @@
     }
   },
   "/frames/showtime_blue_yellow.png": {
+    "thumbnail": "/preview-art/frames-showtime-blue-yellow-thumb-4f7716ff5b9f.webp",
     "path": "/preview-art/frames-showtime-blue-yellow-43d083741b16.webp",
     "width": 640,
     "original": {
