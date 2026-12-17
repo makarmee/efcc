@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1
+## v1.1.0
 
 ### Added
 
@@ -10,14 +10,15 @@
 
 ### Changed
 
+- Desktop and mobile share the Card, Player, Team, Images, and Text tabs. The desktop tab bar stays visible while the settings panel scrolls.
 - The card canvas uses effective visible image bounds for selection, resizing, and rotation. Transformation controls use a compact, whole-number grid and retain internal precision.
 - The image editor keeps action and preview controls in one desktop toolbar and two mobile rows. The site and illustrated Help guide reflect the current editor.
 
 ### Improved
 
-- Gallery thumbnails and size-appropriate card previews reduce artwork transfer. PNG export still uses the original artwork.
+- Prebuilt gallery thumbnails and size-appropriate card previews reduce artwork transfer. Saved background and frame artwork can start loading while portraits are restored. PNG export still uses the original artwork.
 - The advanced image editor, AI assets, and full club catalog load when needed. The selected card artwork and required fonts can load in parallel.
-- In simulated throttled-browser runs, editor startup transfer fell from **9.39 MB to 1.64 MB** across the two optimization phases. In the latest phase, median canvas readiness fell from **23.18 seconds to 9.33 seconds**. These measurements describe the local test setup. Real-world performance varies. [Performance audit](docs/performance-v1.1.md)
+- In the documented local throttled-browser audit, editor startup transfer fell from **9.39 MB to 1.64 MB** across two optimization phases. In the second phase, median canvas readiness fell from **23.18 seconds to 9.33 seconds**. Real-world performance varies. [Performance audit](docs/performance-v1.1.md)
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-# EFCC v1.1 — eFootball Card Creator
+# EFCC v1.1.0 — eFootball Card Creator
 
 EFCC is a free, unofficial browser editor for creating custom football player cards. It was developed by Mahdi. [Developer profile](https://github.com/makarmee)
 
@@ -34,7 +34,7 @@ Open [the homepage](http://localhost:3000/) or [go straight to the editor](http:
 
 Choose a card style and enter the player details. Pick a club crest or national flag. Add a portrait and select its pencil button to edit it. Select **Export** to download the PNG. [Editor workflow](docs/editor-ui.md)
 
-The image editor has one toolbar on desktop and two stacked rows on mobile. The main editor puts configuration tabs below the preview on mobile. The advanced image editor loads when opened, and the AI model loads when you request removal. The club catalog loads for club search or when restoring a card that uses an imported club. The preview can use smaller artwork at suitable display sizes. PNG export uses the original card artwork. [Release notes](CHANGELOG.md) · [Performance audit](docs/performance-v1.1.md)
+The Card, Player, Team, Images, and Text tabs sit above the settings panel. On desktop the settings scroll beneath the tabs, and on mobile the tabs sit below the preview. The image editor has one toolbar on desktop and two stacked rows on mobile. The advanced image editor loads when opened, and the AI model loads when you request removal. The club catalog loads for club search or when restoring a card that uses an imported club. The preview can use smaller artwork at suitable display sizes. PNG export uses the original card artwork. [Release notes](CHANGELOG.md) · [Performance audit](docs/performance-v1.1.md)
 
 ## Production configuration
 

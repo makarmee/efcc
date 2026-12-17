@@ -38,9 +38,9 @@ Big Time accepts a draft with no date. Card Configuration shows that a date is r
 | Width | Layout |
 | --- | --- |
 | Below 1024 px | Preview above a tabbed configuration panel. The page scrolls vertically. |
-| 1024 px and above | A 336 px configuration sidebar sits beside the preview workspace. The sidebar and preview can scroll independently. |
+| 1024 px and above | A 336 px configuration sidebar sits beside the preview workspace. The settings and preview can scroll independently, and the tab bar stays above the settings. |
 
-The sidebar opens Card Configuration by default. The mobile tabs are Card, Player, Team, Images, and Text. Arrow keys select adjacent tabs. Home and End select the first and last tabs. The editor keeps the same store across layouts.
+The configuration panel opens the Card tab by default. Both layouts offer Card, Player, Team, Images, and Text. Arrow keys select adjacent tabs. Home and End select the first and last tabs. The editor keeps the active tab when the layout changes.
 
 ## Player Information
 
