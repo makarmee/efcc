@@ -243,8 +243,7 @@ async function main() {
     await capture("editor-desktop-dark");
 
     await run(() => {
-      const summary = [...document.querySelectorAll("aside summary")].find(item => item.textContent.trim() === "Player Images");
-      summary.parentElement.open = true;
+      [...document.querySelectorAll('aside [role="tab"]')].find(item => item.textContent.trim() === "Images").click();
     });
     const { root } = await send("DOM.getDocument", { depth: 0 });
     const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: 'input[type="file"]' });

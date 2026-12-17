@@ -141,8 +141,8 @@ async function main() {
     return first;
   }
 
-  async function openTeamPanel(mobile) {
-    await click(mobile ? 'aside [role="tab"]' : "aside summary", mobile ? "Team" : "Club / National Team");
+  async function openTeamPanel() {
+    await click('aside [role="tab"]', "Team");
   }
 
   async function verifySwitches(mobile) {
@@ -160,7 +160,7 @@ async function main() {
       }));
       assert.equal(results.performance.startup.flagRequests, 0);
     }
-    await openTeamPanel(mobile);
+    await openTeamPanel();
     if (await run(() => [...document.querySelectorAll("aside button")].some(button => button.textContent.trim() === "Clear selection"))) {
       await click("aside button", "Clear selection");
     }
@@ -190,7 +190,7 @@ async function main() {
       await waitFor(() => document.querySelector("[data-save-status]")?.dataset.saveStatus === "saved");
       await send("Page.reload");
       await ready();
-      await openTeamPanel(false);
+      await openTeamPanel();
       await waitFor(() => {
         const team = document.querySelector('[aria-label="Current team"]');
         const crest = team?.querySelector("img");
@@ -318,7 +318,7 @@ async function main() {
     const crestStatus = await run(async () => (await fetch("/assets/clubs/local/club-spain-real-madrid-e7c1d729b4466811.svg")).status);
     assert.equal(crestStatus, fixturesOnly ? 404 : 200);
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
-    await waitFor(() => Boolean(document.querySelector("aside details")));
+    await click('aside [role="tab"]', "Images");
     await run(async () => {
       const main = document.querySelector("main");
       for (let fiber = main[Object.keys(main).find(key => key.startsWith("__reactFiber$"))]; fiber; fiber = fiber.return) {
@@ -345,7 +345,7 @@ async function main() {
     await applyAction("setPlayerName", "World Flag");
     await applyAction("setOverallRating", 105);
     await applyAction("setPlayerPosition", "CF");
-    await openTeamPanel(false);
+    await openTeamPanel();
     for (const [type, flags] of representative) {
       await applyAction("requestSelection", { kind: "card-type", cardType: type });
       if (type === "big-time") await applyAction("setCardDate", "2026-06-23");

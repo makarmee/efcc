@@ -238,9 +238,8 @@ async function main() {
     }
     // Use original-resolution artwork in the live canvas for the export pixel comparison.
     await resize(1440,1650,false,2);
-    await waitFor(()=>Boolean(document.querySelector("aside details")));
     await selectType("epic");
-    await run(()=>[...document.querySelectorAll("aside details")].find(d=>d.querySelector("summary").textContent.trim()==="Player Images").open=true);
+    await button("Images", "aside [role=tab]");
     const documentNode=(await send("DOM.getDocument",{depth:0})).root.nodeId;
     const fileInput=(await send("DOM.querySelector",{nodeId:documentNode,selector:'aside input[type=file]'})).nodeId;
     assert.ok(fileInput);
@@ -250,7 +249,7 @@ async function main() {
     await action("setOverallRating",105);
     await action("setPlayerPosition","CF");
     assert.ok(await run(async()=>{const r=await fetch("/assets/clubs/local/club-england-arsenal-582ac4ca7e52fe78.svg");return r.ok;}));
-    await run(()=>[...document.querySelectorAll("aside details")].find(d=>d.querySelector("summary").textContent.trim()==="Club / National Team").open=true);
+    await button("Team", "aside [role=tab]");
     await button("Browse teams");
     await run(()=>{
       const field=document.querySelector("aside input[type=search]");
@@ -259,6 +258,7 @@ async function main() {
     });
     await waitFor(()=>[...document.querySelectorAll("aside [role=option]")].some(row=>row.textContent.includes("Arsenal") && row.textContent.includes("England")));
     await run(()=>[...document.querySelectorAll("aside [role=option]")].find(row=>row.textContent.includes("Arsenal") && row.textContent.includes("England")).click());
+    await button("Card", "aside [role=tab]");
 
     const exports=[];
     const samples=[
