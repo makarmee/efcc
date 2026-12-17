@@ -56,7 +56,9 @@ The first request loads the U²-Netp model and ONNX Runtime Web from local site 
 
 Opening **Edit Player Image** loads its dialog code. The model and runtime files load only when you select **Remove Background**. The production server allows the browser to cache those files for one day. Use new URLs when replacing the model or runtime binaries with incompatible versions.
 
-The worker reuses its session across requests. Cancellation, a timeout, or a worker error terminates it. After one minute without a request, the editor terminates an idle worker. Fine edges depend on the model and source image. The model license, checksum, runtime license, and download sizes are in the [bundled notices](../public/ai/NOTICE.txt).
+The settings show model download progress when the server provides the file size. They then show runtime download, initialization, and processing as those steps run. The model and runtime downloads can take as long as needed while data continues to arrive. A minute without data ends a stalled transfer. Initialization and processing each have a separate two-minute limit.
+
+The worker reuses its model and session across requests. Cancellation, a timeout, or a worker error terminates it. After one minute without a request, the editor terminates an idle worker. The browser can reuse completed downloads from its HTTP cache when a new worker starts. Fine edges depend on the model and source image. The model license, checksum, runtime license, and download sizes are in the [bundled notices](../public/ai/NOTICE.txt).
 
 ## History and storage
 

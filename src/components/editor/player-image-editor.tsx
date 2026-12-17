@@ -73,6 +73,8 @@ export function PlayerImageEditor({ layer, asset, close }: {
   const busy = !session || drawing || applying || Boolean(effectPreview || aiStage);
   const cropActive = mode === "crop";
   const aiActive = mode === "ai";
+  const modelDownloadPercent = aiStage?.type === "downloading" && aiStage.total
+    ? Math.floor(100 * aiStage.received / aiStage.total) : undefined;
   const hasAiMask = Boolean(session?.mask.ai);
   const activeEffect = mode === "cut" || mode === "fade" ? mode : undefined;
   const visibleEffects = effectPreview ?? bottomEffects;
@@ -185,7 +187,6 @@ export function PlayerImageEditor({ layer, asset, close }: {
     if (busy || pendingInference.current) return;
     const controller = new AbortController();
     pendingInference.current = controller;
-    setAiStage("loading");
     setError("");
     try {
       const alpha = await removeBackground(asset.resource.image, asset.dimensions, controller.signal, setAiStage);
@@ -316,8 +317,15 @@ export function PlayerImageEditor({ layer, asset, close }: {
               {aiStage && <>
                 <p role="status" className="flex items-center gap-2 text-xs text-muted">
                   <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
-                  {aiStage === "loading" ? "Loading background removal model…" : "Removing background…"}
+                  {aiStage.type === "downloading" ? "Downloading background removal model…"
+                    : aiStage.type === "processing" ? "Removing background…"
+                    : aiStage.downloadingRuntime ? "Downloading background removal runtime…" : "Initializing background removal…"}
                 </p>
+                {aiStage.type === "downloading" && <div className="flex items-center gap-2 text-xs text-muted">
+                  <progress aria-label="Model download progress" className="min-w-0 flex-1 accent-primary"
+                    max={100} value={modelDownloadPercent} />
+                  {modelDownloadPercent !== undefined && <span aria-hidden="true">{modelDownloadPercent}%</span>}
+                </div>}
                 <button type="button" className="ui-button" onClick={cancelInference}>Cancel background removal</button>
               </>}
               <div role="group" aria-label="AI mask comparison" className="grid grid-cols-2 gap-1">

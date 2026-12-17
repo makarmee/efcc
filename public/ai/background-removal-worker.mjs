@@ -4,10 +4,12 @@ const side = 320;
 const pixelsPerChannel = side * side;
 const means = [0.485, 0.456, 0.406];
 const deviations = [0.229, 0.224, 0.225];
+const downloadInactivityMs = 60_000;
 
 let runtime;
 let session;
 let backend;
+let modelBytes;
 let running = false;
 
 function preprocess(rgba) {
@@ -33,6 +35,66 @@ function preprocess(rgba) {
 }
 
 class UnclearSubject extends Error {}
+class BackgroundRemovalError extends Error {}
+
+async function downloadAsset(url, label, onProgress) {
+  const controller = new AbortController();
+  let timeout;
+  let reader;
+  function waitForBytes() {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => controller.abort(), downloadInactivityMs);
+  }
+
+  try {
+    waitForBytes();
+    const response = await fetch(url, { mode: "same-origin", signal: controller.signal });
+    if (response.status !== 200 || !response.body) throw new Error("Asset unavailable");
+    waitForBytes();
+    const encoding = response.headers.get("Content-Encoding");
+    const length = Number(response.headers.get("Content-Length"));
+    // The stream contains decoded bytes. A compressed response's length is the wire size.
+    const total = (!encoding || encoding === "identity") && Number.isSafeInteger(length) && length > 0 ? length : undefined;
+    const buffer = total === undefined ? undefined : new Uint8Array(total);
+    const chunks = [];
+    let received = 0;
+    let reportedAt = performance.now();
+    onProgress?.(received, total);
+    reader = response.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value.byteLength) continue;
+      waitForBytes();
+      if (buffer) buffer.set(value, received);
+      else chunks.push(value);
+      received += value.byteLength;
+      const now = performance.now();
+      if (now - reportedAt >= 250 || received === total) {
+        onProgress?.(received, total);
+        reportedAt = now;
+      }
+    }
+    if (!received || (total !== undefined && received !== total)) throw new Error("Incomplete asset");
+    if (buffer) return buffer;
+    const bytes = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bytes;
+  } catch {
+    if (controller.signal.aborted) {
+      throw new BackgroundRemovalError(`The ${label} download stalled. Check your connection and try again.`);
+    }
+    controller.abort();
+    throw new BackgroundRemovalError(`Could not download the ${label}. Check your connection and try again.`);
+  } finally {
+    clearTimeout(timeout);
+    reader?.releaseLock();
+  }
+}
 
 function expandMask(scores, width, height) {
   let low = Infinity;
@@ -76,15 +138,28 @@ async function selectBackend() {
   }
 }
 
-async function openSession(selected, model) {
-  if (session && backend === selected) return;
-  runtime = await import(new URL(selected === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs", runtimeDir));
-  runtime.env.wasm.wasmPaths = runtimeDir.href;
-  // This worker owns the inference thread. No nested proxy worker or cross-origin isolation is required.
-  runtime.env.wasm.numThreads = 1;
-  runtime.env.wasm.proxy = false;
-  session = await runtime.InferenceSession.create(model, { executionProviders: [selected] });
-  backend = selected;
+async function openSession(selected) {
+  const gpu = selected === "webgpu";
+  const wasmUrl = new URL(gpu ? "ort-wasm-simd-threaded.asyncify.wasm" : "ort-wasm-simd-threaded.wasm", runtimeDir);
+  self.postMessage({ type: "initializing", downloadingRuntime: true });
+  const binary = await downloadAsset(wasmUrl, "background removal runtime");
+  self.postMessage({ type: "initializing" });
+  try {
+    runtime = await import(new URL(gpu ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs", runtimeDir));
+    runtime.env.wasm.wasmPaths = runtimeDir.href;
+    // This worker owns the inference thread. No nested proxy worker or cross-origin isolation is required.
+    runtime.env.wasm.numThreads = 1;
+    runtime.env.wasm.proxy = false;
+    runtime.env.wasm.wasmBinary = binary;
+    try {
+      session = await runtime.InferenceSession.create(modelBytes, { executionProviders: [selected] });
+      backend = selected;
+    } finally {
+      runtime.env.wasm.wasmBinary = undefined;
+    }
+  } catch {
+    throw new BackgroundRemovalError("Could not initialize background removal. Try a current browser, close other tabs, or use Eraser.");
+  }
 }
 
 async function predict(input, width, height) {
@@ -108,45 +183,43 @@ async function predict(input, width, height) {
 self.onmessage = async ({ data: { pixels, width, height } }) => {
   if (running) return;
   running = true;
-  let bytes;
   const started = performance.now();
-  async function loadModel() {
-    if (bytes) return bytes;
-    self.postMessage({ type: "loading" });
-    try {
-      const response = await fetch(modelUrl, { mode: "same-origin" });
-      if (!response.ok) throw new Error("Model unavailable");
-      bytes = await response.arrayBuffer();
-      return bytes;
-    } catch {
-      throw new Error("Could not load the background removal model. Check your connection and reload the editor.");
-    }
-  }
-  function sendResult(alpha) {
-    self.postMessage({ type: "result", alpha, backend, durationMs: performance.now() - started }, [alpha.buffer]);
-  }
   try {
-    const input = preprocess(pixels);
-    const [preferred, model] = await Promise.all([
-      backend ?? selectBackend(),
-      session ? undefined : loadModel(),
-    ]);
-    try {
-      if (!session) await openSession(preferred, model);
+    const preferredBackend = backend ?? selectBackend();
+    if (!modelBytes) {
+      self.postMessage({ type: "downloading", received: 0 });
+      modelBytes = await downloadAsset(modelUrl, "background removal model", (received, total) => {
+        self.postMessage({ type: "downloading", received, total });
+      });
+      self.postMessage({ type: "initializing" });
+    }
+    const preferred = await preferredBackend;
+    let input;
+    async function run(selected) {
+      if (!session) await openSession(selected);
       self.postMessage({ type: "processing" });
-      sendResult(await predict(input, width, height));
+      try {
+        input ??= preprocess(pixels);
+        const alpha = await predict(input, width, height);
+        self.postMessage({ type: "result", alpha, backend, durationMs: performance.now() - started }, [alpha.buffer]);
+      } catch (failure) {
+        if (failure instanceof UnclearSubject) throw failure;
+        throw new BackgroundRemovalError("Background removal inference failed. Try again, close other tabs, or use Eraser.");
+      }
+    }
+    try {
+      await run(preferred);
     } catch (failure) {
       if (preferred !== "webgpu" || failure instanceof UnclearSubject) throw failure;
+      self.postMessage({ type: "initializing" });
       if (session) await session.release().catch(() => {});
       session = undefined;
       backend = undefined;
-      await openSession("wasm", await loadModel());
-      self.postMessage({ type: "processing" });
-      sendResult(await predict(input, width, height));
+      await run("wasm");
     }
   } catch (failure) {
-    const message = failure instanceof UnclearSubject || failure?.message?.startsWith("Could not load the background removal model")
-      ? failure.message : "Background removal could not run. Try a current browser, close other tabs, or use Eraser.";
+    const message = failure instanceof UnclearSubject || failure instanceof BackgroundRemovalError
+      ? failure.message : "Background removal failed. Try again or use Eraser.";
     self.postMessage({ type: "error", message });
   } finally {
     running = false;

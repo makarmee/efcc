@@ -1,14 +1,18 @@
 import type { CardDimensions } from "../cards/card-rules.mts";
 
-export type BackgroundRemovalStage = "loading" | "processing";
+export type BackgroundRemovalStage =
+  | { type: "downloading"; received: number; total?: number }
+  | { type: "initializing"; downloadingRuntime?: true }
+  | { type: "processing" };
 type WorkerMessage =
-  | { type: BackgroundRemovalStage }
+  | BackgroundRemovalStage
   | { type: "result"; alpha: Uint8Array<ArrayBuffer> }
   | { type: "error"; message: string };
 
 const inputSize = 320;
 const idleLimitMs = 60_000;
-const jobLimitMs = 120_000;
+const initializationLimitMs = 120_000;
+const inferenceLimitMs = 120_000;
 let worker: Worker | undefined;
 let idleTimer: number | undefined;
 let running = false;
@@ -46,8 +50,9 @@ export async function removeBackground(source: CanvasImageSource, dimensions: Ca
   window.clearTimeout(idleTimer);
   running = true;
   return new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
+    let stageTimer: number | undefined;
     function complete(error?: unknown, alpha?: Uint8Array<ArrayBuffer>) {
-      window.clearTimeout(jobTimer);
+      window.clearTimeout(stageTimer);
       signal.removeEventListener("abort", cancel);
       current.onmessage = current.onerror = current.onmessageerror = null;
       running = false;
@@ -60,11 +65,22 @@ export async function removeBackground(source: CanvasImageSource, dimensions: Ca
       }
     }
     const cancel = () => complete(signal.reason);
-    const jobTimer = window.setTimeout(() => complete(new Error(
-      "Background removal timed out. Retry with fewer tabs open or use Eraser.",
-    )), jobLimitMs);
+    function watchStage(stage: BackgroundRemovalStage) {
+      window.clearTimeout(stageTimer);
+      // Downloads have their own inactivity timer in the worker.
+      if (stage.type === "initializing" && !stage.downloadingRuntime) {
+        stageTimer = window.setTimeout(() => complete(new Error(
+          "Background removal initialization timed out. Try a current browser or use Eraser.",
+        )), initializationLimitMs);
+      } else if (stage.type === "processing") {
+        stageTimer = window.setTimeout(() => complete(new Error(
+          "Background removal inference timed out. Retry with fewer tabs open or use Eraser.",
+        )), inferenceLimitMs);
+      }
+      onStage(stage);
+    }
     current.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
-      if (data.type === "loading" || data.type === "processing") onStage(data.type);
+      if (data.type === "downloading" || data.type === "initializing" || data.type === "processing") watchStage(data);
       else if (data.type === "result" && data.alpha.length === dimensions.width * dimensions.height) complete(undefined, data.alpha);
       else complete(new Error(data.type === "error" ? data.message : "Background removal returned an invalid mask. Please try again."));
     };
@@ -73,6 +89,7 @@ export async function removeBackground(source: CanvasImageSource, dimensions: Ca
     ));
     signal.addEventListener("abort", cancel, { once: true });
     try {
+      watchStage({ type: "initializing" });
       current.postMessage({ pixels, ...dimensions }, [pixels.buffer]);
     } catch (error) {
       complete(error);
